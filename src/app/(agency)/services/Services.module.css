@@ -18,7 +18,8 @@
 }
 
 .index a:nth-child(n + 4) { border-top: 1px solid var(--line); }
-.index a:hover { background: #f9ede3; color: var(--theme-deep); }
+:global(:where(html[data-og-theme])) .index a:hover { background: #f9ede3; color: var(--theme-deep); }
+:global(:where(html:not([data-og-theme]))) .index a:hover { background: var(--theme-tint); color: var(--public-accent-text); }
 
 .service {
   display: grid;
@@ -30,7 +31,8 @@
 }
 
 .service:focus-visible { outline: 1px solid var(--theme-deep); outline-offset: 5px; }
-.service:target h2 { color: var(--theme-deep); }
+:global(:where(html[data-og-theme])) .service:target h2 { color: var(--theme-deep); }
+:global(:where(html:not([data-og-theme]))) .service:target h2 { color: var(--public-accent-text); }
 .service:first-of-type { padding-top: 0; }
 .service[data-service="mobile-apps"] { grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr); }
 .service[data-service="ai-automation"] { grid-template-columns: minmax(0, .99fr) minmax(0, 1.01fr); }
@@ -65,11 +67,20 @@
   list-style: none;
 }
 
-.capabilities li {
+:global(:where(html[data-og-theme])) .capabilities li {
   display: flex;
   align-items: baseline;
   gap: 6px;
   color: #554940;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+:global(:where(html:not([data-og-theme]))) .capabilities li {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  color: var(--text);
   font-size: 12px;
   line-height: 1.4;
 }
@@ -87,7 +98,7 @@
 
 .range { min-width: 0; padding-inline-start: 10px; border-inline-start: 1px solid var(--line); }
 
-.range > span {
+:global(:where(html[data-og-theme])) .range > span {
   display: block;
   margin-bottom: 3px;
   color: #6e584a;
@@ -98,16 +109,36 @@
   text-transform: uppercase;
 }
 
+:global(:where(html:not([data-og-theme]))) .range > span {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--text);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .075em;
+  line-height: 1.35;
+  text-transform: uppercase;
+}
+
 .range strong { color: var(--theme-ink); font-size: clamp(16px, 1.6vw, 21px); line-height: 1.2; font-variant-numeric: tabular-nums; }
 .range small { color: var(--text); font-size: 10px; }
 
-.photo {
+:global(:where(html[data-og-theme])) .photo {
   position: relative;
   isolation: isolate;
   overflow: hidden;
   aspect-ratio: 1.5;
   border-radius: clamp(12px, 1.6vw, 22px);
   background: #e8dbcf;
+}
+
+:global(:where(html:not([data-og-theme]))) .photo {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  aspect-ratio: 1.5;
+  border-radius: clamp(12px, 1.6vw, 22px);
+  background: var(--line);
 }
 
 .photo img { object-fit: cover; transition: transform .65s cubic-bezier(.22, 1, .36, 1); }
@@ -126,12 +157,20 @@
 .service[data-service="seo-geo"] .photo { aspect-ratio: 2.12; }
 .service[data-service="seo-geo"] img { object-position: center 58%; }
 
-.diagram {
+:global(:where(html[data-og-theme])) .diagram {
   margin: 10px 0 0;
   padding: clamp(12px, 1.7vw, 20px);
   border: 1px solid var(--line);
   border-radius: 12px;
   background: rgb(255 253 249 / .62);
+}
+
+:global(:where(html:not([data-og-theme]))) .diagram {
+  margin: 10px 0 0;
+  padding: clamp(12px, 1.7vw, 20px);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--public-panel);
 }
 
 .diagram figcaption { margin-bottom: 11px; color: var(--theme-ink); font-size: 15px; font-weight: 700; }
@@ -145,7 +184,9 @@
   list-style: none;
 }
 
-.stages li { position: relative; min-width: 0; padding-top: 12px; border-top: 1px solid #b77c58; }
+:global(:where(html[data-og-theme])) .stages li { position: relative; min-width: 0; padding-top: 12px; border-top: 1px solid #b77c58; }
+
+:global(:where(html:not([data-og-theme]))) .stages li { position: relative; min-width: 0; padding-top: 12px; border-top: 1px solid var(--line); }
 
 .stages li::before {
   position: absolute;
@@ -158,7 +199,8 @@
 }
 
 .stages li > div + div { margin-top: 11px; }
-.stages strong { display: block; color: #713e28; font-size: 11px; line-height: 1.3; }
+:global(:where(html[data-og-theme])) .stages strong { display: block; color: #713e28; font-size: 11px; line-height: 1.3; }
+:global(:where(html:not([data-og-theme]))) .stages strong { display: block; color: var(--public-accent-text); font-size: 11px; line-height: 1.3; }
 .stages p { margin: 4px 0 0; color: var(--text); font-size: 11px; line-height: 1.4; }
 
 .disclaimer { margin: 15px 0 clamp(28px, 4vw, 54px); color: var(--text); font-size: 13px; line-height: 1.5; }
@@ -233,8 +275,13 @@
   letter-spacing: -.065em;
 }
 
-.technologyIntro em {
+:global(:where(html[data-og-theme])) .technologyIntro em {
   color: var(--theme-deep);
+  font: italic 400 1em / 1 var(--font-serif);
+}
+
+:global(:where(html:not([data-og-theme]))) .technologyIntro em {
+  color: var(--public-accent-text);
   font: italic 400 1em / 1 var(--font-serif);
 }
 

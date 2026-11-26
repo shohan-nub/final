@@ -1442,10 +1442,10 @@ export const VoicePrompt = React.forwardRef<HTMLDivElement, VoicePromptProps>(
       [palette, dark, still, said],
     );
 
-    const ink = dark ? "text-white" : "text-[#242423]";
+    const ink = dark ? "text-white" : "modern:text-[color:var(--theme-ink,#242423)] og:text-[#242423]";
     const soft = dark
       ? "bg-white/[0.08] ring-1 ring-white/10 hover:bg-white/[0.14]"
-      : "bg-white/75 ring-1 ring-[#242423]/[0.08] hover:bg-white";
+      : "modern:bg-[var(--theme-bg,#fff)] og:bg-white/75 ring-1 modern:ring-[var(--public-line,#e9ded1)] og:ring-[#242423]/[0.08] modern:hover:bg-[var(--theme-tint,#f5f5f5)] og:hover:bg-white";
     const round =
       "relative grid size-10 shrink-0 cursor-pointer place-items-center rounded-full outline-none backdrop-blur-md transition-colors focus-visible:ring-2 focus-visible:ring-zinc-400";
 
@@ -1554,7 +1554,7 @@ export const VoicePrompt = React.forwardRef<HTMLDivElement, VoicePromptProps>(
                     <motion.p
                       className={cn(
                         "text-lg",
-                        dark ? "text-white/45" : "text-zinc-400",
+                        dark ? "text-white/45" : "modern:text-[color:var(--public-copy,#a1a1aa)] og:text-zinc-400",
                       )}
                       animate={still ? undefined : { opacity: [0.45, 1, 0.45] }}
                       transition={{
@@ -1585,7 +1585,7 @@ export const VoicePrompt = React.forwardRef<HTMLDivElement, VoicePromptProps>(
                         ref={words}
                         className={cn(
                           "text-center text-lg font-medium leading-7 tracking-tight",
-                          dark ? "text-white/90" : "text-[#242423]",
+                          dark ? "text-white/90" : "modern:text-[color:var(--theme-ink,#242423)] og:text-[#242423]",
                         )}
                       >
                         {said.slice(0, heard).map((w, i) => (
@@ -1658,7 +1658,7 @@ export const VoicePrompt = React.forwardRef<HTMLDivElement, VoicePromptProps>(
                   <ChevronDownIcon
                     className={cn(
                       "size-4",
-                      dark ? "text-white/50" : "text-zinc-500",
+                      dark ? "text-white/50" : "modern:text-[color:var(--public-copy,#71717a)] og:text-zinc-500",
                     )}
                     strokeWidth={2.25}
                   />
@@ -1719,7 +1719,7 @@ export const VoicePrompt = React.forwardRef<HTMLDivElement, VoicePromptProps>(
                                 "absolute inset-0 rounded-xl",
                                 dark
                                   ? "bg-white/[0.08]"
-                                  : "bg-[#242423]/[0.06]",
+                                  : "modern:bg-[var(--theme-tint,#f5f5f5)] og:bg-[#242423]/[0.06]",
                               )}
                             />
                           )}
@@ -1730,7 +1730,7 @@ export const VoicePrompt = React.forwardRef<HTMLDivElement, VoicePromptProps>(
                             <span
                               className={cn(
                                 "block text-xs",
-                                dark ? "text-white/50" : "text-zinc-500",
+                                dark ? "text-white/50" : "modern:text-[color:var(--public-copy,#71717a)] og:text-zinc-500",
                               )}
                             >
                               {m.hint}
@@ -1762,7 +1762,7 @@ export const VoicePrompt = React.forwardRef<HTMLDivElement, VoicePromptProps>(
                 listening
                   ? dark
                     ? "bg-white text-[#242423]"
-                    : "bg-[#242423] text-white"
+                    : "modern:bg-[var(--theme-ink,#242423)] modern:text-[color:var(--theme-bg,#fff)] og:bg-[#242423] og:text-white"
                   : soft,
               )}
             >
@@ -1833,10 +1833,10 @@ export const VoicePrompt = React.forwardRef<HTMLDivElement, VoicePromptProps>(
                     ready
                       ? dark
                         ? "bg-white text-[#242423]"
-                        : "bg-[#242423] text-white"
+                        : "modern:bg-[var(--theme-ink,#242423)] modern:text-[color:var(--theme-bg,#fff)] og:bg-[#242423] og:text-white"
                       : dark
                         ? "bg-white/[0.06] text-white/35 ring-1 ring-white/10"
-                        : "bg-white/60 text-zinc-400 ring-1 ring-[#242423]/[0.06]",
+                        : "modern:bg-[var(--theme-bg,#fff)] modern:text-[color:var(--public-copy,#a1a1aa)] ring-1 modern:ring-[var(--public-line,#e9ded1)] og:bg-white/60 og:text-zinc-400 og:ring-[#242423]/[0.06]",
                   )}
                 >
                   <ArrowUpIcon className="size-[18px]" strokeWidth={2.25} />

@@ -20,6 +20,18 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Admin access
+
+Open /admin and sign in with a Supabase email and password. Every Supabase account that can sign in receives the same portfolio management permissions. The app uses the signed-in user's session for Admin database and Storage operations.
+
+Production management is repaired by [the consolidated reconciliation migration](supabase/migrations/20261126180000_production_repair.sql). Public signup and anonymous sign-ins are disabled; email/password authentication remains enabled. Provision new users manually in Authentication > Users. A profile, custom role or approval flag is never required. Anonymous Auth identities cannot manage data.
+
+Do not replay the three earlier migration files against Production: they describe an unapplied historical chain with incompatible grants and policy assumptions. Only the consolidated repair is recorded as applied.
+
+The Admin uses the existing SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY environment variables. Existing development preview files and browser palettes can still be read as fallbacks. Admin Save Changes now publishes to the shared Supabase settings and requires a valid session.
+
+The public site continues to serve signed URLs for published media from the private bucket. Selected Work retains its bundled covers until a replacement is published. The carousel, booking portrait, and videos retain their configured and bundled fallbacks.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

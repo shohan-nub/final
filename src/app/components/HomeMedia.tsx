@@ -2,11 +2,22 @@
 
 import { type TransitionEvent, useEffect, useRef, useState } from "react";
 import soundStyles from "./ShowreelSound.module.css";
-import { useViewportVideo } from "./useViewportVideo";
+import { useViewportVideo, type VideoState } from "./useViewportVideo";
+import { overviewVideoSlot, showreelSlot } from "@/lib/portfolio/visual-slots";
+import { useVisualAssets } from "./VisualAssets";
+
+function VideoStatus({ state, retry }: { state: VideoState; retry: () => void }) {
+  if (state === "ready") return null;
+  return <span className="video-status" data-state={state} role="status">
+    <span>{state === "loading" ? "Loading video..." : "Video unavailable"}</span>
+    {state === "error" && <button type="button" onClick={event => { event.stopPropagation(); retry(); }}>Retry video</button>}
+  </span>;
+}
 
 export function ProjectShowreel() {
   const video = useRef<HTMLVideoElement>(null);
-  const playIfVisible = useViewportVideo(video, "/card5.mp4");
+  const source = useVisualAssets()[showreelSlot]?.url;
+  const { playIfVisible, state, retry } = useViewportVideo(video, source ?? "/card5.mp4", false, "/card5.mp4");
   const [muted, setMuted] = useState(true);
   const [feedback, setFeedback] = useState("");
   const feedbackTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -54,11 +65,13 @@ export function ProjectShowreel() {
     media.muted = true;
     media.defaultMuted = true;
     media.addEventListener("loadeddata", reveal);
+    media.addEventListener("emptied", hide);
     media.addEventListener("error", hide);
     media.addEventListener("volumechange", syncSound);
     if (media.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) reveal();
     return () => {
       media.removeEventListener("loadeddata", reveal);
+      media.removeEventListener("emptied", hide);
       media.removeEventListener("error", hide);
       media.removeEventListener("volumechange", syncSound);
       if (feedbackTimer.current) clearTimeout(feedbackTimer.current);
@@ -72,6 +85,7 @@ export function ProjectShowreel() {
     void toggleSound();
   }}>
     <video ref={video} className="project-showreel" muted={muted} loop playsInline preload="metadata" aria-label="SparkLab creative showreel" />
+    <VideoStatus state={state} retry={retry} />
     <button className={soundStyles.control} type="button" aria-label={muted ? "Enable showreel sound" : "Mute showreel sound"} aria-pressed={!muted} onClick={event => {
       event.stopPropagation();
       const touch = window.matchMedia("(pointer: coarse)").matches || ("pointerType" in event.nativeEvent && event.nativeEvent.pointerType === "touch");
@@ -87,9 +101,11 @@ export function ProjectShowreel() {
 
 export function OverviewVideo() {
   const video = useRef<HTMLVideoElement>(null);
-  useViewportVideo(video, "/creative-loop.mp4", true);
+  const source = useVisualAssets()[overviewVideoSlot]?.url;
+  const { state, retry } = useViewportVideo(video, source ?? "/creative-loop.mp4", true, "/creative-loop.mp4");
 
-  return <video ref={video} muted loop playsInline preload="metadata" aria-hidden="true" />;
+  return <><video ref={video} muted loop playsInline preload="metadata" aria-hidden="true" />
+    <VideoStatus state={state} retry={retry} /></>;
 }
 
 const consultationPhrases = ["Automate Customer Replies", "Generate Reports Automatically", "Handle Follow-up Calls", "Capture & Qualify Leads", "Schedule Appointments", "Manage Customer Inquiries", "Send Order Notifications", "Sync Business Data"];

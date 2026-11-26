@@ -1,7 +1,12 @@
-.footer {
+:global(:where(html[data-og-theme])) .footer {
   padding: clamp(42px, 6vw, 76px) 6% 24px;
   border-top: 1px solid #b9562d24;
   background: radial-gradient(ellipse at 90% 20%, #f4dfd168, transparent 58%), var(--theme-bg);
+  color: var(--theme-ink);
+}:global(:where(html:not([data-og-theme]))) .footer {
+  padding: clamp(42px, 6vw, 76px) 6% 24px;
+  border-top: 1px solid var(--public-line);
+  background: radial-gradient(ellipse at 90% 20%, var(--public-wash), transparent 58%);
   color: var(--theme-ink);
 }
 
@@ -16,10 +21,11 @@
 
 .logo { display: block; width: min(100%, 150px); }
 .logo img { display: block; width: 100%; height: auto; }
-.description { max-width: 40ch; margin: 17px 0 27px; color: #655b53; font-size: 14px; line-height: 1.65; }
+:global(:where(html[data-og-theme])) .description { max-width: 40ch; margin: 17px 0 27px; color: #655b53; font-size: 14px; line-height: 1.65; }
+:global(:where(html:not([data-og-theme]))) .description { max-width: 40ch; margin: 17px 0 27px; color: var(--public-copy); font-size: 14px; line-height: 1.65; }
 .footer a:focus-visible { outline: 2px solid var(--theme-deep); outline-offset: 4px; }
 
-.details {
+:global(:where(html[data-og-theme])) .details {
   display: grid;
   grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr);
   gap: 20px;
@@ -27,7 +33,7 @@
   border-block: 1px solid #b9562d24;
 }
 
-.details h2, .email > span:first-child {
+:global(:where(html[data-og-theme])) .details h2, :global(:where(html[data-og-theme])) .email > span:first-child {
   margin: 0;
   color: var(--theme-deep);
   font-size: 11px;
@@ -36,10 +42,27 @@
   text-transform: uppercase;
 }
 
-.details ul { display: grid; gap: 8px; margin: 11px 0 0; padding: 0; list-style: none; font-size: 13px; line-height: 1.4; }
-.details nav a:hover { color: var(--theme-deep); text-decoration: underline; text-underline-offset: 3px; }
+:global(:where(html:not([data-og-theme]))) .details {
+  display: grid;
+  grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr);
+  gap: 20px;
+  padding-block: 21px;
+  border-block: 1px solid var(--public-line);
+}
 
-.email {
+:global(:where(html:not([data-og-theme]))) .details h2, :global(:where(html:not([data-og-theme]))) .email > span:first-child {
+  margin: 0;
+  color: var(--public-accent-text);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+.details ul { display: grid; gap: 8px; margin: 11px 0 0; padding: 0; list-style: none; font-size: 13px; line-height: 1.4; }
+:global(:where(html[data-og-theme])) .details nav a:hover { color: var(--theme-deep); text-decoration: underline; text-underline-offset: 3px; }
+
+:global(:where(html[data-og-theme])) .email {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
@@ -52,20 +75,41 @@
   background: rgb(255 251 246 / .72);
 }
 
-.email:hover { border-color: #b9562d65; background: #fff8f1; }
+:global(:where(html[data-og-theme])) .email:hover { border-color: #b9562d65; background: #fff8f1; }
+:global(:where(html:not([data-og-theme]))) .details nav a:hover { color: var(--public-accent-text); text-decoration: underline; text-underline-offset: 3px; }
+
+:global(:where(html:not([data-og-theme]))) .email {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 5px 12px;
+  width: 100%;
+  margin-top: 20px;
+  padding: 14px 16px;
+  border: 1px solid var(--public-line);
+  border-radius: 14px;
+  background: var(--public-panel);
+}
+
+:global(:where(html:not([data-og-theme]))) .email:hover { border-color: var(--theme-deep); background: var(--theme-tint); }
 .email strong { grid-column: 1; font-size: 14px; font-weight: 650; overflow-wrap: anywhere; }
-.emailArrow { grid-area: 1 / 2 / 3 / 3; color: var(--theme-deep); font-size: 18px; }
+:global(:where(html[data-og-theme])) .emailArrow { grid-area: 1 / 2 / 3 / 3; color: var(--theme-deep); font-size: 18px; }
+:global(:where(html:not([data-og-theme]))) .emailArrow { grid-area: 1 / 2 / 3 / 3; color: var(--public-accent-text); font-size: 18px; }
+
 
 .visual { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr); align-items: center; gap: clamp(14px, 2vw, 28px); }
 .globeStage { position: relative; width: 100%; aspect-ratio: 1; }
-.particle { width: 100%; padding: clamp(12px, 1.5vw, 18px); border: 1px solid #b9562d26; border-radius: 16px; box-shadow: 0 12px 32px -24px #6b432955; }
+:global(:where(html[data-og-theme])) .particle { width: 100%; padding: clamp(12px, 1.5vw, 18px); border: 1px solid #b9562d26; border-radius: 16px; box-shadow: 0 12px 32px -24px #6b432955; }
+:global(:where(html:not([data-og-theme]))) .particle { width: 100%; padding: clamp(12px, 1.5vw, 18px); border: 1px solid var(--public-line); border-radius: 16px; box-shadow: 0 12px 32px -24px var(--public-shadow); }
 .particle > div:has(> canvas), .particleField { height: clamp(118px, 13vw, 170px); touch-action: pan-y; }
-.particlePlaceholder { background: #fcf6ee; color: #28221e; }
+:global(:where(html[data-og-theme])) .particlePlaceholder { background: #fcf6ee; color: #28221e; }
+:global(:where(html:not([data-og-theme]))) .particlePlaceholder { background: var(--public-panel); color: var(--theme-ink); }
 .particleField { margin-top: -4px; }
 .particle h3 { margin-top: 6px; font-size: 16px; }
 .particle p { opacity: .65; }
 .particle a { margin-top: 14px; }
-.bottom { max-width: 1120px; margin: 24px auto 0; padding-top: 18px; border-top: 1px solid #b9562d24; color: #655b53; font-size: 12px; }
+:global(:where(html[data-og-theme])) .bottom { max-width: 1120px; margin: 24px auto 0; padding-top: 18px; border-top: 1px solid #b9562d24; color: #655b53; font-size: 12px; }
+:global(:where(html:not([data-og-theme]))) .bottom { max-width: 1120px; margin: 24px auto 0; padding-top: 18px; border-top: 1px solid var(--public-line); color: var(--public-copy); font-size: 12px; }
 
 @media (max-width: 960px) {
   .inner { grid-template-columns: 1fr; }

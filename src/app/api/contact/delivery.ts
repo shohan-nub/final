@@ -1,5 +1,6 @@
 ﻿import nodemailer from "nodemailer";
 import { Resend } from "resend";
+import { contactRecipient } from "./request-guards";
 
 type Inquiry = {
   name: string;
@@ -58,7 +59,7 @@ function notification(inquiry: Inquiry) {
 }
 
 export async function deliverInquiry(inquiry: Inquiry): Promise<"sent" | "unconfigured" | "failed"> {
-  const to = "heysparklab@gmail.com";
+  const to = contactRecipient();
   const host = process.env.SMTP_HOST?.trim();
   const user = process.env.SMTP_USER?.trim();
   const port = Number(process.env.SMTP_PORT);

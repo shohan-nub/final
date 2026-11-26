@@ -67,6 +67,7 @@ export interface DuoFlipImage {
 export interface DuoFlipProps {
   /** The pictures, two or more. Default four sample photos. */
   images?: DuoFlipImage[];
+  onImageError?: (index: number) => void;
   /** Card width over height. Default `1.5` (600 by 400 at full width). */
   aspect?: number;
   /** Card corner radius in px. Default `24`. */
@@ -117,7 +118,7 @@ const PAD_Y = 0.32;
 const PAD_X = 28;
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const prismSpring = { stiffness: 245, damping: 29, mass: 0.8 };
-const stepperClass = "grid size-9 cursor-pointer place-items-center rounded-full bg-[#8d452b]/[0.08] text-[#8d452b] outline-none transition-colors hover:bg-[#8d452b]/[0.15] focus-visible:ring-2 focus-visible:ring-[#8d452b]";
+const stepperClass = "grid size-9 cursor-pointer place-items-center rounded-full modern:bg-[var(--theme-tint,#fff0e5)] modern:text-[color:var(--public-accent-text,#8d452b)] og:bg-[#8d452b]/[0.08] og:text-[#8d452b] outline-none transition-colors modern:hover:bg-[var(--public-panel,#f4ede4)] og:hover:bg-[#8d452b]/[0.15] focus-visible:ring-2 modern:focus-visible:ring-[var(--theme-deep,#8d452b)] og:focus-visible:ring-[#8d452b]";
 
 const VERTEX = `attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }`;
 
@@ -299,6 +300,7 @@ export const DuoFlip = React.forwardRef<HTMLDivElement, DuoFlipProps>(
   function DuoFlip(
     {
       images = DEFAULT_IMAGES,
+      onImageError,
       aspect = 1.5,
       radius = 24,
       flare = 0.34,
@@ -330,8 +332,9 @@ export const DuoFlip = React.forwardRef<HTMLDivElement, DuoFlipProps>(
     const seen = useInView(root, { once: true, amount: 0.3 });
     const n = images.length;
     const [index, setIndex] = React.useState(0);
-    const [ready, setReady] = React.useState(false);
-    const [failed, setFailed] = React.useState(false);
+    const [textureState, setTextureState] = React.useState<{ images: DuoFlipImage[]; status: "ready" | "failed" }>();
+    const ready = textureState?.images === images && textureState.status === "ready";
+    const failed = textureState?.images === images && textureState.status === "failed";
     const [hold, setHold] = React.useState(false);
 
     // What the shader needs each frame, kept in refs so a turn never re-renders.
@@ -447,7 +450,7 @@ export const DuoFlip = React.forwardRef<HTMLDivElement, DuoFlipProps>(
         alpha: true,
       });
       if (!gl) {
-        setFailed(true);
+        setTextureState({ images, status: "failed" });
         return;
       }
       const compile = (type: number, src: string) => {
@@ -466,7 +469,7 @@ export const DuoFlip = React.forwardRef<HTMLDivElement, DuoFlipProps>(
       gl.deleteShader(fragment);
       if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
         gl.deleteProgram(prog);
-        setFailed(true);
+        setTextureState({ images, status: "failed" });
         return;
       }
       gl.useProgram(prog);
@@ -513,15 +516,15 @@ export const DuoFlip = React.forwardRef<HTMLDivElement, DuoFlipProps>(
             resource.w = img.naturalWidth;
             resource.h = img.naturalHeight;
           } catch {
-            setFailed(true);
+            setTextureState({ images, status: "failed" });
             return;
           }
           loaded++;
-          if (loaded === resources.size) setReady(true);
+          if (loaded === resources.size) setTextureState({ images, status: "ready" });
           draw();
         };
         img.onerror = () => {
-          if (alive) setFailed(true);
+          if (alive) setTextureState({ images, status: "failed" });
         };
         const view = images.find(image => image.src === src);
         if (view?.sizes) img.sizes = view.sizes;
@@ -742,22 +745,29 @@ export const DuoFlip = React.forwardRef<HTMLDivElement, DuoFlipProps>(
           }}
         >
           {/* Shown until the canvas is ready, and the whole show without WebGL. */}
-          <div className="pointer-events-none absolute inset-0 overflow-hidden" style={{ borderRadius: radius }}>
+          <div className="pointer-events-none absolute inset-0 overflow-hidden" style={{
+            borderRadius: radius,
+            backgroundColor: !ready || failed || still ? "var(--project-fold-fill, var(--theme-ash, #f4ede4))" : undefined,
+          }}>
             <AnimatePresence initial={false}>
               {(!ready || failed || still) && (
                 <motion.img
-                  key={index}
+                  key={`${index}:${images[index]?.src}`}
                   src={images[index]?.src}
                   srcSet={images[index]?.srcSet}
                   sizes={images[index]?.sizes}
                   alt=""
                   draggable={false}
                   loading="lazy"
+                  onError={event => {
+                    event.currentTarget.style.visibility = "hidden";
+                    onImageError?.(index);
+                  }}
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
                   transition={{ duration: still ? 0 : 0.28 }}
-                  className="absolute inset-0 size-full bg-[#f4ede4] object-contain"
+                  className="absolute inset-0 size-full modern:bg-[var(--theme-ash,#f4ede4)] og:bg-[#f4ede4] object-contain"
                   style={zoom > 1 ? {
                     scale: zoom,
                     transformOrigin: `${((focusX * zoom - 0.5) / (zoom - 1)) * 100}% ${((focusY * zoom - 0.5) / (zoom - 1)) * 100}%`,
@@ -806,7 +816,7 @@ export const DuoFlip = React.forwardRef<HTMLDivElement, DuoFlipProps>(
           style={{ marginTop: `calc(${(foldFlare * 50) / aspect}% + 10px)` }}
         >
           <div className="flex min-w-0 items-baseline gap-2.5">
-            <span className="shrink-0 text-xs font-medium tabular-nums text-zinc-400">
+            <span className="shrink-0 text-xs font-medium tabular-nums modern:text-[color:var(--public-copy,#71717a)] og:text-zinc-400">
               {String(index + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}
             </span>
             <span className="relative min-w-0 overflow-hidden">
@@ -817,7 +827,7 @@ export const DuoFlip = React.forwardRef<HTMLDivElement, DuoFlipProps>(
                   animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
                   exit={still ? { opacity: 0 } : { opacity: 0, y: -12, filter: "blur(4px)" }}
                   transition={{ duration: still ? 0 : 0.35, ease: [0.22, 1, 0.36, 1] }}
-                  className="block truncate text-sm font-medium text-[#242423] dark:text-zinc-100"
+                  className="block truncate text-sm font-medium modern:text-[color:var(--theme-ink,#242423)] og:text-[#242423] og:dark:text-zinc-100"
                 >
                   {label ?? images[index]?.alt}
                 </motion.span>

@@ -68,9 +68,9 @@ export function FooterEffects() {
       cta={cta}
       href="/about"
       look="scan"
-      background="#fcf6ee"
+      background="var(--footer-particle-background, var(--public-panel))"
       color="#b9562d"
-      textColor="#28221e"
+      textColor="var(--footer-particle-text, var(--theme-ink))"
       cell={5}
       spin={0.45}
       force={0.65}

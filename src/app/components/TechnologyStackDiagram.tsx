@@ -16,7 +16,7 @@ const technologies = [
   { id: "nestjs", name: "NestJS", icon: "nestjs" },
 ];
 
-export function TechnologyStackDiagram() {
+export function TechnologyStackDiagram({ accent }: { accent?: string }) {
   const slot = useRef<HTMLDivElement>(null);
   const diagram = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
@@ -42,7 +42,7 @@ export function TechnologyStackDiagram() {
   return (
     <div ref={slot} className={styles.slot} data-workflow-visual="strategy" role="group" aria-label="Technology stack diagram">
       <div ref={diagram} className={styles.diagram} style={{ transform: `translate(-50%, -50%) scale(${scale})` }}>
-        <TechnologyBridge technologies={technologies} logoDirectory="/technology-stack" />
+        <TechnologyBridge technologies={technologies} logoDirectory="/technology-stack" accent={accent} />
       </div>
     </div>
   );

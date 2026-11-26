@@ -10,15 +10,17 @@ type TechnologyBrand = {
 
 export function TechnologyBridge({
   technologies,
+  accent = "#b9562d",
   logoDirectory = "https://cdn.jsdelivr.net/gh/gilbarbara/logos@master/logos",
 }: {
   technologies: readonly TechnologyBrand[];
   logoDirectory?: string;
+  accent?: string;
 }) {
   const brands: BridgeBrand[] = technologies.map(({ id, name, icon }) => ({
     id,
     name,
-    colors: ["#b9562d", "#de9d73"],
+    colors: [accent, "#de9d73"],
     logo: <Image className={styles.logo} src={`${logoDirectory}/${icon}.svg`} alt="" width={27} height={25} unoptimized />,
   }));
 
@@ -32,7 +34,7 @@ export function TechnologyBridge({
       description="Tap or select a technology to connect or disconnect it."
       particles={18}
       speed={0.65}
-      className="border border-[#e9ded1] bg-[#fffaf3] shadow-[0_2px_4px_#58352508,0_22px_58px_-34px_#58352566]"
+      className={styles.panel + " og:border og:border-[#e9ded1] og:bg-[#fffaf3] og:shadow-[0_2px_4px_#58352508,0_22px_58px_-34px_#58352566]"}
     />
   );
 }

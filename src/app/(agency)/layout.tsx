@@ -3,7 +3,7 @@ import styles from "./AgencyPages.module.css";
 
 export default function AgencyLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className={styles.shell}>
+    <div className={styles.shell} data-public-site>
       <a className={styles.skipLink} href="#main-content">Skip to content</a>
       <div className={styles.navSpace}>
         <SiteNav />

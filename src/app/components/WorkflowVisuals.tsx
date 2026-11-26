@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ComponentProps } from "react";
+import { designPalette, processVisualDefaults, type ProcessCardId, type ProcessColors } from "@/lib/portfolio/process-colors";
 import { Rocket } from "lucide-react";
 import { GradientCard } from "./motion-brew/gradient-card";
 import { GravityTagPile, type GravityTag } from "./motion-brew/gravity-tag-pile";
@@ -27,14 +28,16 @@ const researchTags: GravityTag[] = workflowStages[0].points.map((label, index) =
   textColor: signalColors[index]![1],
 }));
 
-const designPalette: NonNullable<ComponentProps<typeof GradientCard>["palette"]> = {
-  young: ["#a83758", "#de625c", "#f3a15f", "#63314d"],
-  even: ["#b53b36", "#f28a4d", "#de6e64", "#79332c"],
-  old: ["#992d4a", "#d85a43", "#eca166", "#5e293e"],
-};
+function prototypePalette(colors: ProcessColors | undefined) {
+  if (!colors) return designPalette;
+  const tint = ([start, end, accent, panel]: string[]) =>
+    [colors.start ?? start, colors.end ?? end, colors.accent ?? accent, colors.panel ?? panel] as
+      NonNullable<ComponentProps<typeof GradientCard>["palette"]>["even"];
+  return { young: tint(designPalette.young), even: tint(designPalette.even), old: tint(designPalette.old) };
+}
 const releaseChecks = ["Build bundle", "Test & optimize", "Verify deployment"];
 
-function LaunchVisual() {
+function LaunchVisual({ accent }: { accent?: string }) {
   const [stage, setStage] = useState<VerifyStage>("waiting");
   const [completed, setCompleted] = useState(0);
 
@@ -55,7 +58,7 @@ function LaunchVisual() {
       checks={releaseChecks}
       stage={stage}
       completed={completed}
-      accent="#b6583b"
+      accent={accent ?? processVisualDefaults.launch.accent}
       redirectSeconds={0}
       onSignIn={() => { setCompleted(0); setStage("checking"); }}
       onContinue={() => { setCompleted(0); setStage("waiting"); }}
@@ -92,8 +95,8 @@ function ResearchVisual() {
   );
 }
 
-export function WorkflowVisual({ stage }: { stage: (typeof workflowStages)[number]["id"] }) {
-  if (stage === "strategy") return <TechnologyStackDiagram />;
+export function WorkflowVisual({ stage, colors }: { stage: ProcessCardId; colors?: ProcessColors }) {
+  if (stage === "strategy") return <TechnologyStackDiagram accent={colors?.accent} />;
 
   return (
     <div className={`capability-media ${styles.visual}`} data-workflow-visual={stage}>
@@ -105,13 +108,13 @@ export function WorkflowVisual({ stage }: { stage: (typeof workflowStages)[numbe
           min={10}
           max={40}
           reference={24}
-          palette={designPalette}
+          palette={prototypePalette(colors)}
           speed={0.7}
           caption={(value) => value < 19 ? "Sketch the flows" : value < 30 ? "Test an interactive prototype" : "Refine the design system"}
           className={`h-full w-full rounded-none shadow-none ${styles.gradient}`}
         />
       )}
-      {stage === "launch" && <LaunchVisual />}
+      {stage === "launch" && <LaunchVisual accent={colors?.accent} />}
     </div>
   );
 }

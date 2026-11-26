@@ -197,10 +197,10 @@ type Phase = "idle" | "loading" | "done";
 
 const HANDLE = 48;
 const PAD = 4;
-const INK = "#242423";
+const INK = "var(--booking-handle-ink, var(--theme-ink, #242423))";
 const SUCCESS = "#269a5a";
 /** The same soft tint as the search pill, so the track reads on any light surface. */
-const TRACK = "rgba(36, 36, 35, 0.06)";
+const TRACK = "var(--public-control-track, rgba(36, 36, 35, 0.06))";
 const GLIDE = [0.22, 1, 0.36, 1] as const;
 const HOME = { type: "spring", stiffness: 520, damping: 26 } as const;
 
@@ -345,7 +345,7 @@ export const SlideCommit = React.forwardRef<HTMLDivElement, SlideCommitProps>(
         animate={done && !still ? { scaleX: [1, 1.025, 1] } : { scaleX: 1 }}
         transition={{ duration: 0.45, ease: GLIDE }}
         className={cn(
-          "relative h-14 w-[320px] max-w-full select-none overflow-hidden rounded-full outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-zinc-900",
+          "relative h-14 w-[320px] max-w-full select-none overflow-hidden rounded-full outline-none focus-visible:ring-2 modern:focus-visible:ring-[var(--theme-deep,#71717a)] focus-visible:ring-offset-2 modern:focus-visible:ring-offset-[var(--theme-bg,#fff)] og:focus-visible:ring-zinc-400 og:dark:focus-visible:ring-offset-zinc-900",
           done ? "cursor-pointer" : "cursor-default",
           className,
         )}
@@ -354,11 +354,9 @@ export const SlideCommit = React.forwardRef<HTMLDivElement, SlideCommitProps>(
         <motion.span
           aria-hidden
           className="absolute inset-y-0 left-0 rounded-full"
-          style={{ width: fill }}
+          style={{ width: fill, backgroundColor: "var(--public-control-fill, rgba(36, 36, 35, 0.12))" }}
           animate={{
-            backgroundColor: armed
-              ? "rgba(36, 36, 35, 0.12)"
-              : "rgba(36, 36, 35, 0.07)",
+            opacity: armed ? 1 : 0.6,
           }}
           transition={{ duration: 0.25 }}
         />
@@ -488,7 +486,7 @@ export const SlideCommit = React.forwardRef<HTMLDivElement, SlideCommitProps>(
             {phase === "idle" && (
               <motion.span
                 key="go"
-                className="flex translate-x-px text-white"
+                className="flex translate-x-px modern:text-[color:var(--theme-bg,#fff)] og:text-white"
                 initial={{ opacity: 0, scale: 0.6 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.6 }}
@@ -516,7 +514,7 @@ export const SlideCommit = React.forwardRef<HTMLDivElement, SlideCommitProps>(
             {phase === "loading" && (
               <motion.span
                 key="spin"
-                className="size-5 rounded-full border-2 border-white/30 border-t-white"
+                className="size-5 rounded-full border-2 modern:border-current/30 modern:border-t-current modern:text-[color:var(--theme-bg,#fff)] og:border-white/30 og:border-t-white"
                 initial={{ opacity: 0, scale: 0.6 }}
                 animate={{ opacity: 1, scale: 1, rotate: still ? 0 : 360 }}
                 exit={{ opacity: 0, scale: 0.6 }}

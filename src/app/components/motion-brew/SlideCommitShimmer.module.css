@@ -1,9 +1,17 @@
-.label { position: relative; overflow: hidden; color: #71717a; }
-.pending { color: #52525b; --shine-color: #d4d4d8; --shine-duration: 1.6s; }
-.band {
+:global(:where(html[data-og-theme])) .label { position: relative; overflow: hidden; color: #71717a; }
+:global(:where(html[data-og-theme])) .pending { color: #52525b; --shine-color: #d4d4d8; --shine-duration: 1.6s; }
+:global(:where(html[data-og-theme])) .band {
   position: absolute;
   inset: 0;
   color: var(--shine-color, #18181b);
+  mask-image: linear-gradient(90deg, transparent 25%, black 50%, transparent 75%);
+  transform: translateX(-90%);
+}:global(:where(html:not([data-og-theme]))) .label { position: relative; overflow: hidden; color: var(--public-copy, #71717a); }
+:global(:where(html:not([data-og-theme]))) .pending { color: var(--theme-ink, #52525b); --shine-color: var(--theme-muted, #d4d4d8); --shine-duration: 1.6s; }
+:global(:where(html:not([data-og-theme]))) .band {
+  position: absolute;
+  inset: 0;
+  color: var(--shine-color, var(--theme-ink, #18181b));
   mask-image: linear-gradient(90deg, transparent 25%, black 50%, transparent 75%);
   transform: translateX(-90%);
 }

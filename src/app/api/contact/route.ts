@@ -1,38 +1,13 @@
 ﻿import { NextResponse } from "next/server";
 import { contactBudgets, contactTimelines, findService, inquiryBudgets } from "../../services-data";
 import { deliverInquiry } from "./delivery";
-
-const MAX_REQUESTS = 5;
-const WINDOW_MS = 60_000;
-const MAX_BODY_BYTES = 32_768;
-const requests = new Map<string, { count: number; expiresAt: number }>();
-let pruneAfter = 0;
+import { allowContactInquiry, InquiryRequestError, readInquiryJson } from "./request-guards";
 
 const legacyContactBudgets = [
   { id: "under-500", label: "Under $500" },
   { id: "5000-plus", label: "$5,000+" },
 ];
 const acceptedBudgets = [...contactBudgets, ...inquiryBudgets, ...legacyContactBudgets];
-
-function isRateLimited(request: Request) {
-  const key = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-  const now = Date.now();
-
-  if (now >= pruneAfter) {
-    for (const [address, entry] of requests) {
-      if (entry.expiresAt <= now) requests.delete(address);
-    }
-    pruneAfter = now + WINDOW_MS;
-  }
-
-  const current = requests.get(key);
-  if (!current || current.expiresAt <= now) {
-    requests.set(key, { count: 1, expiresAt: now + WINDOW_MS });
-    return false;
-  }
-  current.count += 1;
-  return current.count > MAX_REQUESTS;
-}
 
 function field(body: Record<string, unknown>, key: string) {
   return typeof body[key] === "string" ? body[key].trim() : "";
@@ -52,10 +27,12 @@ function isWebsiteUrl(value: string) {
 }
 
 export async function POST(request: Request) {
-  if (isRateLimited(request)) return error("Too many requests. Please try again shortly.", 429);
-  if (Number(request.headers.get("content-length")) > MAX_BODY_BYTES) return error("This inquiry is too large.", 413);
-
-  const payload: unknown = await request.json().catch(() => null);
+  let payload: unknown;
+  try { payload = await readInquiryJson(request); }
+  catch (cause) {
+    if (cause instanceof InquiryRequestError) return error(cause.message, cause.status);
+    return error("Please send a valid inquiry.");
+  }
   if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
     return error("Please send a valid inquiry.");
   }
@@ -89,6 +66,11 @@ export async function POST(request: Request) {
   if (websiteUrl && !isWebsiteUrl(websiteUrl)) return error("Please enter a valid website URL.");
 
   try {
+    if (!await allowContactInquiry(request, email)) {
+      return NextResponse.json({ error: "Too many requests. Please try again shortly." }, {
+        status: 429, headers: { "Retry-After": "60" },
+      });
+    }
     const delivery = await deliverInquiry({
       name,
       email,
@@ -103,6 +85,7 @@ export async function POST(request: Request) {
     if (delivery === "unconfigured") return error("Project inquiry email is not configured.", 503);
     if (delivery === "sent") return NextResponse.json({ success: true });
   } catch (cause) {
+    if (cause instanceof InquiryRequestError) return error(cause.message, cause.status);
     // Provider errors can contain submitted details. Keep those out of logs and responses.
     const code = typeof cause === "object" && cause && "code" in cause ? cause.code : undefined;
     if (code === "EAUTH") {

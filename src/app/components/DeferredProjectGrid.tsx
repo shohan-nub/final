@@ -2,16 +2,17 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
 import { useNearViewport } from "./useNearViewport";
+import type { GalleryProject } from "./project-gallery-data";
 
 function projectFor(target: EventTarget | null) {
   return target instanceof Element ? target.closest<HTMLElement>("[data-project]")?.dataset.project : undefined;
 }
 
-export default function DeferredProjectGrid({ children }: { children: ReactNode }) {
+export default function DeferredProjectGrid({ children, projects }: { children: ReactNode; projects: readonly GalleryProject[] }) {
   const root = useRef<HTMLDivElement>(null);
   const near = useNearViewport(root, "650px");
   const [intent, setIntent] = useState(0);
-  const [Effects, setEffects] = useState<ComponentType | null>(null);
+  const [Effects, setEffects] = useState<ComponentType<{ projects: readonly GalleryProject[] }> | null>(null);
   const queuedClick = useRef<string | undefined>(undefined);
   const focusBeforeMount = useRef<string | undefined>(undefined);
 
@@ -39,6 +40,7 @@ export default function DeferredProjectGrid({ children }: { children: ReactNode 
 
   return <div
     ref={root}
+    data-gallery-renderer={Effects ? "enhanced" : "resting"}
     onFocusCapture={event => {
       if (!Effects && projectFor(event.target)) setIntent(value => value + 1);
     }}
@@ -50,6 +52,6 @@ export default function DeferredProjectGrid({ children }: { children: ReactNode 
       setIntent(value => value + 1);
     }}
   >
-    {Effects ? <Effects /> : children}
+    {Effects ? <Effects projects={projects} /> : children}
   </div>;
 }

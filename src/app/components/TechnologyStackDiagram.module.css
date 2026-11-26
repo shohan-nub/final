@@ -10,3 +10,17 @@
   left: 50%;
   width: 400px;
 }
+
+:global([data-process-gradient]) .diagram > div {
+  background: linear-gradient(145deg, var(--process-start, var(--process-panel, var(--public-panel, #fffaf3))),
+    var(--process-end, var(--process-panel, var(--public-panel, #fffaf3)))) var(--process-panel, var(--public-panel, #fffaf3));
+}
+:global([data-process-gradient]) .diagram > div > div:has(> p:last-child) > p {
+  background: var(--theme-bg);
+  border-radius: 8px;
+}
+:global([data-process-panel]) .diagram > div {
+  background-image: linear-gradient(145deg,
+    color-mix(in srgb, var(--process-start, var(--process-panel)) 70%, var(--process-panel)),
+    color-mix(in srgb, var(--process-end, var(--process-panel)) 70%, var(--process-panel)));
+}

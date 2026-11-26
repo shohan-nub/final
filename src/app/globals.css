@@ -1,4 +1,8 @@
 @import "tailwindcss" source(none);
+
+/* OG branches recover the component styles from SparkLab main at 943c35b. */
+@custom-variant og (&:where(html[data-og-theme] *));
+@custom-variant modern (&:where(html:not([data-og-theme]) *));
 @source "..";
 
 :root{--ocean:#062f3b;--teal:#0c7f80;--aqua:#43e4d0;--lagoon:#0c594d;--coral:#ff755b;--cream:#f5f0e7;--ink:#102b32;--white:#fff;--font-display:Arial,sans-serif;--font-serif:Georgia,serif}
@@ -178,8 +182,11 @@ body{background:#f5f4f0}
 @media(prefers-reduced-motion:reduce){.hero::after,.hero .hero-line{animation:none}}
 
 /* SparkLab's shared premium orange, charcoal and ash identity. */
-:root{--theme-bg:#fffcf8;--theme-orange:#d96b32;--theme-deep:#b9562d;--theme-ink:#242321;--theme-muted:#77716b;--theme-ash:#f0ede8;--theme-tint:#fff0e5;--ocean:var(--theme-ink);--ocean-deep:var(--theme-ink);--ocean-navy:var(--theme-deep);--ocean-blue:var(--theme-orange);--ocean-cyan:var(--theme-orange);--ocean-turquoise:var(--theme-tint);--ocean-aqua:var(--theme-ash);--ocean-light:var(--theme-ash);--ocean-pale:var(--theme-bg);--teal:var(--theme-deep);--aqua:var(--theme-tint);--lagoon:var(--theme-ink);--coral:var(--theme-orange);--cream:var(--theme-bg);--ink:var(--theme-ink)}
+:root:where([data-og-theme]){--theme-bg:#fffcf8;--theme-orange:#d96b32;--theme-deep:#b9562d;--theme-ink:#242321;--theme-muted:#77716b;--theme-ash:#f0ede8;--theme-tint:#fff0e5;--ocean:var(--theme-ink);--ocean-deep:var(--theme-ink);--ocean-navy:var(--theme-deep);--ocean-blue:var(--theme-orange);--ocean-cyan:var(--theme-orange);--ocean-turquoise:var(--theme-tint);--ocean-aqua:var(--theme-ash);--ocean-light:var(--theme-ash);--ocean-pale:var(--theme-bg);--teal:var(--theme-deep);--aqua:var(--theme-tint);--lagoon:var(--theme-ink);--coral:var(--theme-orange);--cream:var(--theme-bg);--ink:var(--theme-ink)}
+:root:where(:not([data-og-theme])){--theme-bg:#fffcf8;--theme-orange:#d96b32;--theme-deep:#b9562d;--theme-ink:#242321;--theme-muted:#77716b;--theme-ash:#f0ede8;--theme-tint:#fff0e5;--theme-on-secondary:#ffffff;--ocean:var(--theme-ink);--ocean-deep:var(--theme-ink);--ocean-navy:var(--theme-deep);--ocean-blue:var(--theme-orange);--ocean-cyan:var(--theme-orange);--ocean-turquoise:var(--theme-tint);--ocean-aqua:var(--theme-ash);--ocean-light:var(--theme-ash);--ocean-pale:var(--theme-bg);--teal:var(--theme-deep);--aqua:var(--theme-tint);--lagoon:var(--theme-ink);--coral:var(--theme-orange);--cream:var(--theme-bg);--ink:var(--theme-ink)}
 body{background:var(--theme-bg);color:var(--theme-ink)}
+
+html:where(:not([data-og-theme]))[data-custom-site-theme] ::selection{background:var(--theme-tint);color:var(--theme-ink)}
 ::selection{background:#f5d2bd;color:var(--theme-ink)}
 
 /* Keep the heading, map and voice prompt in normal document flow. */
@@ -197,15 +204,17 @@ body{background:var(--theme-bg);color:var(--theme-ink)}
 .hero-action-primary{background:var(--theme-ink);border-color:var(--theme-ink);color:var(--theme-bg)}
 .hero-action-secondary{background:rgba(255,252,248,.72);color:var(--theme-ink)}
 .hero-action:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(76,45,27,.12)}
-.hero-action-primary:hover{background:#433027}.hero-action-secondary:hover{background:#fff0e5}
+.hero-action-primary:hover{background:#433027}:where(html[data-og-theme]) .hero-action-secondary:hover{background:var(--theme-tint)}:where(html:not([data-og-theme])) .hero-action-secondary:hover{background:var(--theme-tint)}
 .hero-action:active{transform:translateY(0)}.hero-action:focus-visible{outline:2px solid var(--theme-deep);outline-offset:3px}
 @media(max-width:640px){.hero-actions{gap:8px;margin-top:16px}.hero-action{min-height:44px;padding:10px 14px;font-size:12px}}
 @media(prefers-reduced-motion:reduce){.hero-action{transition:none}.hero-action:hover{transform:none}}
 .hero-map{position:relative;inset:auto;z-index:1;width:min(calc(100% + 6vw),1476px);margin:28px 0 0}
 .hero-map svg{width:100%;height:auto}
-.map-route{stroke:var(--theme-orange);stroke-dasharray:1;stroke-dashoffset:1;animation:route-draw 7s ease-in-out infinite}
+:where(html[data-og-theme]) .map-route{stroke:var(--theme-orange);stroke-dasharray:1;stroke-dashoffset:1;animation:route-draw 7s ease-in-out infinite}
+:where(html:not([data-og-theme])) .map-route{stroke:#d96b32;stroke-dasharray:1;stroke-dashoffset:1;animation:route-draw 7s ease-in-out infinite}
 .map-node{transform-box:fill-box;transform-origin:center;animation:node-pulse 3.8s ease-in-out infinite}
-.map-node-glow,.map-origin,.map-particle{fill:var(--theme-orange)}
+:where(html[data-og-theme]) .map-node-glow, :where(html[data-og-theme]) .map-origin, :where(html[data-og-theme]) .map-particle{fill:var(--theme-orange)}
+:where(html:not([data-og-theme])) .map-node-glow, :where(html:not([data-og-theme])) .map-origin, :where(html:not([data-og-theme])) .map-particle{fill:#d96b32}
 @keyframes route-draw{0%{stroke-dashoffset:1;opacity:.12}45%,80%{stroke-dashoffset:0;opacity:.7}100%{stroke-dashoffset:0;opacity:.12}}
 @keyframes node-pulse{0%,100%{opacity:.7;transform:scale(1)}50%{opacity:1;transform:scale(1.4)}}
 .text-marquee{position:relative;inset:auto;height:42px;background:var(--theme-orange);color:var(--theme-bg)}
@@ -233,9 +242,50 @@ body{background:var(--theme-bg);color:var(--theme-ink)}
 
 /* One shared atmosphere sits behind content; opaque dark sections cover it. */
 main{position:relative;isolation:isolate}
-main::before,main::after{content:"";position:fixed;z-index:-1;pointer-events:none}
-main::before{inset:0;background-image:radial-gradient(circle,rgba(119,107,96,.14) .8px,transparent 1.2px),radial-gradient(circle,rgba(217,107,50,.12) .65px,transparent 1px);background-size:15px 15px,31px 31px;background-position:0 0,7px 10px;mask-image:linear-gradient(90deg,#000,rgba(0,0,0,.65) 35%,rgba(0,0,0,.65) 65%,#000)}
-main::after{inset:-6%;background:radial-gradient(ellipse 55% 65% at 4% 25%,rgba(239,169,127,.3),transparent 78%),radial-gradient(ellipse 50% 60% at 97% 70%,rgba(217,107,50,.18),transparent 78%),radial-gradient(ellipse 52% 45% at 55% 35%,rgba(255,227,190,.26),transparent 80%),radial-gradient(ellipse 40% 50% at 48% 100%,rgba(239,169,127,.17),transparent 80%);opacity:.85;will-change:transform;animation:ambient-warmth 58s ease-in-out infinite alternate}
+:where(html[data-og-theme]) main::before, :where(html[data-og-theme]) main::after{content:"";position:fixed;z-index:-1;pointer-events:none}
+:where(html[data-og-theme]) main::before{inset:0;background-image:radial-gradient(circle,rgba(119,107,96,.14) .8px,transparent 1.2px),radial-gradient(circle,rgba(217,107,50,.12) .65px,transparent 1px);background-size:15px 15px,31px 31px;background-position:0 0,7px 10px;mask-image:linear-gradient(90deg,#000,rgba(0,0,0,.65) 35%,rgba(0,0,0,.65) 65%,#000)}
+:where(html[data-og-theme]) main::after{inset:-6%;background:radial-gradient(ellipse 55% 65% at 4% 25%,rgba(239,169,127,.3),transparent 78%),radial-gradient(ellipse 50% 60% at 97% 70%,rgba(217,107,50,.18),transparent 78%),radial-gradient(ellipse 52% 45% at 55% 35%,rgba(255,227,190,.26),transparent 80%),radial-gradient(ellipse 40% 50% at 48% 100%,rgba(239,169,127,.17),transparent 80%);opacity:.85;will-change:transform;animation:ambient-warmth 58s ease-in-out infinite alternate}
+:where(html:not([data-og-theme])) body:has([data-public-site]), :where(html:not([data-og-theme])) .process-card-preview {
+  --public-control-track: color-mix(in srgb, var(--theme-ink) 9%, transparent);
+  --public-control-fill: color-mix(in srgb, var(--theme-ink) 17%, transparent);
+  --public-line: color-mix(in srgb, var(--theme-muted) 32%, transparent);
+  --public-dot: color-mix(in srgb, var(--theme-muted) 12.5%, transparent);
+  --public-copy: color-mix(in srgb, var(--theme-muted) 85%, var(--theme-ink));
+  --public-accent-text: color-mix(in srgb, var(--theme-deep) 85%, var(--theme-ink));
+  --public-panel: color-mix(in srgb, var(--theme-ash) 64%, var(--theme-bg));
+  --public-tinted-panel: color-mix(in srgb, var(--theme-tint) 55%, var(--theme-ash));
+  --public-wash: color-mix(in srgb, var(--theme-orange) 8%, transparent);
+  --public-shadow: color-mix(in srgb, var(--theme-ink) 13%, transparent);
+  --public-error: #963b24;
+  isolation: isolate;
+}
+
+html:where(:not([data-og-theme]))[data-dark-site-theme] :is(body:has([data-public-site]), .process-card-preview) {
+  --public-dot: color-mix(in srgb, var(--theme-muted) 11.5%, transparent);
+  --public-shadow: rgb(0 0 0 / .34);
+  --public-error: #ffb4a5;
+}
+
+:where(html:not([data-og-theme])) body:has([data-public-site])::before {
+  position: fixed;
+  z-index: -1;
+  inset: -6%;
+  background:
+    radial-gradient(ellipse at 4% 25%, var(--public-wash), transparent 43%),
+    radial-gradient(ellipse at 97% 73%, var(--public-wash), transparent 37%);
+  pointer-events: none;
+  animation: ambient-warmth 58s ease-in-out infinite alternate;
+  content: "";
+}
+
+:where(html:not([data-og-theme])) body:has([data-public-site])::after {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  background: radial-gradient(circle, var(--public-dot) .85px, transparent 1.2px) 0 0 / 18px 18px;
+  pointer-events: none;
+  content: "";
+}
 @keyframes ambient-warmth{0%{transform:translate(-2%,-1%);opacity:.7}50%{transform:translate(2%,2%);opacity:.95}100%{transform:translate(1%,-2%);opacity:.8}}
 @media(prefers-reduced-motion:reduce){}
 
@@ -299,20 +349,20 @@ main::after{inset:-6%;background:radial-gradient(ellipse 55% 65% at 4% 25%,rgba(
 @media(prefers-reduced-motion:reduce){.experiences{height:auto;display:block;padding:48px 0 0}.capability-stack{width:100%;height:auto;display:grid;gap:20px;padding-bottom:0}.capability-card,.capability-card:first-child{position:relative;inset:auto;width:min(1200px,90%);height:520px;margin-inline:auto}.capability-card-charcoal{width:100%;height:100svh}.capability-surface{min-height:0}.capability-card-charcoal .capability-surface{width:100%;height:100%;left:0;border-radius:0}.capability-media img{transition:none}}
 @media(max-width:640px) and (prefers-reduced-motion:reduce){.capability-card,.capability-card:first-child{height:550px}.capability-card-charcoal{height:100svh}}
 
-/* The desktop track reserves its scroll distance before GSAP is loaded. */
+/* Normal flow is the baseline; a successfully initialized timeline opts into stacking. */
 .workflow-showreel{position:relative;aspect-ratio:16/9;background:var(--showcase-charcoal)}
 .workflow-track>.experiences{display:block;height:auto;padding:48px 0 0}
 .workflow-track .project-statement{position:relative;height:auto;display:block;padding:0 5% 28px;font-size:clamp(22px,4.7vw,48px)}
-.workflow-track .project-statement-track{display:block;width:auto}
+.workflow-track .project-statement-track{display:block;width:auto;will-change:auto}
 .workflow-track .project-statement-phrase{min-width:0;padding:0;white-space:normal}
 .workflow-track .project-statement-phrase[aria-hidden="true"]{display:none}
-.workflow-track .capability-stack{display:grid;gap:22px;width:min(1200px,90%);height:auto;margin:0 auto 28px}
+.workflow-track .capability-stack{display:grid;gap:clamp(20px,3vw,32px);width:min(1360px,calc(100% - clamp(32px,8vw,128px)));height:auto;margin:0 auto 32px}
 .workflow-track .capability-card{position:relative;inset:auto;width:100%;height:auto;margin:0}
 .workflow-track .capability-card>.capability-surface{position:relative;height:auto;min-height:378px}
 .workflow-track .capability-card .capability-surface::before,
 .workflow-track .capability-card .capability-surface::after{animation-play-state:paused}
-.workflow-track .capability-card[data-workflow-active] .capability-surface::before,
-.workflow-track .capability-card[data-workflow-active] .capability-surface::after{animation-play-state:running}
+.workflow-track .capability-card[data-workflow-active]:not(:has([data-visual-paused])) .capability-surface::before,
+.workflow-track .capability-card[data-workflow-active]:not(:has([data-visual-paused])) .capability-surface::after{animation-play-state:running}
 
 [data-voice-shimmer]{animation:voice-shimmer 8s linear infinite paused}
 [data-glow-moving] [data-voice-shimmer]{animation-play-state:running}
@@ -325,22 +375,21 @@ main::after{inset:-6%;background:radial-gradient(ellipse 55% 65% at 4% 25%,rgba(
   .hero-map .map-node-glow,.hero-map .map-routes>g:nth-child(even) .map-particle{display:none}
   .hero-map .map-route{animation:none;stroke-dashoffset:0;opacity:.58}
   .hero .hero-accent{animation:none}
-  main::after{animation:none}
+  :where(html[data-og-theme]) main::after{animation:none}
   .site-navigation.nav-shell{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(248,245,240,.94)}
 }
 .hero-map:not([data-map-playing]) :is(.map-route,.map-node){animation-play-state:paused}
 
-@media(min-width:1100px) and (min-height:620px) and (prefers-reduced-motion:no-preference){
-  .workflow-track:not([data-stack-failed]){height:580svh}
-  .workflow-track:not([data-stack-failed])>.experiences{position:sticky;top:0;height:100svh;padding:0;display:grid;place-items:center}
-  .workflow-track:not([data-stack-failed]) .project-statement{position:absolute;display:flex;height:calc((100svh - var(--heading-card-height))/2);padding:0;font-size:clamp(19px,min(4.7vw,calc((100svh - var(--heading-card-height))*.305)),70px)}
-  .workflow-track:not([data-stack-failed]) .project-statement-track{display:flex;width:max-content}
-  .workflow-track:not([data-stack-failed]) .project-statement-phrase{display:block;min-width:100vw;padding-inline:5vw;white-space:nowrap}
-  .workflow-track:not([data-stack-failed]) .capability-stack{display:block;width:min(1200px,88%);height:min(520px,calc(100svh - 120px));margin:0}
-  .workflow-track:not([data-stack-failed]) .capability-card{position:absolute;inset:0;height:100%}
-  .workflow-track:not([data-stack-failed]) .capability-card>.capability-surface{position:absolute;height:100%;min-height:0}
-  .workflow-track:not([data-stack-failed]) .workflow-showreel{position:absolute;inset:0;z-index:5;aspect-ratio:auto}
-  .workflow-track:not([data-stack-failed]):not([data-stack-ready]) :is(.capability-card:not(:first-child),.workflow-showreel){visibility:hidden;transform:translateY(100svh)}
+@media(min-width:1024px) and (min-height:700px) and (prefers-reduced-motion:no-preference){
+  .workflow-track[data-stack-ready]{height:calc(100svh * var(--workflow-steps, 3.6))}
+  .workflow-track[data-stack-ready]>.experiences{position:sticky;top:0;height:100svh;padding:0;display:grid;place-items:center}
+  .workflow-track[data-stack-ready] .project-statement{--heading-card-height:min(580px,calc(100svh - 156px));position:absolute;display:flex;height:calc((100svh - var(--heading-card-height))/2);padding:0;font-size:clamp(19px,min(4.7vw,calc((100svh - var(--heading-card-height))*.305)),70px)}
+  .workflow-track[data-stack-ready] .project-statement-track{display:flex;width:max-content;will-change:transform}
+  .workflow-track[data-stack-ready] .project-statement-phrase{display:block;min-width:100vw;padding-inline:5vw;white-space:nowrap}
+  .workflow-track[data-stack-ready] .capability-stack{display:block;width:min(1360px,calc(100% - clamp(32px,8vw,128px)));height:min(580px,calc(100svh - 156px));margin:0}
+  .workflow-track[data-stack-ready] .capability-card{position:absolute;inset:0;height:100%}
+  .workflow-track[data-stack-ready] .capability-card>.capability-surface{position:absolute;height:100%;min-height:0}
+  .workflow-track[data-stack-ready] .workflow-showreel{position:absolute;inset:0;z-index:5;aspect-ratio:auto}
 }
 
 /* Three-column SparkLab service overview. */
@@ -365,7 +414,7 @@ main::after{inset:-6%;background:radial-gradient(ellipse 55% 65% at 4% 25%,rgba(
 .consultation-section{background:#fffcf8;color:#292522}
 .consultation-panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:8%;min-height:640px;padding:clamp(36px,5vw,72px);background:#fffaf5;border:1px solid #ede2d8;border-radius:24px;box-shadow:0 16px 42px rgba(185,86,45,.055)}
 .consultation-copy{max-width:530px}.consultation-copy h2{margin:0;font-size:clamp(48px,5.5vw,78px);font-weight:550;line-height:.98;letter-spacing:-.065em}.consultation-copy p{max-width:410px;margin:28px 0 0;color:#514a44;font-size:16px;line-height:1.6}
-.consultation-cta{display:inline-flex;align-items:center;gap:30px;margin-top:34px;padding:17px 23px;border-radius:999px;background:#292522;color:#fffcf8;font-size:12px;font-weight:600;transition:background .25s,transform .25s}.consultation-cta span{color:#f4a573;font-size:19px;line-height:1;transition:transform .25s}.consultation-cta:hover{background:#b9562d;transform:translateY(-2px)}.consultation-cta:hover span{transform:translateX(4px)}.consultation-cta:focus-visible{outline:2px solid #d96b32;outline-offset:4px}
+.consultation-cta{display:inline-flex;align-items:center;gap:30px;margin-top:34px;padding:17px 23px;border-radius:999px;background:#292522;color:#fffcf8;font-size:12px;font-weight:600;transition:background .25s,transform .25s}.consultation-cta span{color:#f4a573;font-size:19px;line-height:1;transition:transform .25s}:where(html[data-og-theme]) .consultation-cta:hover{background:var(--theme-deep);transform:translateY(-2px)}:where(html:not([data-og-theme])) .consultation-cta:hover{background:var(--theme-deep);transform:translateY(-2px)}.consultation-cta:hover span{transform:translateX(4px)}:where(html[data-og-theme]) .consultation-cta:focus-visible{outline:2px solid #d96b32;outline-offset:4px}:where(html:not([data-og-theme])) .consultation-cta:focus-visible{outline:2px solid var(--theme-orange);outline-offset:4px}
 .consultation-phrases{--phrase-step:clamp(66px,6.7vw,96px);height:calc(var(--phrase-step) * 5);overflow:hidden;mask-image:linear-gradient(transparent,#000 16%,#000 84%,transparent)}
 .consultation-phrases-track{transition:transform .8s cubic-bezier(.22,1,.36,1);will-change:transform}
 .consultation-phrase{height:var(--phrase-step);display:flex;align-items:center;white-space:nowrap;color:#bdb7b1;opacity:.44;font-size:clamp(20px,2.25vw,35px);font-weight:550;line-height:1;letter-spacing:-.055em;transition:color .7s,opacity .7s}
@@ -377,10 +426,14 @@ main::after{inset:-6%;background:radial-gradient(ellipse 55% 65% at 4% 25%,rgba(
 
 /* One atmosphere stays visible through light surfaces, including GSAP pin wrappers.
    Solid dark sections, video shells, and interface previews mask it naturally. */
-main :is(.hero,.service-overview,.consultation-section,.experiences){background:transparent}
-main .consultation-panel{background:rgba(255,250,245,.62)}
-@media(max-width:640px){main::after{inset:-4%;background-size:110% 110%;animation-duration:68s}}
-@media(prefers-reduced-motion:reduce){main::after{animation:none;will-change:auto;transform:none;opacity:.85}}
+:where(html[data-og-theme]) main :is(.hero,.service-overview,.consultation-section,.experiences){background:transparent}
+:where(html[data-og-theme]) main .consultation-panel{background:rgba(255,250,245,.62)}
+@media(max-width:640px){:where(html[data-og-theme]) main::after{inset:-4%;background-size:110% 110%;animation-duration:68s}}
+@media(prefers-reduced-motion:reduce){:where(html[data-og-theme]) main::after{animation:none;will-change:auto;transform:none;opacity:.85}}
+:where(html:not([data-og-theme])) main[data-public-site] :is(.hero,.service-overview,.consultation-section,.experiences){background:transparent;color:var(--theme-ink)}
+
+@media(max-width:640px){:where(html:not([data-og-theme])) body:has([data-public-site])::before{inset:-4%;background-size:110% 110%;animation:none}}
+@media(prefers-reduced-motion:reduce){:where(html:not([data-og-theme])) body:has([data-public-site])::before{animation:none;will-change:auto;transform:none;opacity:.85}}
 
 .site-navigation.nav-shell .wordmark{display:flex;align-items:center;flex:none}
 .site-navigation .navbar-brand-logo{display:block;width:132px;height:auto;object-fit:contain}
@@ -411,7 +464,7 @@ body:has(cal-modal-box[style*="visibility: visible"]) { overflow: hidden; }
     min-height: 44px;
   }
 
-  .site-navigation .main-nav[data-open="true"] {
+  :where(html[data-og-theme]) .site-navigation .main-nav[data-open="true"] {
     position: absolute;
     top: calc(100% + 8px);
     right: 0;
@@ -425,6 +478,20 @@ body:has(cal-modal-box[style*="visibility: visible"]) { overflow: hidden; }
     box-shadow: 0 10px 28px rgb(75 55 38 / .14);
   }
 
+  :where(html:not([data-og-theme])) .site-navigation .main-nav[data-open="true"] {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    display: grid;
+    gap: 4px;
+    width: min(220px, 100%);
+    padding: 8px;
+    border: 1px solid var(--public-line);
+    border-radius: 16px;
+    background: var(--theme-bg);
+    box-shadow: 0 10px 28px rgb(75 55 38 / .14);
+  }
+
   .site-navigation .main-nav a {
     display: flex;
     min-height: 44px;
@@ -432,3 +499,84 @@ body:has(cal-modal-box[style*="visibility: visible"]) { overflow: hidden; }
     font-size: 13px;
   }
 }
+
+/* Lift the black wordmark lettering on dark surfaces while retaining the orange artwork. */
+html:where(:not([data-og-theme]))[data-dark-site-theme] .public-brand-wordmark {
+  filter: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='ink' color-interpolation-filters='sRGB'%3E%3CfeColorMatrix in='SourceGraphic' type='matrix' values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -5 0 0 0 1' result='mask'/%3E%3CfeFlood flood-color='%23f4f5ff'/%3E%3CfeComposite in2='mask' operator='in'/%3E%3CfeComposite in2='SourceGraphic' operator='atop'/%3E%3C/filter%3E%3C/svg%3E#ink");
+}
+
+:where(html:not([data-og-theme])) body:has([data-public-site]) ::selection { background: var(--theme-tint); color: var(--theme-ink); }
+
+:where(html:not([data-og-theme])) .site-navigation.nav-shell {
+  background: color-mix(in srgb, var(--public-panel) 91%, transparent);
+  border-color: var(--public-line);
+  box-shadow: inset 0 1px color-mix(in srgb, var(--theme-bg) 65%, transparent), 0 12px 40px var(--public-shadow);
+  color: var(--theme-ink);
+}
+
+:where(html:not([data-og-theme])) .site-navigation :is(.main-nav a, .mobile-menu), :where(html:not([data-og-theme])) .hero-description, :where(html:not([data-og-theme])) .consultation-copy p, :where(html:not([data-og-theme])) .consultation-phrase:not(.is-active) { color: var(--public-copy); }
+
+:where(html:not([data-og-theme])) .site-navigation :is(.main-nav a, .mobile-menu):hover, :where(html:not([data-og-theme])) .site-navigation .main-nav a[aria-current="page"] { color: var(--public-accent-text); background: var(--theme-tint); }
+
+:where(html:not([data-og-theme])) .site-navigation .mobile-menu span { color: var(--theme-deep); }
+
+html:where(:not([data-og-theme]))[data-custom-site-theme] .hero .hero-accent {
+  background-image: linear-gradient(110deg, var(--public-accent-text) 36%, color-mix(in srgb, var(--theme-orange) 54%, var(--theme-ink)) 50%, var(--public-accent-text) 64%);
+}
+
+:where(html:not([data-og-theme])) .site-navigation .nav-cta {
+  background: var(--theme-deep);
+  border-color: var(--public-line);
+  color: var(--theme-on-secondary);
+  box-shadow: 0 7px 16px var(--public-shadow);
+}
+
+:where(html:not([data-og-theme])) .site-navigation .nav-cta:hover {
+  background: var(--theme-ink);
+  color: var(--theme-bg);
+  box-shadow: 0 9px 20px var(--public-shadow);
+}
+
+:where(html:not([data-og-theme])) .hero-action-secondary { background: var(--public-panel); }
+:where(html:not([data-og-theme])) .hero-action-secondary:hover { background: var(--theme-tint); }
+
+:where(html:not([data-og-theme])) .hero-action-primary:hover, :where(html:not([data-og-theme])) .consultation-cta:hover {
+  background: var(--theme-deep);
+  color: var(--theme-on-secondary);
+}
+
+:where(html:not([data-og-theme])) .service-overview-card:not(.service-overview-visual) {
+  box-shadow: inset 0 0 0 1px var(--public-line);
+  color: var(--theme-ink);
+}
+
+:where(html:not([data-og-theme])) .service-overview-dark { background: var(--public-panel); }
+:where(html:not([data-og-theme])) .service-overview-orange { background: var(--public-tinted-panel); }
+:where(html:not([data-og-theme])) .service-overview-card :is(p, .service-overview-number) { color: var(--public-copy); }
+:where(html:not([data-og-theme])) .service-overview-visual { background: var(--theme-ash); }
+
+:where(html:not([data-og-theme])) body:has([data-public-site]) :is(.hero-action-secondary, .consultation-panel) { border-color: var(--public-line); }
+:where(html:not([data-og-theme])) .consultation-panel { background: var(--public-panel); box-shadow: 0 16px 42px var(--public-shadow); }
+:where(html:not([data-og-theme])) .consultation-cta { background: var(--theme-ink); color: var(--theme-bg); }
+:where(html:not([data-og-theme])) .consultation-cta span { color: inherit; }
+:where(html:not([data-og-theme])) .text-marquee::before, :where(html:not([data-og-theme])) .text-marquee::after { background: var(--public-line); }
+
+:root[data-og-theme] {
+  --public-control-track: rgb(36 36 35 / .06);
+  --public-control-fill: rgb(36 36 35 / .12);
+  --booking-placeholder-fill: rgb(36 36 35 / .07);
+  --booking-handle-ink: #242423;
+  --footer-particle-background: #fcf6ee;
+  --footer-particle-text: #28221e;
+  --project-fold-fill: #f4ede4;
+}
+
+
+
+/* Playback feedback is shared by every preset; successful video styling is unchanged. */
+.video-status{position:absolute;z-index:2;inset:0;display:flex;align-items:center;justify-content:center;gap:12px;flex-direction:column;color:var(--theme-ink);font:13px/1.5 Arial,sans-serif;pointer-events:none}
+.video-status[data-state="loading"]{inset:auto 16px 16px auto;padding:6px 10px;border-radius:8px;background:var(--theme-bg)}
+.video-status[data-state="error"]{background:var(--theme-ash);pointer-events:auto}
+.video-status button{font:inherit;color:inherit;background:var(--theme-bg);border:1px solid currentColor;border-radius:8px;padding:8px 14px;cursor:pointer}
+.video-status button:focus-visible{outline:2px solid var(--theme-orange);outline-offset:3px}
+.project-showreel[data-unavailable="true"] ~ button{display:none}

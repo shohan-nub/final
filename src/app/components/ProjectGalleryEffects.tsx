@@ -1,36 +1,67 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import { getImageProps } from "next/image";
-import { useState, type PointerEvent } from "react";
+import { lazy, Suspense, useMemo, useState, type PointerEvent } from "react";
 import { motion, useSpring, useTransform } from "motion/react";
 import { TiltCard } from "./motion-brew/tilt-card";
 import { useReducedMotionPreference } from "./motion-brew/useReducedMotionPreference";
-import { Artwork, assetPath, ContourPlaceholder, detailSizes, FoldPlaceholder, ProjectButton, ProjectGrid, projects, tileSizes, type Project } from "./ProjectGalleryLayout";
+import { Artwork, ContourPlaceholder, detailSizes, FoldPlaceholder, ProjectButton, ProjectGrid, tileSizes } from "./ProjectGalleryLayout";
+import { assetPath } from "./project-gallery-data";
+import type { GalleryProject } from "./project-gallery-data";
 import styles from "./ProjectShowcase.module.css";
 
-const duo = () => import("./motion-brew/duo-flip").then(module => module.DuoFlip);
-const contour = () => import("./motion-brew/contour-feature-card").then(module => module.ContourFeatureCard);
+const DuoFlip = lazy(() => import("./motion-brew/duo-flip").then(module => ({ default: module.DuoFlip })));
+const ContourFeatureCard = lazy(() => import("./motion-brew/contour-feature-card").then(module => ({ default: module.ContourFeatureCard })));
 
-const soltek = projects.find(({ effect }) => effect === "prism")!;
-const nexr = projects.find(({ effect }) => effect === "fold")!;
 function responsiveView(src: string, alt: string, sizes = tileSizes) {
-  const { props } = getImageProps({ src, alt, fill: true, sizes });
+  const { props } = getImageProps({ src, alt, fill: true, sizes, unoptimized: !src.startsWith("/creative-portfolio-gallery/") });
   return { src: props.src, srcSet: props.srcSet, sizes: props.sizes, alt };
 }
 
-const soltekViews = [
-  { ...responsiveView(soltek.src, soltek.alt), label: "Identity system" },
-  { ...responsiveView(assetPath("soltek-logo"), "Soltek logo on a monochrome architectural photograph"), label: "Logo study" },
-];
-const nexrViews = [
-  responsiveView(nexr.src, nexr.alt, detailSizes),
-  { ...responsiveView(nexr.src, "Detail of the Nexr watch interface and surrounding brand artwork", detailSizes), zoom: 1.85, focus: [0.62, 0.59] as const },
-];
+function ProjectFold({ project }: { project: GalleryProject }) {
+  const [failedSources, setFailedSources] = useState<string[]>([]);
+  const { effect, originalSrc, originalAlt } = project;
+  const fallback = failedSources.includes(project.src);
+  const src = fallback ? originalSrc : project.src;
+  const alt = fallback ? originalAlt : project.alt;
+  const originalDetail = assetPath("soltek-logo");
+  const detail = originalDetail;
+  const prism = effect === "prism";
+  const images = useMemo(() => prism ? [
+    { ...responsiveView(src, alt), label: "Identity system" },
+    { ...responsiveView(detail, "Soltek logo on a monochrome architectural photograph"), label: "Logo study" },
+  ] : [
+    responsiveView(src, alt, detailSizes),
+    { ...responsiveView(src, src === originalSrc ? "Detail of the Nexr watch interface and surrounding brand artwork" : `Detail of ${alt}`, detailSizes), zoom: 1.85, focus: [0.62, 0.59] as const },
+  ], [src, alt, prism, detail, originalSrc]);
 
-const SoltekFold = dynamic(duo, { ssr: false, loading: () => <FoldPlaceholder project={soltek} /> });
-const NexrFold = dynamic(duo, { ssr: false, loading: () => <FoldPlaceholder project={nexr} /> });
-const ContourFeatureCard = dynamic(contour, { ssr: false, loading: () => <ContourPlaceholder /> });
+  return (
+    <Suspense fallback={<FoldPlaceholder project={project} />}>
+      <DuoFlip
+        images={images}
+        onImageError={index => {
+          const failed = prism && index === 1 ? detail : src;
+          if (failed !== originalSrc && failed !== originalDetail) {
+            setFailedSources(sources => sources.includes(failed) ? sources : [...sources, failed]);
+          }
+        }}
+        label={prism ? "Soltek identity views" : "Nexr project and design detail"}
+        autoplay={false}
+        compact={!prism}
+        aspect={prism ? 1.76 : 1.62}
+        radius={prism ? 15 : 16}
+        flare={prism ? 0.14 : 0.25}
+        glass={prism ? 0.63 : 0.32}
+        prism={prism}
+        blur={prism ? 12 : 6}
+        thickness={prism ? 0.65 : 0.92}
+        duration={prism ? 1 : 0.9}
+        className={styles.fold}
+        controlClassName={prism ? undefined : styles.indicator}
+      />
+    </Suspense>
+  );
+}
 
 const layerSpring = { stiffness: 230, damping: 27, mass: 0.82 };
 const tiltSpring = { stiffness: 225, damping: 24, mass: 0.82 };
@@ -46,7 +77,7 @@ function trackPointer(event: PointerEvent<HTMLButtonElement>) {
   surface.style.setProperty("--shift-y", `${(y - 0.5) * 10}px`);
 }
 
-function DepthPreview({ project }: { project: Project }) {
+function DepthPreview({ project }: { project: GalleryProject }) {
   const reduced = useReducedMotionPreference();
   const [pressed, setPressed] = useState(false);
   const [hovered, setHovered] = useState(false);
@@ -104,64 +135,31 @@ function DepthPreview({ project }: { project: Project }) {
   );
 }
 
-function ProjectPreview({ project }: { project: Project }) {
+function ProjectPreview({ project }: { project: GalleryProject }) {
   const [pressed, setPressed] = useState(false);
 
   if (project.effect === "depth") {
     return <DepthPreview project={project} />;
   }
 
-  if (project.effect === "prism") {
-    return (
-      <SoltekFold
-        images={soltekViews}
-        label="Soltek identity views"
-        autoplay={false}
-        aspect={1.76}
-        radius={15}
-        flare={0.14}
-        glass={0.63}
-        prism
-        blur={12}
-        thickness={0.65}
-        duration={1}
-        className={styles.fold}
-      />
-    );
-  }
-
-  if (project.effect === "fold") {
-    return (
-      <NexrFold
-        images={nexrViews}
-        label="Nexr project and design detail"
-        autoplay={false}
-        compact
-        aspect={1.62}
-        radius={16}
-        flare={0.25}
-        glass={0.32}
-        blur={6}
-        thickness={0.92}
-        duration={0.9}
-        className={styles.fold}
-        controlClassName={styles.indicator}
-      />
-    );
+  if (project.effect === "prism" || project.effect === "fold") {
+    return <ProjectFold project={project} />;
   }
 
   if (project.effect === "contour") {
     return (
-      <ContourFeatureCard
-        className={styles.contour}
-        interactiveLabel={`Ripple the contours around ${project.title}. ${project.alt}`}
-        color="#a56849"
-        lines={10}
-        speed={0}
-        lift={0.72}
-      >
-        <Artwork project={project} />
-      </ContourFeatureCard>
+      <Suspense fallback={<ContourPlaceholder project={project} />}>
+        <ContourFeatureCard
+          className={styles.contour}
+          interactiveLabel={`Ripple the contours around ${project.title}. ${project.alt}`}
+          color="#a56849"
+          lines={10}
+          speed={0}
+          lift={0.72}
+        >
+          <Artwork project={project} />
+        </ContourFeatureCard>
+      </Suspense>
     );
   }
 
@@ -183,6 +181,6 @@ function ProjectPreview({ project }: { project: Project }) {
   return control;
 }
 
-export default function ProjectGalleryEffects() {
-  return <ProjectGrid renderPreview={project => <ProjectPreview project={project} />} />;
+export default function ProjectGalleryEffects({ projects }: { projects: readonly GalleryProject[] }) {
+  return <ProjectGrid projects={projects} renderPreview={project => <ProjectPreview project={project} />} />;
 }

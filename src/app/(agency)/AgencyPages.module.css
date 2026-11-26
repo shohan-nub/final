@@ -1,4 +1,4 @@
-.shell {
+:global(:where(html[data-og-theme])) .shell {
   --line: #e4d8cd;
   --text: #645a53;
   position: relative;
@@ -8,7 +8,7 @@
   background: var(--theme-bg);
 }
 
-.shell::before {
+:global(:where(html[data-og-theme])) .shell::before {
   position: absolute;
   z-index: -1;
   inset: 0 0 auto;
@@ -19,11 +19,18 @@
   mask-image: linear-gradient(black 30%, transparent);
   pointer-events: none;
   content: "";
+}:global(:where(html:not([data-og-theme]))) .shell {
+  --line: var(--public-line);
+  --text: var(--public-copy);
+  position: relative;
+  isolation: isolate;
+  min-height: 100svh;
+  color: var(--theme-ink);
 }
 
 .navSpace { position: relative; z-index: 4; height: 112px; }
 
-.skipLink {
+:global(:where(html[data-og-theme])) .skipLink {
   position: absolute;
   z-index: 5;
   top: 6px;
@@ -32,6 +39,18 @@
   border-radius: 8px;
   background: var(--theme-ink);
   color: white;
+  transform: translateY(-150%);
+}
+
+:global(:where(html:not([data-og-theme]))) .skipLink {
+  position: absolute;
+  z-index: 5;
+  top: 6px;
+  left: 8px;
+  padding: 9px 14px;
+  border-radius: 8px;
+  background: var(--theme-ink);
+  color: var(--theme-bg);
   transform: translateY(-150%);
 }
 
@@ -46,9 +65,19 @@
   padding-block: clamp(28px, 5vw, 68px) clamp(32px, 5.8vw, 76px);
 }
 
-.eyebrow {
+:global(:where(html[data-og-theme])) .eyebrow {
   margin: 0;
   color: var(--theme-deep);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .14em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+:global(:where(html:not([data-og-theme]))) .eyebrow {
+  margin: 0;
+  color: var(--public-accent-text);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: .14em;
@@ -62,10 +91,17 @@
   gap: 11px;
 }
 
-.intro > .eyebrow::before {
+:global(:where(html[data-og-theme])) .intro > .eyebrow::before {
   width: 25px;
   height: 1px;
   background: #b98f70;
+  content: "";
+}
+
+:global(:where(html:not([data-og-theme]))) .intro > .eyebrow::before {
+  width: 25px;
+  height: 1px;
+  background: var(--public-line);
   content: "";
 }
 
@@ -121,12 +157,17 @@
   transition: background-color .22s ease, color .22s ease;
 }
 
-.button > span { color: #f2b48e; }
+:global(:where(html[data-og-theme])) .button > span { color: #f2b48e; }
+
+:global(:where(html:not([data-og-theme]))) .button > span { color: inherit; }
 .button:disabled { opacity: .68; cursor: wait; }
-.textLink > span { color: var(--theme-deep); }
+:global(:where(html[data-og-theme])) .textLink > span { color: var(--theme-deep); }
+:global(:where(html:not([data-og-theme]))) .textLink > span { color: var(--public-accent-text); }
 .textLink { transition: color .2s ease; }
-.textLink:hover { color: var(--theme-deep); text-decoration: underline; text-underline-offset: 4px; }
-.button:hover:not(:disabled) { background: #48332a; }
+:global(:where(html[data-og-theme])) .textLink:hover { color: var(--theme-deep); text-decoration: underline; text-underline-offset: 4px; }
+:global(:where(html[data-og-theme])) .button:hover:not(:disabled) { background: #48332a; }
+:global(:where(html:not([data-og-theme]))) .textLink:hover { color: var(--public-accent-text); text-decoration: underline; text-underline-offset: 4px; }
+:global(:where(html:not([data-og-theme]))) .button:hover:not(:disabled) { background: var(--theme-deep); color: var(--theme-on-secondary); }
 
 .closing {
   display: flex;
@@ -162,12 +203,18 @@
 
 .callCard, .inquiryCard { min-width: 0; padding: clamp(20px, 3vw, 34px); }
 .callCard { padding-inline: 0; border-top: 1px solid var(--line); }
-.inquiryCard {
+:global(:where(html[data-og-theme])) .inquiryCard {
   border: 1px solid var(--line);
   border-radius: 20px;
   background: rgb(255 253 249 / .76);
 }
-.calendarIcon { display: block; width: 40px; height: 40px; margin-bottom: 16px; color: var(--theme-deep); }
+:global(:where(html[data-og-theme])) .calendarIcon { display: block; width: 40px; height: 40px; margin-bottom: 16px; color: var(--theme-deep); }
+:global(:where(html:not([data-og-theme]))) .inquiryCard {
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--public-panel);
+}
+:global(:where(html:not([data-og-theme]))) .calendarIcon { display: block; width: 40px; height: 40px; margin-bottom: 16px; color: var(--public-accent-text); }
 
 .callCard h2, .inquiryCard h2 {
   margin: 0 0 11px;
@@ -190,7 +237,7 @@
 .formFields label { display: grid; min-width: 0; align-content: end; gap: 6px; font-size: 13px; font-weight: 650; line-height: 1.3; }
 .fullField { grid-column: 1 / -1; }
 
-.formFields :is(input, select, textarea) {
+:global(:where(html[data-og-theme])) .formFields :is(input, select, textarea) {
   width: 100%;
   min-width: 0;
   min-height: 46px;
@@ -205,15 +252,36 @@
   transition: border-color .2s ease, background-color .2s ease;
 }
 
-.formFields :is(input, select, textarea):focus { border-color: var(--theme-deep); background: white; }
+:global(:where(html[data-og-theme])) .formFields :is(input, select, textarea):focus { border-color: var(--theme-deep); background: white; }
+
+:global(:where(html:not([data-og-theme]))) .formFields :is(input, select, textarea) {
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 1px solid var(--theme-muted);
+  border-radius: 9px;
+  background: var(--theme-bg);
+  color: var(--theme-ink);
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 400;
+  transition: border-color .2s ease, background-color .2s ease;
+}
+
+:global(:where(html:not([data-og-theme]))) .formFields :is(input, select, textarea):focus { border-color: var(--theme-deep); background: var(--theme-tint); }
 .formFields :is(input, select, textarea):focus-visible { outline-width: 1px; outline-offset: 2px; }
-.formFields :is(input, select, textarea):hover:not(:focus) { border-color: #bba594; }
+:global(:where(html[data-og-theme])) .formFields :is(input, select, textarea):hover:not(:focus) { border-color: #bba594; }
+:global(:where(html:not([data-og-theme]))) .formFields :is(input, select, textarea):hover:not(:focus) { border-color: var(--theme-deep); }
 .formFields textarea { resize: vertical; }
 .trap { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .formActions { display: flex; flex-wrap: wrap; align-items: center; gap: 9px 15px; margin-top: 20px; }
 .notice { max-width: 37ch; margin: 0; color: var(--theme-ink); font-size: 13px; line-height: 1.5; }
-.notice[role="alert"] { color: #963b24; }
+:global(:where(html[data-og-theme])) .notice[role="alert"] { color: #963b24; }
+:global(:where(html:not([data-og-theme]))) .notice[role="alert"] { color: var(--public-error); }
 .returnLinks { justify-content: space-between; margin-top: 20px; }
+
+:global(:where(html:not([data-og-theme]))) :global(html[data-dark-site-theme]) .formFields { color-scheme: dark; }
 
 @media (min-width: 641px) and (max-height: 950px) {
   .intro { padding-block: clamp(24px, 4.7svh, 48px) clamp(28px, 5svh, 48px); }
@@ -270,4 +338,3 @@
   from { opacity: .82; }
   to { opacity: 1; }
 }
-

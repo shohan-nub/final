@@ -679,7 +679,7 @@ export const BrandBridge = React.forwardRef<HTMLDivElement, BrandBridgeProps>(
       <div
         ref={root}
         className={cn(
-          "relative mx-auto w-[400px] max-w-full overflow-hidden rounded-[32px] bg-white text-[#242423] shadow-[0_1px_2px_rgba(0,0,0,0.04),0_12px_32px_-16px_rgba(0,0,0,0.18)]",
+          "relative mx-auto w-[400px] max-w-full overflow-hidden rounded-[32px] modern:bg-[var(--public-panel,white)] modern:text-[color:var(--theme-ink,#242423)] og:bg-white og:text-[#242423] shadow-[0_1px_2px_rgba(0,0,0,0.04),0_12px_32px_-16px_rgba(0,0,0,0.18)]",
           className,
         )}
       >
@@ -864,8 +864,8 @@ export const BrandBridge = React.forwardRef<HTMLDivElement, BrandBridgeProps>(
                   animate={!still && visible ? { rotate: 360 } : { rotate: 0 }}
                   transition={!still && visible ? { duration: 8, ease: "linear", repeat: Infinity } : { duration: 0 }}
                 />
-                <div className="relative grid size-full place-items-center rounded-[26.5px] bg-white">
-                  <div className="grid size-[60px] place-items-center rounded-[18px] bg-[#242423]/[0.04]">
+                <div className="relative grid size-full place-items-center rounded-[26.5px] modern:bg-[var(--theme-bg,white)] og:bg-white">
+                  <div className="grid size-[60px] place-items-center rounded-[18px] modern:bg-[var(--public-tinted-panel,#f7f7f7)] og:bg-[#242423]/[0.04]">
                     {hub ?? <BridgeMark />}
                   </div>
                 </div>
@@ -892,7 +892,7 @@ export const BrandBridge = React.forwardRef<HTMLDivElement, BrandBridgeProps>(
                   onPointerLeave={() => setHover((h) => (h === i ? null : h))}
                   onFocus={() => setHover(i)}
                   onBlur={() => setHover((h) => (h === i ? null : h))}
-                  className="group absolute flex cursor-pointer flex-col items-center justify-center gap-1 rounded-[14px] bg-[#fffdf9] outline-none ring-1 ring-[#65412b]/15 aria-pressed:ring-[#b9562d]/55 focus-visible:ring-2 focus-visible:ring-[#b9562d]"
+                  className="group absolute flex cursor-pointer flex-col items-center justify-center gap-1 rounded-[14px] modern:bg-[var(--theme-bg,#fffdf9)] og:bg-[#fffdf9] outline-none ring-1 modern:ring-[var(--public-line,#e9ded1)] og:ring-[#65412b]/15 modern:hover:bg-[var(--theme-tint,#fff0e5)] modern:aria-pressed:ring-[var(--theme-deep,#b9562d)] og:aria-pressed:ring-[#b9562d]/55 focus-visible:ring-2 modern:focus-visible:ring-[var(--theme-deep,#b9562d)] og:focus-visible:ring-[#b9562d]"
                   style={{
                     left: l.x - TILE / 2,
                     top: l.y - TILE / 2,
@@ -944,7 +944,7 @@ export const BrandBridge = React.forwardRef<HTMLDivElement, BrandBridgeProps>(
                       {b.logo}
                     </span>
                   </motion.span>
-                  <span aria-hidden="true" className="text-[9px] leading-none font-semibold text-[#514439]">{b.name}</span>
+                  <span aria-hidden="true" className="text-[9px] leading-none font-semibold modern:text-[color:var(--theme-ink,#514439)] og:text-[#514439]">{b.name}</span>
                 </motion.button>
               );
             })}
@@ -969,7 +969,7 @@ export const BrandBridge = React.forwardRef<HTMLDivElement, BrandBridgeProps>(
               shown ? { opacity: 1, y: 0, filter: "blur(0px)" } : undefined
             }
             transition={{ duration: 0.5, ease: GLIDE, delay: still ? 0 : 0.43 }}
-            className="mx-auto mt-2 max-w-[340px] text-pretty text-[14px] leading-relaxed text-zinc-600"
+            className="mx-auto mt-2 max-w-[340px] text-pretty text-[14px] leading-relaxed modern:text-[color:var(--public-copy,#52525b)] og:text-zinc-600"
           >
             {description}
           </motion.p>

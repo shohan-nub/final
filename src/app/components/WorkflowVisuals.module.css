@@ -1,17 +1,30 @@
 .visualMount { position: relative; min-width: 0; min-height: 0; }
 .visualMount > div { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* Keep interactive state, but let child visibility observers stop covered/offscreen work. */
+.visualMount[data-visual-paused] > div { display: none; }
 
-.surface:global(.capability-surface) {
+:global(:where(html[data-og-theme])) .surface:global(.capability-surface) {
   background:
     radial-gradient(circle, #a655321b .6px, transparent .9px) 0 0 / 17px 17px,
     linear-gradient(133deg, #fffdf8 13%, var(--workflow-fill, #ffe7d1) 100%);
   border-color: #b06d4c35;
   box-shadow: 0 2px 8px #542b150a, 0 19px 46px #7842291e;
 }
-:global(.capability-card-apricot) .surface { --workflow-fill: #ffe1c4; }
-:global(.capability-card-butter) .surface { --workflow-fill: #ffe8d1; }
-:global(.capability-card-coral) .surface { --workflow-fill: #f8d5c8; }
-:global(.capability-card-sage) .surface { --workflow-fill: #ffdfc3; }
+:global(:where(html[data-og-theme])) :global(.capability-card-apricot) .surface { --workflow-fill: #ffe1c4; }
+:global(:where(html[data-og-theme])) :global(.capability-card-butter) .surface { --workflow-fill: #ffe8d1; }
+:global(:where(html[data-og-theme])) :global(.capability-card-coral) .surface { --workflow-fill: #f8d5c8; }
+:global(:where(html[data-og-theme])) :global(.capability-card-sage) .surface { --workflow-fill: #ffdfc3; }
+
+:global(:where(html:not([data-og-theme]))) .surface:global(.capability-surface) {
+  background: linear-gradient(133deg, var(--process-background, var(--public-panel)) 13%, var(--process-background, var(--workflow-fill, var(--public-tinted-panel))) 100%);
+  color: var(--process-text, var(--theme-ink));
+  border-color: var(--public-line);
+  box-shadow: 0 2px 8px var(--public-shadow), 0 19px 46px var(--public-shadow);
+}
+:global(:where(html:not([data-og-theme]))) :global(.capability-card-apricot) .surface { --workflow-fill: var(--public-tinted-panel); }
+:global(:where(html:not([data-og-theme]))) :global(.capability-card-butter) .surface { --workflow-fill: color-mix(in srgb, var(--theme-tint) 24%, var(--public-panel)); }
+:global(:where(html:not([data-og-theme]))) :global(.capability-card-coral) .surface { --workflow-fill: color-mix(in srgb, var(--theme-orange) 8%, var(--public-panel)); }
+:global(:where(html:not([data-og-theme]))) :global(.capability-card-sage) .surface { --workflow-fill: color-mix(in srgb, var(--theme-tint) 38%, var(--public-panel)); }
 
 .copy h3 { font-size: clamp(36px, 4.15vw, 60px); text-wrap: balance; }
 .points {
@@ -23,7 +36,7 @@
   padding: 0;
   list-style: none;
 }
-.points li {
+:global(:where(html[data-og-theme])) .points li {
   display: flex;
   align-items: baseline;
   gap: 7px;
@@ -31,7 +44,7 @@
   font-size: clamp(12px, 1.23vw, 16px);
   line-height: 1.35;
 }
-.points li::before {
+:global(:where(html[data-og-theme])) .points li::before {
   content: "";
   flex: 0 0 4px;
   height: 4px;
@@ -40,7 +53,7 @@
   background: #a95436;
 }
 
-.visual {
+:global(:where(html[data-og-theme])) .visual {
   position: relative;
   display: grid;
   align-items: center;
@@ -51,13 +64,49 @@
   background: #fff1e3;
   border-radius: 17px;
 }
-.visual[data-workflow-visual="research"] {
+:global(:where(html[data-og-theme])) .visual[data-workflow-visual="research"] {
   grid-template-rows: minmax(0, 1fr) auto;
   align-items: stretch;
   background:
     radial-gradient(ellipse at 34% 25%, #fff7db, #ffd2ae66 44%, transparent 70%),
     radial-gradient(circle, #a654323f .8px, transparent 1px) 0 0 / 15px 15px,
     linear-gradient(150deg, #ffe8cf, #f2b3a3);
+}
+:global(:where(html:not([data-og-theme]))) .points li {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  color: var(--process-text, var(--public-copy));
+  font-size: clamp(12px, 1.23vw, 16px);
+  line-height: 1.35;
+}
+:global(:where(html:not([data-og-theme]))) .points li::before {
+  content: "";
+  flex: 0 0 4px;
+  height: 4px;
+  transform: translateY(-2px);
+  border-radius: 50%;
+  background: var(--process-accent, var(--theme-deep));
+}
+
+:global(:where(html:not([data-og-theme]))) .visual {
+  position: relative;
+  display: grid;
+  align-items: center;
+  container-type: size;
+  min-width: 0;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--process-panel, #fff1e3);
+  border-radius: 17px;
+}
+:global(:where(html:not([data-og-theme]))) .visual[data-workflow-visual="research"] {
+  grid-template-rows: minmax(0, 1fr) auto;
+  align-items: stretch;
+  background:
+    radial-gradient(ellipse at 34% 25%, #fff7db, #ffd2ae66 44%, transparent 70%),
+    radial-gradient(circle, #a654323f .8px, transparent 1px) 0 0 / 15px 15px,
+    linear-gradient(150deg, color-mix(in srgb, var(--process-start, #ffe8cf) var(--process-stop-weight, 100%), var(--process-panel, #fff1e3)), color-mix(in srgb, var(--process-end, #f2b3a3) var(--process-stop-weight, 100%), var(--process-panel, #fff1e3))), var(--process-panel, #fff1e3);
 }
 .signalScene { position: relative; }
 .signalMap {
@@ -71,7 +120,7 @@
   border-radius: 50%;
   background: radial-gradient(ellipse, #f28f535e, #ffd0874c 39%, transparent 75%);
 }
-.signalMap span {
+:global(:where(html[data-og-theme])) .signalMap span {
   position: absolute;
   top: 50%;
   left: 50%;
@@ -81,11 +130,21 @@
   transform: rotate(var(--angle));
   transform-origin: left;
 }
+:global(:where(html:not([data-og-theme]))) .signalMap span {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 39%;
+  height: 1px;
+  background: linear-gradient(90deg, var(--process-accent, #b75c3f), #cc754d85);
+  transform: rotate(var(--angle));
+  transform-origin: left;
+}
 .signalMap span:nth-child(1) { --angle: -149deg; }
 .signalMap span:nth-child(2) { --angle: -19deg; }
 .signalMap span:nth-child(3) { --angle: 21deg; }
 .signalMap span:nth-child(4) { --angle: 158deg; }
-.signalMap span::after {
+:global(:where(html[data-og-theme])) .signalMap span::after {
   content: "";
   position: absolute;
   right: 0;
@@ -99,7 +158,28 @@
   box-shadow: 0 0 0 4px #f5a96746, 0 0 10px #dc774f6b;
   transition: background .25s, box-shadow .25s;
 }
-.signalMap span[data-active="true"]::after { background: #ad5835; box-shadow: 0 0 0 6px #ad58354d; }
+:global(:where(html[data-og-theme])) .signalMap span[data-active="true"]::after { background: #ad5835; box-shadow: 0 0 0 6px #ad58354d; }
+:global(:where(html:not([data-og-theme]))) .signalMap span::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  border: 1px solid var(--process-accent, #b6583a);
+  border-radius: 50%;
+  background: #fff7df;
+  transform: translate(50%, -50%);
+  box-shadow: 0 0 0 4px #f5a96746, 0 0 10px #dc774f6b;
+  transition: background .25s, box-shadow .25s;
+}
+:global(:where(html:not([data-og-theme]))) .signalMap span[data-active="true"]::after {
+  background: var(--process-accent, #ad5835);
+  box-shadow: 0 0 0 6px var(--process-signal-halo, #ad58354d);
+}
+:global([data-process-card="research"]) .signalMap {
+  --process-signal-halo: color-mix(in srgb, var(--process-accent) 30%, transparent);
+}
 .signalCaption {
   min-height: 45px;
   margin: 0;
@@ -111,11 +191,17 @@
   font-size: 12px;
   line-height: 1.35;
 }
-.visual[data-workflow-visual="launch"] {
+:global(:where(html[data-og-theme])) .visual[data-workflow-visual="launch"] {
   background:
     radial-gradient(ellipse at 69% 10%, #fff6d9, transparent 65%),
     radial-gradient(circle, #ad653934 .7px, transparent 1px) 0 0 / 16px 16px,
     linear-gradient(145deg, #f9d2b9, #f3ae9a);
+}
+:global(:where(html:not([data-og-theme]))) .visual[data-workflow-visual="launch"] {
+  background:
+    radial-gradient(ellipse at 69% 10%, #fff6d9, transparent 65%),
+    radial-gradient(circle, #ad653934 .7px, transparent 1px) 0 0 / 16px 16px,
+    linear-gradient(145deg, color-mix(in srgb, var(--process-start, #f9d2b9) var(--process-stop-weight, 100%), var(--process-panel, #fff1e3)), color-mix(in srgb, var(--process-end, #f3ae9a) var(--process-stop-weight, 100%), var(--process-panel, #fff1e3))), var(--process-panel, #fff1e3);
 }
 .release {
   width: min(92%, 400px);
@@ -178,4 +264,61 @@
 
 @media (prefers-reduced-motion: reduce) {
   .signalMap span::after { transition: none; }
+}
+
+/* Keep animated lighting on custom surfaces while protecting the copy's contrast. */
+:global(:where(html:not([data-og-theme]))) .surface:global(.capability-surface) :global(.capability-label) { color: inherit; }
+:global([data-process-surface]) .surface:global(.capability-surface)::before,
+:global([data-process-surface]) .surface:global(.capability-surface)::after { mix-blend-mode: soft-light; }
+
+:global([data-process-panel]) .visual[data-workflow-visual="research"],
+:global([data-process-panel]) .visual[data-workflow-visual="launch"] { --process-stop-weight: 70%; }
+
+:global([data-process-gradient]) .signalCaption { background: #fff8ef; }
+
+:global([data-process-gradient]) .gradient > div:last-child {
+  background: linear-gradient(180deg, rgb(0 0 0 / .63), rgb(0 0 0 / .56));
+}
+
+.previewCard:global(.capability-card) { position: relative; inset: auto; width: 100%; height: auto; margin: 0; }
+:global(.process-card-preview) > .surface:global(.capability-surface) { position: relative; height: auto; min-height: 378px; }
+@media (max-width: 820px) {
+  :global(.process-card-preview) > .surface:global(.capability-surface) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 260px;
+    gap: 18px;
+    min-height: 0;
+    padding: 20px;
+  }
+  :global(.process-card-preview) .copy h3 { font-size: clamp(26px, 7vw, 38px); }
+}
+
+/* Process-card edits remain independent of the selected global design. */
+:global(html[data-og-theme] [data-process-surface]) .surface:global(.capability-surface) {
+  background: var(--process-background);
+  color: var(--process-text);
+}
+:global(html[data-og-theme] [data-process-surface]) .points li { color: var(--process-text); }
+:global(html[data-og-theme] [data-process-gradient]) .points li::before { background: var(--process-accent, #a95436); }
+:global(html[data-og-theme] [data-process-gradient]) .visual[data-workflow-visual="research"] {
+  background: radial-gradient(ellipse at 34% 25%, #fff7db, #ffd2ae66 44%, transparent 70%),
+    radial-gradient(circle, #a654323f .8px, transparent 1px) 0 0 / 15px 15px,
+    linear-gradient(150deg,
+      color-mix(in srgb, var(--process-start, #ffe8cf) var(--process-stop-weight, 100%), var(--process-panel, #fff1e3)),
+      color-mix(in srgb, var(--process-end, #f2b3a3) var(--process-stop-weight, 100%), var(--process-panel, #fff1e3)));
+}
+:global(html[data-og-theme] [data-process-gradient]) .visual[data-workflow-visual="launch"] {
+  background: radial-gradient(ellipse at 69% 10%, #fff6d9, transparent 65%),
+    radial-gradient(circle, #ad653934 .7px, transparent 1px) 0 0 / 16px 16px,
+    linear-gradient(145deg,
+      color-mix(in srgb, var(--process-start, #f9d2b9) var(--process-stop-weight, 100%), var(--process-panel, #fff1e3)),
+      color-mix(in srgb, var(--process-end, #f3ae9a) var(--process-stop-weight, 100%), var(--process-panel, #fff1e3)));
+}
+:global(html[data-og-theme] [data-process-gradient]) .signalMap span {
+  background: linear-gradient(90deg, var(--process-accent, #b75c3f), #cc754d85);
+}
+:global(html[data-og-theme] [data-process-gradient]) .signalMap span::after { border-color: var(--process-accent, #b6583a); }
+:global(html[data-og-theme] [data-process-gradient]) .signalMap span[data-active="true"]::after {
+  background: var(--process-accent, #ad5835);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--process-accent, #ad5835) 30%, transparent);
 }

@@ -5,9 +5,8 @@ import { JsonLd, siteEntities } from "./entity-structured-data";
 import worldLand from "./world-land.json";
 import SeoGeoShowcase from "./components/SeoGeoShowcase";
 import ProjectShowcase from "./components/ProjectShowcase";
-import { workflowStages } from "./components/workflow-stages";
-import { DeferredWorkflowVisual, WorkflowMotion } from "./components/WorkflowMotion";
-import workflowStyles from "./components/WorkflowVisuals.module.css";
+import { WorkflowCards } from "./components/WorkflowCard";
+import { WorkflowMotion } from "./components/WorkflowMotion";
 import FinalContact from "./components/FinalContact";
 import HomeFaq from "./components/HomeFaq";
 import HomeFooter from "./components/HomeFooter";
@@ -18,6 +17,8 @@ import HeroVoicePrompt from "./components/HeroVoicePrompt";
 import { HeroBookingButton, HomeSiteNav } from "./components/HomeHeroControls";
 import { ConsultationPhrases, OverviewVideo, ProjectShowreel } from "./components/HomeMedia";
 import MapMotion from "./components/MapMotion";
+import VisualAssetsProvider from "./components/VisualAssets";
+import serviceStyles from "./components/ServiceOverview.module.css";
 
 const mapRoutes = [
   { name: "New York", x: 294, y: 153, path: "M 751 211 Q 520 14 294 153" },
@@ -64,7 +65,7 @@ export default async function Home() {
   return (
     <>
     <JsonLd data={siteEntities} />
-    <main>
+    <VisualAssetsProvider><main data-public-site>
       <section className="hero" id="discover" aria-label={`${siteName} digital studio`}>
         <HomeSiteNav />
         <div className="hero-content">
@@ -78,21 +79,21 @@ export default async function Home() {
         <GlobalMap />
         <HeroVoicePrompt />
       </section>
-      <section className="service-overview section-pad" aria-labelledby="service-overview-heading">
+      <section className={"service-overview section-pad " + serviceStyles.section} aria-labelledby="service-overview-heading">
         <header className="service-overview-heading">
-          <h2 id="service-overview-heading">Websites, Apps, Custom Software &amp; AI Automation</h2>
-          <FlipWords before="Built for" words={["Websites", "Automation", "Applications", "Digital Products"]} after="" interval={4000} wordClassName="text-[#b9562d]" className="service-flip" />
+          <h2 id="service-overview-heading">We build AI-powered automation,<br className={serviceStyles.lineBreak} /> websites, web applications,<br className={serviceStyles.lineBreak} /> mobile apps, and custom software<br className={serviceStyles.lineBreak} /> that help businesses grow.</h2>
+          <FlipWords before="Built for" words={["Automation", "Websites", "Applications", "Digital Products"]} after="" interval={4000} wordClassName="text-[var(--theme-deep)]" className="service-flip" />
         </header>
         <div className="service-overview-grid">
           <article className="service-overview-card service-overview-dark">
             <span className="service-overview-number">01</span>
-            <div><h3>AI &amp; Business Process Automation</h3><p>We build <Link href="/services#ai-automation" prefetch={false} style={{ textDecoration: "underline" }}>AI agents and automated workflows</Link> to route customer inquiries, sync business data, and generate recurring reports.</p></div>
+            <div><h3>AI &amp; Intelligent Automation</h3><p>We build <Link href="/services#ai-automation" prefetch={false} style={{ textDecoration: "underline" }}>AI agents and automated workflows</Link>, assistants, and integrations that route inquiries and sync records across tools.</p></div>
           </article>
           <article className="service-overview-card service-overview-orange">
             <span className="service-overview-number">02</span>
-            <div><h3>Web, Software &amp; Mobile Development</h3><p>Launch a website customers can use, build a custom web app for your team, or develop an iOS or Android app. <Link href="/services#website-design" prefetch={false} style={{ textDecoration: "underline" }}>Explore website development</Link>.</p></div>
+            <div><h3>Web, Software &amp; Mobile Development</h3><p>We design and develop <Link href="/services#website-design" prefetch={false}>websites</Link>, custom web applications for business operations, iOS and Android apps, and software tailored to your business.</p></div>
           </article>
-          <div className="service-overview-card service-overview-visual" aria-hidden="true">
+          <div className="service-overview-card service-overview-visual" role="group" aria-label="Service overview video">
             <OverviewVideo />
           </div>
         </div>
@@ -106,7 +107,7 @@ export default async function Home() {
         <div className="consultation-copy">
           <h2 id="consultation-heading">What Would You Like to Build or Automate?</h2>
           <p>Bring a product idea or a task your team repeats. <Link href="/contact#project-inquiry" prefetch={false} style={{ textDecoration: "underline" }}>Send a project brief</Link> or book a free consultation to discuss what to build first.</p>
-          <BackspaceText before="" words={["Building digital experiences", "Automating business workflows", "Creating intelligent solutions", "Turning ideas into reality"]} pause={2200} wordClassName="text-[#b9562d]" className="consultation-backspace" />
+          <BackspaceText before="" words={["Building digital experiences", "Automating business workflows", "Creating intelligent solutions", "Turning ideas into reality"]} pause={2200} wordClassName="text-[var(--theme-deep)]" className="consultation-backspace" />
           <a className="consultation-cta" href="#contact">Book a free consultation <span aria-hidden="true">→</span></a>
         </div>
         <ConsultationPhrases />
@@ -121,18 +122,7 @@ export default async function Home() {
           </span>
         </div>
         <div className="capability-stack">
-          {workflowStages.map((step, index) => <article className={`capability-card capability-card-${step.tone}`} key={step.id} aria-labelledby={`workflow-${step.id}`}>
-            <div className={`capability-surface ${workflowStyles.surface}`}>
-              <div className={`capability-copy ${workflowStyles.copy}`}>
-                <p className="capability-label">{step.stage}<span>{String(index + 1).padStart(2, "0")} / 04</span></p>
-                <h3 id={`workflow-${step.id}`}>{step.title}</h3>
-                <ul className={workflowStyles.points} role="list">
-                  {step.points.map((point) => <li key={point}>{point}</li>)}
-                </ul>
-              </div>
-              <DeferredWorkflowVisual stage={step.id} />
-            </div>
-          </article>)}
+          <WorkflowCards />
         </div>
         <article className="workflow-showreel capability-card-charcoal" aria-label="SparkLab creative showreel">
           <div className="capability-surface"><ProjectShowreel /></div>
@@ -144,7 +134,7 @@ export default async function Home() {
       <ProjectShowcase />
       <FinalContact />
       <HomeFaq />
-    </main>
+    </main></VisualAssetsProvider>
     <HomeFooter />
     </>
   );

@@ -6,11 +6,14 @@ import type { gsap } from "gsap";
 import styles from "./SeoGeoShowcase.module.css";
 import services from "./seo-geo-services.json";
 import { useNearViewport } from "./useNearViewport";
+import { carouselSlot } from "@/lib/portfolio/visual-slots";
+import { useVisualAssets } from "./VisualAssets";
 
 const count = services.length;
 const slot = (index: number, active: number) => ((index - active + count + 3) % count) - 3;
 
 export default function SeoGeoShowcase() {
+  const overrides = useVisualAssets();
   const [active, setActive] = useState(0);
   const [visible, setVisible] = useState(false);
   const [dragging, setDragging] = useState(false);
@@ -111,15 +114,19 @@ export default function SeoGeoShowcase() {
         onPointerCancel={() => release(true)} onLostPointerCapture={() => release(true)}>
         {services.map((service, index) => {
           const initialSlot = slot(index, engine ? 0 : active);
+          const id = carouselSlot(service.image);
+          const original = `/seo-geo-showcase/${service.image}?v=${service.imageVersion}`;
+          const override = overrides[id]?.url;
+          const src = override && !failedImages.includes(override) ? override : original;
           return <div key={service.image} className={styles.card} ref={node => { cards.current[index] = node; }}
-          data-artwork={failedImages.includes(service.image) ? "error" : "available"}
+          data-artwork={failedImages.includes(src) ? "error" : "available"}
           role="group" aria-roledescription="slide" aria-label={`${index + 1} of ${count}: ${service.title}`} aria-hidden={index !== active}
           style={{ transform: `translateX(${initialSlot * 84}%) scale(${initialSlot === 0 ? 1 : .82})`, opacity: Math.abs(initialSlot) <= 1 ? 1 : 0, zIndex: initialSlot === 0 ? 3 : 1 }}>
-          {!failedImages.includes(service.image) ? <Image
-            src={`/seo-geo-showcase/${service.image}?v=${service.imageVersion}`} alt={service.alt}
+          {!failedImages.includes(src) ? <Image
+            src={src} alt={service.alt} unoptimized={src !== original}
             fill sizes="(max-width: 640px) 82vw, (max-width: 900px) 64vw, (max-width: 1200px) 52vw, 640px"
             draggable={false} loading={visible && Math.abs(slot(index, active)) <= 1 ? "eager" : "lazy"}
-            onError={() => setFailedImages(images => images.includes(service.image) ? images : [...images, service.image])}
+            onError={() => setFailedImages(images => images.includes(src) ? images : [...images, src])}
           /> : <span className={styles.imageError}>Image unavailable</span>}
           <div className={styles.caption}>
             <span className={styles.number}>{String(index + 1).padStart(2, "0")} / 07</span>

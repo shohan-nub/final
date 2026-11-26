@@ -13,20 +13,39 @@
 
 .card { width: 100%; }
 
-.card > div {
+:global(:where(html[data-og-theme])) .card > div {
   background: #fffaf2;
   box-shadow: 0 0 0 1px rgb(162 84 50 / .25), 0 10px 26px -17px rgb(106 58 35 / .32);
   transition: background-color .26s ease, box-shadow .26s ease;
 }
 
-.card textarea::placeholder { color: #5b4940; }
+:global(:where(html[data-og-theme])) .card textarea::placeholder { color: #5b4940; }
 
-.placement:focus-within .card > div {
+:global(:where(html[data-og-theme])) .placement:focus-within .card > div {
   background: #fff5e9;
   box-shadow: 0 0 0 1px rgb(181 89 47 / .36), 0 12px 28px -16px rgb(130 66 35 / .36);
 }
 
+:global(:where(html:not([data-og-theme]))) .card > div {
+  background: var(--public-panel);
+  color: var(--theme-ink);
+  box-shadow: 0 0 0 1px var(--public-line), 0 10px 26px -17px var(--public-shadow);
+  transition: background-color .26s ease, box-shadow .26s ease;
+}
+
+:global(:where(html:not([data-og-theme]))) .card textarea::placeholder { color: var(--public-copy); }
+
+:global(:where(html:not([data-og-theme]))) .placement:focus-within .card > div {
+  background: var(--public-tinted-panel);
+  box-shadow: 0 0 0 1px var(--theme-deep), 0 12px 28px -16px var(--public-shadow);
+}
+
 /* This preview doesn't accept attachments. */
+:global(:where(html:not([data-og-theme]))) .card [role="listbox"] {
+  background: var(--theme-ash);
+  color: var(--theme-ink);
+}
+:global(:where(html:not([data-og-theme]))) .card button:focus-visible { outline: 2px solid var(--theme-deep); outline-offset: 2px; }
 .card button[aria-label="Add"] { display: none; }
 
 /* Let the picker expand down inside the card. */
@@ -46,7 +65,7 @@
   margin-bottom: 0;
 }
 
-.caption {
+:global(:where(html[data-og-theme])) .caption {
   margin: 9px 10px 0;
   color: #6e5d51;
   font-size: 12px;
@@ -55,11 +74,28 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .card { opacity: .79; transition: opacity .26s ease; }
-  .placement:hover .card, .placement:focus-within .card { opacity: 1; }
-  .placement:hover .card > div {
+  :global(:where(html[data-og-theme])) .card { opacity: .79; transition: opacity .26s ease; }
+  :global(:where(html[data-og-theme])) .placement:hover .card, :global(:where(html[data-og-theme])) .placement:focus-within .card { opacity: 1; }
+  :global(:where(html[data-og-theme])) .placement:hover .card > div {
     background: #fff5e9;
     box-shadow: 0 0 0 1px rgb(181 89 47 / .36), 0 12px 28px -16px rgb(130 66 35 / .36);
+  }
+}
+
+:global(:where(html:not([data-og-theme]))) .caption {
+  margin: 9px 10px 0;
+  color: var(--public-copy);
+  font-size: 12px;
+  line-height: 1.45;
+  text-align: center;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :global(:where(html:not([data-og-theme]))) .card { opacity: .79; transition: opacity .26s ease; }
+  :global(:where(html:not([data-og-theme]))) .placement:hover .card, :global(:where(html:not([data-og-theme]))) .placement:focus-within .card { opacity: 1; }
+  :global(:where(html:not([data-og-theme]))) .placement:hover .card > div {
+    background: var(--public-tinted-panel);
+    box-shadow: 0 0 0 1px var(--theme-deep), 0 12px 28px -16px var(--public-shadow);
   }
 }
 

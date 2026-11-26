@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import OpeningLoader from "./components/OpeningLoader";
+import PublicSiteSettings from "./components/PublicSiteSettings";
 import { isVercelPreview, siteOrigin } from "./site-metadata";
+import { localThemeBootstrap } from "@/lib/portfolio/theme-bootstrap";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -15,8 +17,12 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className="h-full antialiased">
-      <body className="min-h-full flex flex-col"><OpeningLoader />{children}</body>
+    <html lang="en" data-og-theme="" className="h-full antialiased" suppressHydrationWarning={process.env.NODE_ENV === "development"}>
+      {process.env.NODE_ENV === "development" && <head><script dangerouslySetInnerHTML={{ __html: localThemeBootstrap }} /></head>}
+      <body className="min-h-full flex flex-col">
+        <OpeningLoader />
+        <PublicSiteSettings>{children}</PublicSiteSettings>
+      </body>
     </html>
   );
 }

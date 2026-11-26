@@ -48,7 +48,7 @@ function Navigation({ pathname }: { pathname: string }) {
       }}
     >
       <Link className="wordmark" href="/" {...routeIntent("/")} aria-label="SparkLab home" onClick={() => setOpen(false)}>
-        <Image className="navbar-brand-logo" {...brandLogo} alt="SparkLab" loading="eager" sizes="(max-width: 640px) 108px, 132px" />
+        <Image className="navbar-brand-logo public-brand-wordmark" {...brandLogo} alt="SparkLab" loading="eager" sizes="(max-width: 640px) 108px, 132px" />
       </Link>
       <button
         ref={toggle}

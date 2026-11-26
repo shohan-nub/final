@@ -2,6 +2,7 @@ import Image from "next/image";
 import { brandLogo } from "./brand";
 import { CopyrightYear, FooterEffects } from "./FooterEffects";
 import FooterRouteLink from "./FooterRouteLink";
+import FooterEmail from "./FooterEmail";
 import styles from "./HomeFooter.module.css";
 
 export default function HomeFooter() {
@@ -10,7 +11,7 @@ export default function HomeFooter() {
       <div className={styles.inner}>
         <div>
           <FooterRouteLink className={styles.logo} href="/" aria-label="SparkLab home">
-            <Image {...brandLogo} alt="SparkLab" sizes="150px" />
+            <Image className="public-brand-wordmark" {...brandLogo} alt="SparkLab" sizes="150px" />
           </FooterRouteLink>
           <p className={styles.description}>Building digital experiences and intelligent solutions for businesses without boundaries.</p>
           <div className={styles.details}>
@@ -28,11 +29,7 @@ export default function HomeFooter() {
               <ul><li>Dhaka, Bangladesh</li><li>Mymensingh, Bangladesh</li></ul>
             </div>
           </div>
-          <a className={styles.email} href="mailto:heysparklab@gmail.com">
-            <span>Email SparkLab</span>
-            <strong>heysparklab@gmail.com</strong>
-            <span className={styles.emailArrow} aria-hidden="true">↗</span>
-          </a>
+          <FooterEmail />
         </div>
         <FooterEffects />
       </div>

@@ -1,0 +1,179 @@
+import "server-only";
+
+import { createPublicDataClient, portfolioBucket } from "../../supabase/server";
+import { PublishedVisualRepository, managedVisualPath } from "../repositories/published-visuals";
+import { LocalVisualRepository, SiteStorageRepository, visualFileName, type StoredVisual } from "../repositories/visual-assets";
+import { getVisualSlot, visualSlots, type VisualOverride, type VisualOverrides, type VisualSlot } from "../visual-slots";
+import { createPortfolioServices } from "./index";
+import { safeHttpsUrl } from "./errors";
+import { manage, ManagementError } from "./management-errors";
+import { optionalText, requiredText, validateProjectUrl } from "./management-validation";
+import { mediaExtension } from "./media-upload";
+
+function record(value: unknown): Record<string, unknown> {
+  return value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : {};
+}
+
+function directVideo(value: string | null) {
+  const url = safeHttpsUrl(value);
+  return url && /\.mp4$/i.test(new URL(url).pathname) ? url : null;
+}
+
+function sanitize(slot: VisualSlot, input: unknown): StoredVisual {
+  const { object, external, bucket, alt, href } = record(input);
+  const validObject = typeof object === "string" && object.trim() === object && visualFileName.test(object)
+    && object.endsWith(".mp4") === (slot.kind === "video") ? object : undefined;
+  return {
+    object: validObject,
+    bucket: slot.section === "work" && bucket === true ? true : undefined,
+    external: slot.kind === "video" && typeof external === "string" && external.length <= 2048
+      ? directVideo(external) ?? undefined : undefined,
+    alt: slot.section === "work" && typeof alt === "string" ? alt.trim().slice(0, 300) || undefined : undefined,
+    href: slot.section === "work" && (href === null || typeof href === "string" && href.length <= 2048)
+      ? safeHttpsUrl(href) : undefined,
+  };
+}
+
+function bucketDefaults(slot: VisualSlot, url: string | undefined): VisualOverride {
+  return slot.projectSlug ? { bucketChoice: url } : { url };
+}
+
+async function verifiedUrls(storage: SiteStorageRepository) {
+  return storage.getVerifiedUrls().catch(() => new Map<string, string>());
+}
+
+export class PublicVisualService {
+  constructor(
+    private readonly storage = new SiteStorageRepository(),
+    private readonly projects = (slugs: readonly string[]) => createPortfolioServices().projects.getPublishedVisuals(slugs),
+    private readonly published = () => new PublishedVisualRepository(createPublicDataClient()).list(),
+    private readonly getSigner?: () => ReturnType<typeof portfolioBucket>,
+  ) {}
+
+  async get(): Promise<VisualOverrides> {
+    const projectSlugs = visualSlots.flatMap(slot => slot.projectSlug ? [slot.projectSlug] : []);
+    const [projectResult, urls, stored] = await Promise.all([
+      Promise.resolve().then(() => this.projects(projectSlugs)).catch(() => []),
+      verifiedUrls(this.storage),
+      Promise.resolve().then(this.published).catch(() => ({} as Record<string, StoredVisual>)),
+    ]);
+    const safe = Object.fromEntries(visualSlots.map(slot => [slot.id, sanitize(slot, stored[slot.id])]));
+    const paths = visualSlots.flatMap(slot => safe[slot.id].object ? [managedVisualPath(slot.id, safe[slot.id].object!)] : []);
+    const replaced = paths.length ? await this.storage.signPublished(paths, this.getSigner).catch(() => new Map<string, string>()) : new Map<string, string>();
+    const projects = new Map(projectResult.map(project => [project.slug, project]));
+    const result: VisualOverrides = {};
+    for (const slot of visualSlots) {
+      const project = slot.projectSlug ? projects.get(slot.projectSlug) : undefined;
+      const defaults = bucketDefaults(slot, urls.get(slot.id));
+      const entry = safe[slot.id];
+      result[slot.id] = {
+        ...defaults,
+        url: (entry.object ? replaced.get(managedVisualPath(slot.id, entry.object)) : undefined)
+          ?? entry.external ?? (entry.bucket ? defaults.bucketChoice : defaults.url),
+        alt: entry.alt, href: entry.href === undefined ? project?.liveUrl : entry.href,
+        customized: Object.values(entry).some(value => value !== undefined),
+      };
+    }
+    return result;
+  }
+}
+
+function uploadedUrl(id: string, object: string) {
+  return `/api/site-visuals/file/${id}/${object}`;
+}
+
+type VisualStore = Pick<LocalVisualRepository, "get" | "list"> & {
+  save(id: string, entry: StoredVisual, upload?: { file: Blob; extension: string }, expected?: StoredVisual): Promise<StoredVisual>;
+};
+
+export class LocalVisualService {
+  constructor(
+    private readonly repository = new LocalVisualRepository(),
+    private readonly storage = new SiteStorageRepository(),
+  ) {}
+
+  async get(): Promise<VisualOverrides> {
+    const [stored, urls] = await Promise.all([this.repository.list(), verifiedUrls(this.storage)]);
+    return Object.fromEntries(visualSlots.map(slot => {
+      const entry = sanitize(slot, stored[slot.id]);
+      const defaults = bucketDefaults(slot, urls.get(slot.id));
+      return [slot.id, {
+        ...defaults,
+        url: entry.object ? uploadedUrl(slot.id, entry.object) : entry.external ?? (entry.bucket ? defaults.bucketChoice : defaults.url),
+        alt: entry.alt,
+        href: entry.href,
+        customized: Object.values(entry).some(value => value !== undefined),
+      }];
+    }));
+  }
+
+  save(fields: FormData) {
+    return manage(async () => {
+      const entry = await saveVisual(fields, this.repository);
+      if (fields.get("intent") === "restore") return {};
+      const id = String(fields.get("slot"));
+      return { url: entry.object ? uploadedUrl(id, entry.object) : entry.external, alt: entry.alt, href: entry.href };
+    });
+  }
+
+  file(id: string, file: string) {
+    return getVisualSlot(id) ? this.repository.file(id, file) : Promise.resolve(null);
+  }
+}
+
+async function saveVisual(fields: FormData, repository: VisualStore) {
+  const id = fields.get("slot");
+  const slot = typeof id === "string" ? getVisualSlot(id) : undefined;
+  if (!slot) throw new ManagementError("INVALID_INPUT", "Choose an existing visual.");
+  if (fields.get("intent") === "restore") {
+    await repository.save(slot.id, {});
+    return {};
+  }
+  if (fields.get("intent") !== "save") throw new ManagementError("INVALID_INPUT", "Choose a save operation.");
+
+  const file = fields.get("file");
+  const external = fields.get("external");
+  const bucket = fields.get("source") === "bucket";
+  const expected = await repository.get(slot.id);
+  const current = sanitize(slot, expected);
+  const entry = { ...current };
+  let upload: { file: Blob; extension: string } | undefined;
+  if (bucket) {
+    if (slot.section !== "work" || file !== null || external !== null) {
+      throw new ManagementError("INVALID_INPUT", "Choose the verified original for this cover.");
+    }
+    entry.bucket = true;
+    entry.object = undefined;
+  } else if (file !== null) {
+    if (typeof file === "string" || external !== null) {
+      throw new ManagementError("INVALID_INPUT", "Provide either one file or one video link.");
+    }
+    upload = { file, extension: await mediaExtension(file, slot.kind === "video") };
+    entry.external = undefined;
+    entry.bucket = undefined;
+  } else if (external !== null) {
+    if (slot.kind !== "video" || typeof external !== "string") throw new ManagementError("INVALID_INPUT", "This slot requires an image file.");
+    const url = directVideo(optionalText(external, "Video URL", 2048));
+    if (!url) throw new ManagementError("INVALID_INPUT", "Enter a direct HTTPS link to an MP4 video.");
+    entry.external = url;
+    entry.object = undefined;
+  }
+  if (slot.section === "work") {
+    const alt = fields.get("alt");
+    const href = fields.get("href");
+    entry.alt = requiredText(typeof alt === "string" ? alt : "", "Image alt text", 300);
+    if (typeof href !== "string") throw new ManagementError("INVALID_INPUT", "Enter a project link or leave it blank.");
+    entry.href = validateProjectUrl(href, "Live URL");
+  } else if (!upload && external === null) {
+    throw new ManagementError("INVALID_INPUT", "Choose a replacement file or a supported video link.");
+  }
+  return repository.save(slot.id, entry, upload, expected);
+}
+
+export async function createVisualManagementService() {
+  const { getAdminSession } = await import("../../supabase/session");
+  const session = await getAdminSession();
+  if (!session) return null;
+  const repository = new PublishedVisualRepository(session.client);
+  return { save: (fields: FormData) => manage(() => saveVisual(fields, repository)) };
+}

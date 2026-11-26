@@ -1,0 +1,65 @@
+﻿/* Scoped to the service overview so the reference styling cannot affect other sections. */
+:global(html) main .section:global(.service-overview.section-pad) {
+  padding: 140px max(6%, calc((100% - 1440px) / 2)) 120px;
+  background: radial-gradient(ellipse at 0% 10%, color-mix(in srgb, var(--theme-orange) 7%, transparent), transparent 62%),
+    radial-gradient(ellipse at 100% 95%, color-mix(in srgb, var(--theme-orange) 5%, transparent), transparent 62%);
+  color: var(--theme-ink);
+}
+.section :global(.service-overview-heading) {
+  max-width: 1120px;
+  gap: 20px;
+  margin-bottom: 44px;
+}
+.section :global(.service-overview-heading h2) {
+  max-width: 100%;
+  font-size: clamp(36px, 3.17vw, 60px);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -.055em;
+  text-wrap: initial;
+}
+.section :global(.service-flip) { font-size: 15px; line-height: 24px; color: var(--theme-muted); }
+.section :global(.service-overview-grid) { max-width: 1440px; gap: 16px; }
+.section :global(.service-overview-card) { min-height: 520px; border-radius: 24px; }
+.section :global(.service-overview-card:not(.service-overview-visual)) { padding: 44px; }
+:global(html) .section :global(.service-overview-dark) { background: #242321; color: #fff; box-shadow: none; }
+:global(html) .section :global(.service-overview-orange) { background: #f6d8c4; color: #242321; box-shadow: none; }
+:global(html) .section :global(.service-overview-dark .service-overview-number) { color: #99928c; }
+:global(html) .section :global(.service-overview-orange .service-overview-number) { color: var(--theme-deep); }
+.section :global(.service-overview-number) { font-size: 68px; font-weight: 400; line-height: 1; letter-spacing: -.06em; }
+.section :global(.service-overview-card h3) { font-size: clamp(28px, 2.12vw, 40px); font-weight: 700; line-height: 1.05; letter-spacing: -.055em; }
+.section :global(.service-overview-card p) { margin-top: 22px; font-size: 14px; line-height: 1.6; }
+:global(html) .section :global(.service-overview-dark p) { color: #d5d0cb; }
+:global(html) .section :global(.service-overview-orange p) { color: #514840; }
+.section :global(.service-overview-orange a) { color: inherit; }
+.section :global(.service-overview-orange a:hover) { text-decoration: underline; }
+:global(html) .section :global(.service-overview-visual) { background: #313d69; }
+:global(html[data-custom-site-theme]:not([data-og-theme])) .section :global(.service-overview-orange) {
+  background: var(--theme-tint);
+  color: var(--theme-ink);
+}
+:global(html[data-custom-site-theme]:not([data-og-theme])) .section :global(.service-overview-orange p) { color: var(--public-copy); }
+@media (max-width: 1200px) {
+  :global(html) main .section:global(.service-overview.section-pad) { padding-top: 100px; padding-bottom: 100px; }
+  .section :global(.service-overview-card:not(.service-overview-visual)) { padding: 30px; }
+  .section :global(.service-overview-card) { min-height: 460px; }
+  .lineBreak { display: none; }
+  .section :global(.service-overview-heading h2) { max-width: 850px; text-wrap: balance; }
+}
+@media (max-width: 900px) {
+  .section :global(.service-overview-grid) { gap: 12px; }
+  .section :global(.service-overview-card:not(.service-overview-visual)) { padding: 24px; }
+  .section :global(.service-overview-card) { min-height: 430px; }
+  .section :global(.service-overview-card h3) { font-size: 27px; }
+  .section :global(.service-overview-number) { font-size: 54px; }
+}
+@media (max-width: 700px) {
+  :global(html) main .section:global(.service-overview.section-pad) { padding: 76px 6%; }
+  .section :global(.service-overview-heading) { gap: 16px; margin-bottom: 30px; }
+  .section :global(.service-overview-heading h2) { font-size: clamp(32px, 7.8vw, 48px); }
+  .section :global(.service-overview-grid) { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .section :global(.service-overview-card) { min-height: 420px; }
+  .section :global(.service-overview-card:not(.service-overview-visual)) { padding: 32px; }
+  .section :global(.service-overview-card h3) { font-size: 34px; }
+  .section :global(.service-overview-visual) { aspect-ratio: 1; min-height: 0; }
+}
