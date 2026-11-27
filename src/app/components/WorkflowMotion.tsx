@@ -22,7 +22,11 @@ export function DeferredWorkflowVisual({ stage, colors }: { stage: ProcessCardId
     const sync = () => {
       const active = stack?.querySelector("[data-workflow-active]");
       const eligible = !track?.hasAttribute("data-stack-ready") || card === active || card === active?.nextElementSibling;
-      mount.toggleAttribute("data-visual-paused", !visible || document.hidden || !eligible);
+      const paused = !visible || document.hidden || !eligible;
+      mount.toggleAttribute("data-visual-paused", paused);
+      // Mirrored on the card so CSS can gate the card lighting without :has(),
+      // whose invalidation restyled most of the page on every toggle.
+      card?.toggleAttribute("data-visual-idle", paused);
     };
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
@@ -38,6 +42,7 @@ export function DeferredWorkflowVisual({ stage, colors }: { stage: ProcessCardId
       observer.disconnect();
       panels.disconnect();
       document.removeEventListener("visibilitychange", sync);
+      card?.removeAttribute("data-visual-idle");
     };
   }, []);
   return <div ref={ref} className={styles.visualMount}>{near && <WorkflowVisual stage={stage} colors={colors} />}</div>;
@@ -106,22 +111,29 @@ export function WorkflowMotion({ children }: { children: ReactNode }) {
         measure();
 
         context.add(() => {
-          const timeline = gsap.timeline({ paused: true, defaults: { ease: "sine.inOut" } });
+          // Each card rises on an ease-out, so it answers the first scroll input, then
+          // rests briefly once settled. The rest keeps a stopped scroll from leaving a
+          // card halfway up without adding long pauses between cards.
+          const lead = .1;
+          const rise = .75;
+          const rest = .25;
+          const timeline = gsap.timeline({ paused: true });
           const activation = [0];
+          let at = lead;
           cards.slice(1).forEach((card, index) => {
-            const start = .04 + index * .74;
-            activation.push(start + .39);
-            timeline.fromTo(card, { y: () => viewHeight - cardOffset }, { y: (index + 1) * 6, duration: .74 }, start);
+            activation.push(at + rise * .55);
+            timeline.fromTo(card, { y: () => viewHeight - cardOffset }, { y: (index + 1) * 6, duration: rise, ease: "power2.out" }, at);
+            at += rise + rest;
           });
-          const entry = .04 + (cards.length - 1) * .74;
-          activation.push(entry + .43);
+          // The showreel enters at card size and expands in one continuous step.
+          activation.push(at + .36);
           timeline.fromTo(showreel, {
             y: () => viewHeight / 2 * (1 + cardScaleY),
             scaleX: () => cardScaleX,
             scaleY: () => cardScaleY,
-          }, { y: () => showreelOffset + 24, duration: .55 }, entry);
-          timeline.to(showreel, { y: 0, scaleX: 1, scaleY: 1, duration: .66 }, entry + .55);
-          timeline.to({}, { duration: .14 });
+          }, { y: () => showreelOffset + 24, duration: .6, ease: "power2.out" }, at);
+          timeline.to(showreel, { y: 0, scaleX: 1, scaleY: 1, duration: .7, ease: "power2.inOut" }, at + .6);
+          timeline.to({}, { duration: .1 });
           if (heading) timeline.to(heading, { xPercent: -50, duration: timeline.duration(), ease: "none" }, 0);
 
           const panels = [...cards, showreel];

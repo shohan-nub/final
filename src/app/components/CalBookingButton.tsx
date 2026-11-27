@@ -40,6 +40,20 @@ function createQueue(): CalQueue {
 let loading: Promise<boolean> | undefined;
 let popupTrigger: HTMLElement | null = null;
 let bookingModal: HTMLElement | null = null;
+let modalVisibility: MutationObserver | undefined;
+
+// Lock page scrolling while Cal's reusable dialog is visible. Watching only the
+// dialog's own style avoids a page-wide :has() selector on style attributes.
+function watchModalVisibility(modal: HTMLElement | null) {
+  modalVisibility?.disconnect();
+  modalVisibility = undefined;
+  const sync = () => document.body.toggleAttribute("data-cal-modal-open",
+    !!modal?.isConnected && modal.style.visibility === "visible");
+  sync();
+  if (!modal) return;
+  modalVisibility = new MutationObserver(sync);
+  modalVisibility.observe(modal, { attributes: true, attributeFilter: ["style"] });
+}
 
 function loadCalEmbed() {
   if (loading) return loading;
@@ -140,11 +154,13 @@ export default function CalBookingButton({ label = "Let's Talk — Book a Call",
       cal("modal", { calLink, config: popupConfig, calOrigin: bookingUrl.origin });
       const modal = document.querySelector<HTMLElement>("cal-modal-box");
       bookingModal = modal;
+      watchModalVisibility(modal);
       if (modal) {
         modal.addEventListener("close", () => {
           if (bookingModal === modal) popupTrigger = null;
           const frame = modal.querySelector("iframe");
           if (frame) frame.inert = true;
+          if (bookingModal === modal) watchModalVisibility(modal);
         });
         modal.addEventListener("open", () => {
           const frame = modal.querySelector("iframe");

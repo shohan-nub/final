@@ -12,10 +12,12 @@ export function TechnologyBridge({
   technologies,
   accent = "#b9562d",
   logoDirectory = "https://cdn.jsdelivr.net/gh/gilbarbara/logos@master/logos",
+  particles = 18,
 }: {
   technologies: readonly TechnologyBrand[];
   logoDirectory?: string;
   accent?: string;
+  particles?: number;
 }) {
   const brands: BridgeBrand[] = technologies.map(({ id, name, icon }) => ({
     id,
@@ -32,7 +34,7 @@ export function TechnologyBridge({
       hub={<Image className={styles.hub} src="/sparklab-mark-192.png" alt="SparkLab" width={44} height={44} unoptimized />}
       title={null}
       description="Tap or select a technology to connect or disconnect it."
-      particles={18}
+      particles={particles}
       speed={0.65}
       className={styles.panel + " og:border og:border-[#e9ded1] og:bg-[#fffaf3] og:shadow-[0_2px_4px_#58352508,0_22px_58px_-34px_#58352566]"}
     />

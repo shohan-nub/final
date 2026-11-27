@@ -109,7 +109,7 @@ export function WorkflowVisual({ stage, colors }: { stage: ProcessCardId; colors
           max={40}
           reference={24}
           palette={prototypePalette(colors)}
-          speed={0.7}
+          speed={0.5}
           caption={(value) => value < 19 ? "Sketch the flows" : value < 30 ? "Test an interactive prototype" : "Refine the design system"}
           className={`h-full w-full rounded-none shadow-none ${styles.gradient}`}
         />

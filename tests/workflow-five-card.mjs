@@ -3,7 +3,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { chromium } from "playwright";
 
 const base = process.env.TEST_BASE_URL || "http://127.0.0.1:3233";
-const dir = new URL("../test-artifacts/five-card/final/", import.meta.url);
+const dir = new URL("../test-artifacts/five-card/" + (process.env.WORKFLOW_ARTIFACT_RUN || "final") + "/", import.meta.url);
 const sizes = [
   [1280, 720], [1366, 768], [1440, 900], [1536, 864], [1920, 1080],
   [768, 1024], [820, 1180], [1024, 768], [1180, 820],

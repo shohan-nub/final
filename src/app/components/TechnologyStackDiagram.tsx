@@ -42,7 +42,8 @@ export function TechnologyStackDiagram({ accent }: { accent?: string }) {
   return (
     <div ref={slot} className={styles.slot} data-workflow-visual="strategy" role="group" aria-label="Technology stack diagram">
       <div ref={diagram} className={styles.diagram} style={{ transform: `translate(-50%, -50%) scale(${scale})` }}>
-        <TechnologyBridge technologies={technologies} logoDirectory="/technology-stack" accent={accent} />
+        {/* A sparser particle field keeps the card's motion secondary to the stacking. */}
+        <TechnologyBridge technologies={technologies} logoDirectory="/technology-stack" accent={accent} particles={10} />
       </div>
     </div>
   );

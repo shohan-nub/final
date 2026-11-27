@@ -361,8 +361,8 @@ html:where(:not([data-og-theme]))[data-dark-site-theme] :is(body:has([data-publi
 .workflow-track .capability-card>.capability-surface{position:relative;height:auto;min-height:378px}
 .workflow-track .capability-card .capability-surface::before,
 .workflow-track .capability-card .capability-surface::after{animation-play-state:paused}
-.workflow-track .capability-card[data-workflow-active]:not(:has([data-visual-paused])) .capability-surface::before,
-.workflow-track .capability-card[data-workflow-active]:not(:has([data-visual-paused])) .capability-surface::after{animation-play-state:running}
+.workflow-track .capability-card[data-workflow-active]:not([data-visual-idle]) .capability-surface::before,
+.workflow-track .capability-card[data-workflow-active]:not([data-visual-idle]) .capability-surface::after{animation-play-state:running}
 
 [data-voice-shimmer]{animation:voice-shimmer 8s linear infinite paused}
 [data-glow-moving] [data-voice-shimmer]{animation-play-state:running}
@@ -387,7 +387,7 @@ html:where(:not([data-og-theme]))[data-dark-site-theme] :is(body:has([data-publi
 .hero-map:not([data-map-playing]) :is(.map-route,.map-node){animation-play-state:paused}
 
 @media(prefers-reduced-motion:no-preference){
-  .workflow-track[data-stack-ready]{--workflow-card-height:min(580px,calc(100svh - 156px));height:265svh}
+  .workflow-track[data-stack-ready]{--workflow-card-height:min(580px,calc(100svh - 156px));height:235svh}
   .workflow-track[data-stack-ready]>.experiences{position:sticky;top:0;height:100svh;padding:0;display:grid;place-items:center}
   .workflow-track[data-stack-ready] .project-statement{position:absolute;display:flex;height:calc((100svh - var(--workflow-card-height))/2);padding:0;font-size:clamp(19px,min(4.7vw,calc((100svh - var(--workflow-card-height))*.305)),70px)}
   .workflow-track[data-stack-ready] .project-statement-track{display:flex;width:max-content}
@@ -401,7 +401,7 @@ html:where(:not([data-og-theme]))[data-dark-site-theme] :is(body:has([data-publi
     .workflow-track[data-stack-ready]{--workflow-card-height:min(680px,calc(100svh - 156px))}
   }
   @media(width < 700px), (height < 540px){
-    .workflow-track[data-stack-ready]{--workflow-card-height:min(580px,calc(100svh - 96px));height:245svh}
+    .workflow-track[data-stack-ready]{--workflow-card-height:min(580px,calc(100svh - 96px));height:220svh}
     .workflow-track[data-stack-ready] .project-statement-track{width:100%;transform:none!important}
     .workflow-track[data-stack-ready] .project-statement-phrase{width:100%;min-width:0;white-space:normal}
     .workflow-track[data-stack-ready] .project-statement-phrase[aria-hidden="true"]{display:none}
@@ -471,8 +471,10 @@ html:where(:not([data-og-theme]))[data-dark-site-theme] :is(body:has([data-publi
 
 .site-navigation .nav-cta[aria-current="page"] { background: var(--theme-deep); }
 
-/* Cal reuses its dialog on later opens, so keep the page still whenever it is visible. */
-body:has(cal-modal-box[style*="visibility: visible"]) { overflow: hidden; }
+/* Cal reuses its dialog on later opens, so keep the page still whenever it is visible.
+   CalBookingButton mirrors the dialog's visibility here; a :has() on the style attribute
+   would restyle the whole page on every inline style change (GSAP, Motion). */
+body[data-cal-modal-open] { overflow: hidden; }
 
 @media (max-width: 640px) {
   .site-navigation .mobile-menu {
