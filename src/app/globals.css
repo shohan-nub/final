@@ -369,13 +369,13 @@ html:where(:not([data-og-theme]))[data-dark-site-theme] :is(body:has([data-publi
 [data-voice-shimmer][data-listening]{animation-duration:4s}
 @keyframes voice-shimmer{to{rotate:360deg}}
 
-@media(max-width:900px){
-  .workflow-track .capability-card>.capability-surface{box-shadow:0 8px 20px rgba(36,35,33,.08)}
-  .workflow-track .capability-card .capability-surface::before,
+@media(max-width:1180px){
+  /* Keep one layer of the original drifting light on tablets. */
   .workflow-track .capability-card .capability-surface::after{animation:none}
 }
 
 @media(max-width:640px){
+  .workflow-track .capability-card .capability-surface::before{animation:none}
   .workflow-track .capability-card>.capability-surface{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 260px;gap:18px;min-height:0;padding:20px}
   .workflow-track .capability-copy h3{font-size:clamp(26px,7vw,38px)}
   .hero-map .map-node-glow,.hero-map .map-routes>g:nth-child(even) .map-particle{display:none}
@@ -386,16 +386,34 @@ html:where(:not([data-og-theme]))[data-dark-site-theme] :is(body:has([data-publi
 }
 .hero-map:not([data-map-playing]) :is(.map-route,.map-node){animation-play-state:paused}
 
-@media(min-width:1024px) and (min-height:600px) and (prefers-reduced-motion:no-preference){
-  .workflow-track[data-stack-ready]{height:calc(100svh * var(--workflow-steps, 3.6))}
+@media(prefers-reduced-motion:no-preference){
+  .workflow-track[data-stack-ready]{--workflow-card-height:min(580px,calc(100svh - 156px));height:265svh}
   .workflow-track[data-stack-ready]>.experiences{position:sticky;top:0;height:100svh;padding:0;display:grid;place-items:center}
-  .workflow-track[data-stack-ready] .project-statement{--heading-card-height:min(580px,calc(100svh - 156px));position:absolute;display:flex;height:calc((100svh - var(--heading-card-height))/2);padding:0;font-size:clamp(19px,min(4.7vw,calc((100svh - var(--heading-card-height))*.305)),70px)}
-  .workflow-track[data-stack-ready] .project-statement-track{display:flex;width:max-content;will-change:transform}
+  .workflow-track[data-stack-ready] .project-statement{position:absolute;display:flex;height:calc((100svh - var(--workflow-card-height))/2);padding:0;font-size:clamp(19px,min(4.7vw,calc((100svh - var(--workflow-card-height))*.305)),70px)}
+  .workflow-track[data-stack-ready] .project-statement-track{display:flex;width:max-content}
   .workflow-track[data-stack-ready] .project-statement-phrase{display:block;min-width:100vw;padding-inline:5vw;white-space:nowrap}
-  .workflow-track[data-stack-ready] .capability-stack{display:block;width:min(1360px,calc(100% - clamp(32px,8vw,128px)));height:min(580px,calc(100svh - 156px));margin:0}
+  .workflow-track[data-stack-ready] .capability-stack{display:block;width:min(1360px,calc(100% - clamp(32px,8vw,128px)));height:var(--workflow-card-height);margin:0}
   .workflow-track[data-stack-ready] .capability-card{position:absolute;inset:0;height:100%}
   .workflow-track[data-stack-ready] .capability-card>.capability-surface{position:absolute;height:100%;min-height:0}
   .workflow-track[data-stack-ready] .workflow-showreel{position:absolute;inset:0;z-index:5;aspect-ratio:auto}
+
+  @media(700px <= width < 1024px){
+    .workflow-track[data-stack-ready]{--workflow-card-height:min(680px,calc(100svh - 156px))}
+  }
+  @media(width < 700px), (height < 540px){
+    .workflow-track[data-stack-ready]{--workflow-card-height:min(580px,calc(100svh - 96px));height:245svh}
+    .workflow-track[data-stack-ready] .project-statement-track{width:100%;transform:none!important}
+    .workflow-track[data-stack-ready] .project-statement-phrase{width:100%;min-width:0;white-space:normal}
+    .workflow-track[data-stack-ready] .project-statement-phrase[aria-hidden="true"]{display:none}
+    .workflow-track[data-stack-ready] .capability-card>.capability-surface{gap:12px;padding:clamp(12px,4vw,20px)}
+    .workflow-track[data-stack-ready] .capability-card>.capability-surface{grid-template-rows:auto minmax(0,1fr)}
+  }
+  @media(height < 540px) and (orientation:landscape){
+    .workflow-track[data-stack-ready] .capability-card>.capability-surface{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);grid-template-rows:minmax(0,1fr)}
+  }
+  @media(orientation:portrait){
+    .workflow-track[data-stack-ready] .project-showreel{object-fit:contain}
+  }
 }
 
 /* Three-column SparkLab service overview. */

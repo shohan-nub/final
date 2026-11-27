@@ -12,3 +12,5 @@
 
 .playControl{position:absolute;z-index:1;left:clamp(16px,3vw,38px);bottom:clamp(16px,3vw,34px);min-width:48px;min-height:46px;padding:11px 14px;border:1px solid rgba(255,252,248,.28);border-radius:999px;background:rgba(30,28,25,.8);color:#fffcf8;font:500 11px/1.4 Arial,Helvetica,sans-serif;cursor:pointer;touch-action:manipulation}
 .playControl:focus-visible{outline:2px solid #f0b08c;outline-offset:4px}
+
+@media(max-width:1180px){.control{backdrop-filter:none;-webkit-backdrop-filter:none}}

@@ -322,3 +322,27 @@
   background: var(--process-accent, #ad5835);
   box-shadow: 0 0 0 6px color-mix(in srgb, var(--process-accent, #ad5835) 30%, transparent);
 }
+
+
+/* Give the four workflow stages distinct surfaces while respecting published overrides. */
+:global(.workflow-track [data-process-card="research"]) .surface { --workflow-stage-color: #7fc6a0; }
+:global(.workflow-track [data-process-card="strategy"]) .surface { --workflow-stage-color: #eba4b8; }
+:global(.workflow-track [data-process-card="design"]) .surface { --workflow-stage-color: #b5a2e5; }
+:global(.workflow-track [data-process-card="launch"]) .surface { --workflow-stage-color: #e8cd77; }
+
+:global(.workflow-track [data-process-card]:not([data-process-surface])) .surface:global(.capability-surface) {
+  --workflow-fill: color-mix(in srgb, var(--theme-bg) 70%, var(--workflow-stage-color));
+}
+
+/* Keep the moving gradient and card artwork while shrinking the filter surfaces. */
+@media (max-width: 1180px) {
+  :global(.workflow-track) .surface:global(.capability-surface) {
+    box-shadow: 0 8px 20px rgb(36 35 33 / .08);
+  }
+  :global(.workflow-track) .gradient [class*="blur-"] {
+    backdrop-filter: none;
+  }
+  :global(.workflow-track) .gradient [class~="blur-[48px]"] {
+    filter: blur(24px);
+  }
+}

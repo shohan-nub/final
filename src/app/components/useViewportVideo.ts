@@ -35,8 +35,9 @@ export function useViewportVideo(
     let lastPlaybackTime = 0;
     let timeout: ReturnType<typeof setTimeout> | undefined;
     const attempted = new Set<string>();
+    const panel = media.closest(".workflow-showreel");
     const visible = () => inView && !document.hidden;
-    const canPlay = () => visible() && !(respectReducedMotion && motion.matches);
+    const canPlay = () => visible() && !panel?.hasAttribute("inert") && !(respectReducedMotion && motion.matches);
     const updateState = (next: VideoState) => {
       if (disposed) return;
       setState(next);
@@ -117,8 +118,11 @@ export function useViewportVideo(
       updateState("ready");
     };
     const syncPlayback = () => {
-      if (visible() && !attached) attach(latestSource.current, false);
-      else if (visible() && attached && media.readyState < HTMLMediaElement.HAVE_CURRENT_DATA && !timeout) armTimeout();
+      if (visible() && !attached) {
+        attach(latestSource.current, false);
+        return;
+      }
+      if (visible() && media.readyState < HTMLMediaElement.HAVE_CURRENT_DATA && !timeout) armTimeout();
       if (!visible()) { clearTimeout(timeout); timeout = undefined; }
       if (!canPlay()) pauseForVisibility();
       else if (media.paused && media.dataset.playbackState !== "error") void requestPlay().catch(() => {});
@@ -160,6 +164,8 @@ export function useViewportVideo(
       inView = entry.isIntersecting && entry.intersectionRatio >= .2;
       syncPlayback();
     }, { threshold: .2 });
+    const panelObserver = panel && new MutationObserver(syncPlayback);
+    if (panel && panelObserver) panelObserver.observe(panel, { attributeFilter: ["inert"] });
     media.addEventListener("pause", onPause);
     media.addEventListener("play", onPlay);
     media.addEventListener("error", onError);
@@ -173,6 +179,7 @@ export function useViewportVideo(
       disposed = true;
       loadVersion++;
       observer.disconnect();
+      panelObserver?.disconnect();
       clearTimeout(timeout);
       media.removeEventListener("pause", onPause);
       media.removeEventListener("play", onPlay);
@@ -184,16 +191,8 @@ export function useViewportVideo(
       if (respectReducedMotion) motion.removeEventListener("change", syncPlayback);
       playIfVisible.current = async () => {};
       changeSource.current = () => {};
-      togglePlayback.current = async () => {
-      if (media.paused) {
-        manuallyPaused = false;
-        await requestPlay();
-      } else {
-        manuallyPaused = true;
-        media.pause();
-      }
-    };
-    retryRequest.current = () => {};
+      togglePlayback.current = async () => {};
+      retryRequest.current = () => {};
       media.pause();
     };
   }, [video, fallback, respectReducedMotion, enabled]);

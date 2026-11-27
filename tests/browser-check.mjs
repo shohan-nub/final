@@ -29,7 +29,7 @@ async function scrollProgress(page, progress) {
 }
 async function enterWorkflow(page) {
   await page.locator(".workflow-track").evaluate(element => window.scrollTo({ top: element.getBoundingClientRect().top + scrollY, behavior: "instant" }));
-  if (await page.evaluate(() => matchMedia("(min-width:1024px) and (min-height:700px) and (prefers-reduced-motion:no-preference)").matches))
+  if (await page.evaluate(() => matchMedia("(prefers-reduced-motion:no-preference)").matches))
     await page.waitForFunction(() => document.querySelector(".workflow-track")?.hasAttribute("data-stack-ready"));
 }
 const viewports = [{ name: "desktop", width: 1440, height: 1000 }, { name: "tablet", width: 820, height: 1180 }, { name: "mobile", width: 390, height: 844 }];
@@ -61,8 +61,6 @@ try {
         await enterWorkflow(page);
         await scrollProgress(page, 0);
         await page.screenshot({ path: new URL(`${viewport.name}-workflow.png`, artifacts).pathname.replace(/^\/([A-Za-z]:)/, "$1") });
-        const stacked = await page.locator(".workflow-track").evaluate(el => el.hasAttribute("data-stack-ready"));
-        if (stacked) {
         for (const [progress, expected] of [[0, 0], [.22, 1], [.4, 2], [.59, 3], [.82, 4], [.99, 4], [.59, 3], [.22, 1], [0, 0]]) {
           await scrollProgress(page, progress);
           await page.waitForFunction(index => [...document.querySelectorAll(".capability-stack > .capability-card, .workflow-showreel")].findIndex(panel => panel.hasAttribute("data-workflow-active")) === index, expected);
@@ -75,15 +73,7 @@ try {
           assert.equal(fit.visible, true);
           assert.equal(fit.copyFits, true, "card text is clipped");
         }
-        } else {
-          for (const card of await page.locator(".capability-stack > .capability-card").all()) {
-            await card.scrollIntoViewIfNeeded();
-            assert.equal(await card.evaluate(el => getComputedStyle(el).position), "relative");
-            assert.equal(await card.evaluate(el => { const copy=el.querySelector(".capability-copy");return copy.scrollHeight<=copy.clientHeight+2; }),true);
-          }
-        }
-        if (stacked) await scrollProgress(page, .99);
-        else await page.locator(".project-showreel").scrollIntoViewIfNeeded();
+        await scrollProgress(page, .99);
         await page.waitForFunction(() => { const v = document.querySelector(".project-showreel"); return v.readyState >= 2 && !v.paused; });
         await page.getByRole("button", { name: "Enable showreel sound" }).click();
         assert.equal(await page.locator(".project-showreel").evaluate(v => v.muted), false);
@@ -91,10 +81,7 @@ try {
         assert.equal(await page.locator(".project-showreel").evaluate(v => v.muted), true);
         await page.screenshot({ path: new URL(`${viewport.name}-showreel.png`, artifacts).pathname.replace(/^\/([A-Za-z]:)/, "$1") });
         await page.setViewportSize({ width: viewport.height, height: viewport.width });
-        if (viewport.width < 520) {
-          await page.waitForFunction(() => !document.querySelector(".workflow-track").hasAttribute("data-stack-ready"));
-          assert.equal(await page.locator(".capability-card[inert]").count(), 0);
-        }
+        await page.waitForFunction(() => document.querySelector(".workflow-track").hasAttribute("data-stack-ready"));
         await page.setViewportSize(viewport);
         await enterWorkflow(page);
       } finally { await page.close(); }
@@ -179,11 +166,13 @@ try {
     const page = await newPage();
     try {
       for (const path of ["/admin", "/admin/media", "/admin/booking", "/admin/cards", "/admin/appearance", "/admin/process-cards", "/admin/catalog", "/admin/projects", "/admin/categories", "/admin/settings"]) {
-        await page.goto(base + path, { waitUntil: "domcontentloaded" });
-        assert.equal(new URL(page.url()).pathname, "/admin-login");
+        const response = await page.goto(base + path, { waitUntil: "domcontentloaded" });
+        if (process.env.ADMIN_EXPECT_DISABLED === "true") assert.equal(response.status(), 503);
+        else assert.equal(new URL(page.url()).pathname, "/admin-login");
       }
-      assert.equal((await page.request.get(base + "/api/admin/catalog")).status(), 401);
-      for (const path of ["/api/admin/catalog", "/api/admin/visuals"]) assert.equal((await page.request.post(base + path, { data: {} })).status(), 401);
+      const expectedStatus = process.env.ADMIN_EXPECT_DISABLED === "true" ? 503 : 401;
+      assert.equal((await page.request.get(base + "/api/admin/catalog")).status(), expectedStatus);
+      for (const path of ["/api/admin/catalog", "/api/admin/visuals"]) assert.equal((await page.request.post(base + path, { data: {} })).status(), expectedStatus);
       const invalid = await page.request.post(base + "/api/contact", { data: {} });
       assert.equal(invalid.status(), 400);
       const oversized = await page.request.post(base + "/api/contact", { data: { message: "x".repeat(33000) } });
