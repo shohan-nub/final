@@ -1,3 +1,4 @@
+import { adminUnavailableMessage, isAdminAccessEnabled } from "@/lib/admin-access";
 import { getAdminSession } from "@/lib/supabase/session";
 import { localPreviewRequestAllowed } from "@/lib/portfolio/local-preview";
 import { ManagementError } from "@/lib/portfolio/services/management-errors";
@@ -37,6 +38,7 @@ async function readForm(request: Request) {
 }
 
 export async function POST(request: Request) {
+  if (!isAdminAccessEnabled()) return failure(adminUnavailableMessage, 503);
   if (process.env.NODE_ENV !== "development" || !localPreviewRequestAllowed(request.headers, true)) {
     return failure("Local visual preview is unavailable.", 404);
   }

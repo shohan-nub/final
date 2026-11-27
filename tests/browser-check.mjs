@@ -161,6 +161,8 @@ try {
     try {
       await page.route("**/api/settings", route => route.fulfill({ json: { success: true, data: { ...colors, primaryColor: design === "og" ? colors.primaryColor : "#793bd5", design, processColors: { research: { background: "#ffffff", text: "#242321" } } } } }));
       await page.goto(base, { waitUntil: "networkidle" });
+      // The initial HTML uses the server theme; explicitly signal a published fixture change.
+      await page.evaluate(() => window.dispatchEvent(new Event("sparklab-site-theme")));
       await page.waitForFunction(() => document.documentElement.hasAttribute("data-og-theme"));
       design = "modern";
       await page.evaluate(() => window.dispatchEvent(new Event("sparklab-site-theme")));

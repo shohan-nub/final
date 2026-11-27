@@ -1,6 +1,6 @@
 import "server-only";
 
-import { createPublicDataClient, portfolioBucket } from "../../supabase/server";
+import { portfolioBucket } from "../../supabase/server";
 import { PublishedVisualRepository, managedVisualPath } from "../repositories/published-visuals";
 import { LocalVisualRepository, SiteStorageRepository, visualFileName, type StoredVisual } from "../repositories/visual-assets";
 import { getVisualSlot, visualSlots, type VisualOverride, type VisualOverrides, type VisualSlot } from "../visual-slots";
@@ -9,6 +9,7 @@ import { safeHttpsUrl } from "./errors";
 import { manage, ManagementError } from "./management-errors";
 import { optionalText, requiredText, validateProjectUrl } from "./management-validation";
 import { mediaExtension } from "./media-upload";
+import { getPublicVisualManifest } from "../public-cache";
 
 function record(value: unknown): Record<string, unknown> {
   return value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : {};
@@ -46,7 +47,7 @@ export class PublicVisualService {
   constructor(
     private readonly storage = new SiteStorageRepository(),
     private readonly projects = (slugs: readonly string[]) => createPortfolioServices().projects.getPublishedVisuals(slugs),
-    private readonly published = () => new PublishedVisualRepository(createPublicDataClient()).list(),
+    private readonly published = getPublicVisualManifest,
     private readonly getSigner?: () => ReturnType<typeof portfolioBucket>,
   ) {}
 

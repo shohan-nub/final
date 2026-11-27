@@ -6,10 +6,15 @@ import { visualChangeEvent, visualExpirySeconds, type VisualOverrides } from "@/
 
 const noOverrides: VisualOverrides = {};
 const VisualAssets = createContext<VisualOverrides>(noOverrides);
+const VisualAssetsReady = createContext(false);
 const lifetime = visualExpirySeconds * 1000;
 
 export function useVisualAssets() {
   return useContext(VisualAssets);
+}
+
+export function useVisualAssetsReady() {
+  return useContext(VisualAssetsReady);
 }
 
 export function notifyVisualChange() {
@@ -23,6 +28,7 @@ export function notifyVisualChange() {
 
 export default function VisualAssetsProvider({ children }: { children: ReactNode }) {
   const [overrides, setOverrides] = useState<VisualOverrides>(noOverrides);
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     let request: AbortController | undefined;
@@ -44,7 +50,9 @@ export default function VisualAssetsProvider({ children }: { children: ReactNode
             id, { ...value, bucketChoice: undefined, url: value.url?.includes("/storage/v1/object/sign/") ? undefined : value.url },
           ])));
         }, Math.max(0, started + lifetime - Date.now()));
-      }).catch(() => { /* The original artwork remains available. */ });
+      }).catch(() => { /* The original artwork remains available. */ }).finally(() => {
+        if (!controller.signal.aborted) setReady(true);
+      });
     }
 
     function refreshVisible() { if (!document.hidden) refresh(); }
@@ -68,5 +76,5 @@ export default function VisualAssetsProvider({ children }: { children: ReactNode
     };
   }, []);
 
-  return <VisualAssets.Provider value={overrides}>{children}</VisualAssets.Provider>;
+  return <VisualAssetsReady.Provider value={ready}><VisualAssets.Provider value={overrides}>{children}</VisualAssets.Provider></VisualAssetsReady.Provider>;
 }

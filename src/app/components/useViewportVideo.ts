@@ -5,13 +5,15 @@ const assetIdentity = (source: string) => source.includes("/storage/v1/object/si
 
 export function useViewportVideo(
   video: RefObject<HTMLVideoElement | null>, source: string,
-  respectReducedMotion = false, fallback = source,
+  respectReducedMotion = false, fallback = source, enabled = true,
 ) {
   const [state, setState] = useState<VideoState>("loading");
+  const [autoplayBlocked, setAutoplayBlocked] = useState(false);
   const playIfVisible = useRef<() => Promise<void>>(async () => {});
   const latestSource = useRef(source);
   const changeSource = useRef<() => void>(() => {});
   const retryRequest = useRef<() => void>(() => {});
+  const togglePlayback = useRef<() => Promise<void>>(async () => {});
   const retry = useCallback(() => retryRequest.current(), []);
 
   useEffect(() => {
@@ -21,7 +23,7 @@ export function useViewportVideo(
 
   useEffect(() => {
     const media = video.current;
-    if (!media) return;
+    if (!media || !enabled) return;
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let disposed = false;
     let loadVersion = 0;
@@ -59,7 +61,8 @@ export function useViewportVideo(
         if (disposed || version !== loadVersion) return;
         if (error instanceof DOMException && error.name === "AbortError") return;
         // Network/decoding errors are recovered by the media error listener.
-        if (!media.error && canPlay()) updateState("error");
+        if (error instanceof DOMException && error.name === "NotAllowedError") setAutoplayBlocked(true);
+        else if (!media.error && canPlay()) updateState("error");
         throw error;
       }
     };
@@ -69,7 +72,7 @@ export function useViewportVideo(
       clearTimeout(timeout);
       resumeAt = preservePosition ? media.currentTime || lastPlaybackTime : undefined;
       if (!preservePosition) lastPlaybackTime = 0;
-      manuallyPaused = false;
+      // Preserve an explicit user pause while signed URLs are renewed.
       // A source replacement must not be mistaken for a user's pause.
       observerPausePending = true;
       attempted.add(next);
@@ -78,14 +81,22 @@ export function useViewportVideo(
       delete media.dataset.ready;
       media.src = next;
       media.load();
+      armTimeout();
+      if (canPlay()) void requestPlay().catch(() => {});
+    };
+    const armTimeout = () => {
+      clearTimeout(timeout);
+      timeout = undefined;
+      if (!visible() || media.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) return;
       timeout = setTimeout(() => {
+        timeout = undefined;
         if (visible() && media.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) onError();
       }, 15000);
-      if (canPlay()) void requestPlay().catch(() => {});
     };
     const onError = (event?: Event) => {
       if (disposed || event && !media.error) return;
       clearTimeout(timeout);
+      timeout = undefined;
       const next = [latestSource.current, fallback].find(candidate => !attempted.has(candidate));
       if (next) attach(next);
       else updateState("error");
@@ -101,11 +112,14 @@ export function useViewportVideo(
     const onReady = () => {
       if (media.error || media.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) return;
       clearTimeout(timeout);
+      timeout = undefined;
       media.dataset.ready = "true";
       updateState("ready");
     };
     const syncPlayback = () => {
       if (visible() && !attached) attach(latestSource.current, false);
+      else if (visible() && attached && media.readyState < HTMLMediaElement.HAVE_CURRENT_DATA && !timeout) armTimeout();
+      if (!visible()) { clearTimeout(timeout); timeout = undefined; }
       if (!canPlay()) pauseForVisibility();
       else if (media.paused && media.dataset.playbackState !== "error") void requestPlay().catch(() => {});
     };
@@ -117,6 +131,15 @@ export function useViewportVideo(
       attempted.clear();
       attach(latestSource.current, preserve);
     };
+    togglePlayback.current = async () => {
+      if (media.paused) {
+        manuallyPaused = false;
+        await requestPlay();
+      } else {
+        manuallyPaused = true;
+        media.pause();
+      }
+    };
     retryRequest.current = () => {
       attempted.clear();
       attach(latestSource.current);
@@ -126,6 +149,7 @@ export function useViewportVideo(
       observerPausePending = false;
     };
     const onPlay = () => {
+      setAutoplayBlocked(false);
       if (canPlay()) manuallyPaused = false;
       else pauseForVisibility();
     };
@@ -160,9 +184,18 @@ export function useViewportVideo(
       if (respectReducedMotion) motion.removeEventListener("change", syncPlayback);
       playIfVisible.current = async () => {};
       changeSource.current = () => {};
-      retryRequest.current = () => {};
+      togglePlayback.current = async () => {
+      if (media.paused) {
+        manuallyPaused = false;
+        await requestPlay();
+      } else {
+        manuallyPaused = true;
+        media.pause();
+      }
+    };
+    retryRequest.current = () => {};
       media.pause();
     };
-  }, [video, fallback, respectReducedMotion]);
-  return { playIfVisible, state, retry };
+  }, [video, fallback, respectReducedMotion, enabled]);
+  return { playIfVisible, state, retry, togglePlayback, autoplayBlocked };
 }

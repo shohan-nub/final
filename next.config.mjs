@@ -17,6 +17,8 @@ const nextConfig = {
     ];
   },
   images: {
+    // A 650px candidate matches common 360px / 2x service-image layouts.
+    deviceSizes: [640, 650, 750, 828, 1080, 1200, 1920, 2048, 3840],
     localPatterns: [
       { pathname: "/**", search: "" },
       // Only this local asset folder needs content-version query strings.

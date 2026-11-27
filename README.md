@@ -22,6 +22,9 @@ This project uses [`next/font`](https://nextjs.org/docs/app/building-your-applic
 
 ## Admin access
 
+Admin access is temporarily disabled with `ADMIN_ACCESS_ENABLED=false` in `.env.local`.
+To re-enable it, set `ADMIN_ACCESS_ENABLED=true` in the server environment (or `.env.local` locally), then restart the Next.js server. Set the same variable in the hosting environment when needed. An unset value also disables Admin access.
+
 Open /admin and sign in with a Supabase email and password. Every Supabase account that can sign in receives the same portfolio management permissions. The app uses the signed-in user's session for Admin database and Storage operations.
 
 Production management is repaired by [the consolidated reconciliation migration](supabase/migrations/20261126180000_production_repair.sql). Public signup and anonymous sign-ins are disabled; email/password authentication remains enabled. Provision new users manually in Authentication > Users. A profile, custom role or approval flag is never required. Anonymous Auth identities cannot manage data.

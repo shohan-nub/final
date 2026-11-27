@@ -1,8 +1,12 @@
-﻿import { adminFailure, adminJson, isAdminWriteOrigin, readAdminForm } from "@/lib/portfolio/admin-http";
+import { adminUnavailableMessage, isAdminAccessEnabled } from "@/lib/admin-access";
+﻿import { revalidateTag } from "next/cache";
+import { publicEmailTag } from "@/lib/portfolio/public-cache";
+import { adminFailure, adminJson, isAdminWriteOrigin, readAdminForm } from "@/lib/portfolio/admin-http";
 import { runCatalogOperation } from "@/lib/portfolio/services/catalog";
 import { createPortfolioManagementServices } from "@/lib/portfolio/services";
 
 export async function GET(request: Request) {
+  if (!isAdminAccessEnabled()) return adminJson({ success: false, message: adminUnavailableMessage }, 503);
   const services = await createPortfolioManagementServices();
   if (!services) return adminJson({ success: false, message: "Sign in to manage the portfolio." }, 401);
   try {
@@ -16,13 +20,16 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  if (!isAdminAccessEnabled()) return adminJson({ success: false, message: adminUnavailableMessage }, 503);
   const services = await createPortfolioManagementServices();
   if (!services) return adminJson({ success: false, message: "Sign in to manage the portfolio." }, 401);
   if (!isAdminWriteOrigin(request)) return adminJson({ success: false, message: "Invalid request origin." }, 403);
   try {
     const form = await readAdminForm(request);
     if (!form) return adminJson({ success: false, message: "The upload exceeds the size limit." }, 413);
-    return adminJson({ success: true, data: await runCatalogOperation(services, form) });
+    const data = await runCatalogOperation(services, form);
+    if (form.get("operation") === "update-email") revalidateTag(publicEmailTag, { expire: 0 });
+    return adminJson({ success: true, data });
   } catch (error) {
     return adminFailure(error);
   }

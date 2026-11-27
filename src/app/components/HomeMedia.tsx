@@ -4,12 +4,13 @@ import { type TransitionEvent, useEffect, useRef, useState } from "react";
 import soundStyles from "./ShowreelSound.module.css";
 import { useViewportVideo, type VideoState } from "./useViewportVideo";
 import { overviewVideoSlot, showreelSlot } from "@/lib/portfolio/visual-slots";
-import { useVisualAssets } from "./VisualAssets";
+import { useVisualAssets, useVisualAssetsReady } from "./VisualAssets";
 
-function VideoStatus({ state, retry }: { state: VideoState; retry: () => void }) {
-  if (state === "ready") return null;
-  return <span className="video-status" data-state={state} role="status">
-    <span>{state === "loading" ? "Loading video..." : "Video unavailable"}</span>
+function VideoStatus({ state, retry, autoplayBlocked, play }: { state: VideoState; retry: () => void; autoplayBlocked?: boolean; play?: () => void }) {
+  if (state === "ready" && !autoplayBlocked) return null;
+  return <span className="video-status" data-state={state === "ready" ? "blocked" : state} role="status">
+    {state !== "ready" && <span>{state === "loading" ? "Loading video..." : "Video unavailable"}</span>}
+    {state === "ready" && autoplayBlocked && <button type="button" onClick={event => { event.stopPropagation(); play?.(); }}>Play video</button>}
     {state === "error" && <button type="button" onClick={event => { event.stopPropagation(); retry(); }}>Retry video</button>}
   </span>;
 }
@@ -17,8 +18,10 @@ function VideoStatus({ state, retry }: { state: VideoState; retry: () => void })
 export function ProjectShowreel() {
   const video = useRef<HTMLVideoElement>(null);
   const source = useVisualAssets()[showreelSlot]?.url;
-  const { playIfVisible, state, retry } = useViewportVideo(video, source ?? "/card5.mp4", false, "/card5.mp4");
+  const assetsReady = useVisualAssetsReady();
+  const { playIfVisible, state, retry, togglePlayback } = useViewportVideo(video, source ?? "/card5.mp4", false, "/card5.mp4", assetsReady);
   const [muted, setMuted] = useState(true);
+  const [paused, setPaused] = useState(true);
   const [feedback, setFeedback] = useState("");
   const feedbackTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const soundRequest = useRef(0);
@@ -56,6 +59,7 @@ export function ProjectShowreel() {
     const media = video.current;
     if (!media) return;
     const reveal = () => { media.dataset.ready = "true"; };
+    const syncPlayback = () => setPaused(media.paused);
     const hide = () => { delete media.dataset.ready; };
     const syncSound = () => {
       const silent = media.muted || media.volume === 0;
@@ -64,12 +68,16 @@ export function ProjectShowreel() {
     };
     media.muted = true;
     media.defaultMuted = true;
+    media.addEventListener("play", syncPlayback);
+    media.addEventListener("pause", syncPlayback);
     media.addEventListener("loadeddata", reveal);
     media.addEventListener("emptied", hide);
     media.addEventListener("error", hide);
     media.addEventListener("volumechange", syncSound);
     if (media.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) reveal();
     return () => {
+      media.removeEventListener("play", syncPlayback);
+      media.removeEventListener("pause", syncPlayback);
       media.removeEventListener("loadeddata", reveal);
       media.removeEventListener("emptied", hide);
       media.removeEventListener("error", hide);
@@ -86,6 +94,10 @@ export function ProjectShowreel() {
   }}>
     <video ref={video} className="project-showreel" muted={muted} loop playsInline preload="metadata" aria-label="SparkLab creative showreel" />
     <VideoStatus state={state} retry={retry} />
+    <button className={soundStyles.playControl} type="button" aria-label={paused ? "Play showreel" : "Pause showreel"} onClick={event => {
+      event.stopPropagation();
+      void togglePlayback.current().catch(() => announce("Playback unavailable. Try again."));
+    }}>{paused ? "Play" : "Pause"}</button>
     <button className={soundStyles.control} type="button" aria-label={muted ? "Enable showreel sound" : "Mute showreel sound"} aria-pressed={!muted} onClick={event => {
       event.stopPropagation();
       const touch = window.matchMedia("(pointer: coarse)").matches || ("pointerType" in event.nativeEvent && event.nativeEvent.pointerType === "touch");
@@ -102,10 +114,11 @@ export function ProjectShowreel() {
 export function OverviewVideo() {
   const video = useRef<HTMLVideoElement>(null);
   const source = useVisualAssets()[overviewVideoSlot]?.url;
-  const { state, retry } = useViewportVideo(video, source ?? "/creative-loop.mp4", true, "/creative-loop.mp4");
+  const assetsReady = useVisualAssetsReady();
+  const { state, retry, togglePlayback, autoplayBlocked } = useViewportVideo(video, source ?? "/creative-loop.mp4", true, "/creative-loop.mp4", assetsReady);
 
   return <><video ref={video} muted loop playsInline preload="metadata" aria-hidden="true" />
-    <VideoStatus state={state} retry={retry} /></>;
+    <VideoStatus state={state} retry={retry} autoplayBlocked={autoplayBlocked} play={() => { void togglePlayback.current().catch(() => {}); }} /></>;
 }
 
 const consultationPhrases = ["Automate Customer Replies", "Generate Reports Automatically", "Handle Follow-up Calls", "Capture & Qualify Leads", "Schedule Appointments", "Manage Customer Inquiries", "Send Order Notifications", "Sync Business Data"];

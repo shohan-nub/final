@@ -350,7 +350,7 @@ html:where(:not([data-og-theme]))[data-dark-site-theme] :is(body:has([data-publi
 @media(max-width:640px) and (prefers-reduced-motion:reduce){.capability-card,.capability-card:first-child{height:550px}.capability-card-charcoal{height:100svh}}
 
 /* Normal flow is the baseline; a successfully initialized timeline opts into stacking. */
-.workflow-showreel{position:relative;aspect-ratio:16/9;background:var(--showcase-charcoal)}
+.workflow-showreel{position:relative;z-index:2;width:100%;aspect-ratio:16/9;background:var(--showcase-charcoal)}
 .workflow-track>.experiences{display:block;height:auto;padding:48px 0 0}
 .workflow-track .project-statement{position:relative;height:auto;display:block;padding:0 5% 28px;font-size:clamp(22px,4.7vw,48px)}
 .workflow-track .project-statement-track{display:block;width:auto;will-change:auto}
@@ -369,6 +369,12 @@ html:where(:not([data-og-theme]))[data-dark-site-theme] :is(body:has([data-publi
 [data-voice-shimmer][data-listening]{animation-duration:4s}
 @keyframes voice-shimmer{to{rotate:360deg}}
 
+@media(max-width:900px){
+  .workflow-track .capability-card>.capability-surface{box-shadow:0 8px 20px rgba(36,35,33,.08)}
+  .workflow-track .capability-card .capability-surface::before,
+  .workflow-track .capability-card .capability-surface::after{animation:none}
+}
+
 @media(max-width:640px){
   .workflow-track .capability-card>.capability-surface{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 260px;gap:18px;min-height:0;padding:20px}
   .workflow-track .capability-copy h3{font-size:clamp(26px,7vw,38px)}
@@ -380,7 +386,7 @@ html:where(:not([data-og-theme]))[data-dark-site-theme] :is(body:has([data-publi
 }
 .hero-map:not([data-map-playing]) :is(.map-route,.map-node){animation-play-state:paused}
 
-@media(min-width:1024px) and (min-height:700px) and (prefers-reduced-motion:no-preference){
+@media(min-width:1024px) and (min-height:600px) and (prefers-reduced-motion:no-preference){
   .workflow-track[data-stack-ready]{height:calc(100svh * var(--workflow-steps, 3.6))}
   .workflow-track[data-stack-ready]>.experiences{position:sticky;top:0;height:100svh;padding:0;display:grid;place-items:center}
   .workflow-track[data-stack-ready] .project-statement{--heading-card-height:min(580px,calc(100svh - 156px));position:absolute;display:flex;height:calc((100svh - var(--heading-card-height))/2);padding:0;font-size:clamp(19px,min(4.7vw,calc((100svh - var(--heading-card-height))*.305)),70px)}
@@ -575,8 +581,8 @@ html:where(:not([data-og-theme]))[data-custom-site-theme] .hero .hero-accent {
 
 /* Playback feedback is shared by every preset; successful video styling is unchanged. */
 .video-status{position:absolute;z-index:2;inset:0;display:flex;align-items:center;justify-content:center;gap:12px;flex-direction:column;color:var(--theme-ink);font:13px/1.5 Arial,sans-serif;pointer-events:none}
-.video-status[data-state="loading"]{inset:auto 16px 16px auto;padding:6px 10px;border-radius:8px;background:var(--theme-bg)}
+.video-status[data-state="loading"],.video-status[data-state="blocked"]{inset:auto 16px 16px auto;padding:6px 10px;border-radius:8px;background:var(--theme-bg)}
 .video-status[data-state="error"]{background:var(--theme-ash);pointer-events:auto}
-.video-status button{font:inherit;color:inherit;background:var(--theme-bg);border:1px solid currentColor;border-radius:8px;padding:8px 14px;cursor:pointer}
+.video-status button{pointer-events:auto;font:inherit;color:inherit;background:var(--theme-bg);border:1px solid currentColor;border-radius:8px;padding:8px 14px;cursor:pointer}
 .video-status button:focus-visible{outline:2px solid var(--theme-orange);outline-offset:3px}
 .project-showreel[data-unavailable="true"] ~ button{display:none}

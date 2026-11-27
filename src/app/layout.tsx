@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import OpeningLoader from "./components/OpeningLoader";
 import PublicSiteSettings from "./components/PublicSiteSettings";
 import { isVercelPreview, siteOrigin } from "./site-metadata";
-import { localThemeBootstrap } from "@/lib/portfolio/theme-bootstrap";
+import { getPublishedSettings } from "@/lib/portfolio/public-cache";
+import { colorKeys, defaultThemeColors, isDarkBackground, parseThemeColors, themeVariables } from "@/lib/portfolio/theme";
+import type { CSSProperties } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -15,13 +17,20 @@ export const metadata: Metadata = {
   manifest: "/site.webmanifest",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const settings = await getPublishedSettings();
+  const colors = parseThemeColors(settings);
+  if (!colors) throw new Error("Published theme settings are invalid.");
+  const style = { ...Object.fromEntries(colorKeys.map(key => [themeVariables[key], colors[key]])),
+    "--theme-on-secondary": isDarkBackground(colors.secondaryColor) ? "#fff" : "#000" } as CSSProperties;
   return (
-    <html lang="en" data-og-theme="" className="h-full antialiased" suppressHydrationWarning={process.env.NODE_ENV === "development"}>
-      {process.env.NODE_ENV === "development" && <head><script dangerouslySetInnerHTML={{ __html: localThemeBootstrap }} /></head>}
+    <html lang="en" data-og-theme={settings?.design !== "modern" ? "" : undefined}
+      data-custom-site-theme={colorKeys.some(key => colors[key] !== defaultThemeColors[key]) ? "" : undefined}
+      data-dark-site-theme={isDarkBackground(colors.backgroundColor) ? "" : undefined} style={style}
+      className="h-full antialiased">
       <body className="min-h-full flex flex-col">
         <OpeningLoader />
-        <PublicSiteSettings>{children}</PublicSiteSettings>
+        <PublicSiteSettings initialSettings={settings}>{children}</PublicSiteSettings>
       </body>
     </html>
   );

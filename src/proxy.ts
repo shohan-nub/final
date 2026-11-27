@@ -1,7 +1,15 @@
 ﻿import { NextResponse, type NextRequest } from "next/server";
+import { isAdminAccessEnabled, adminUnavailableMessage } from "@/lib/admin-access";
 import { createCookieClient } from "@/lib/supabase/session-client";
 
 export async function proxy(request: NextRequest) {
+  if (!isAdminAccessEnabled()) {
+    return new NextResponse(adminUnavailableMessage, { status: 503, headers: { "Cache-Control": "private, no-store" } });
+  }
+  // The login page and API routes have their own authentication checks.
+  if (!request.nextUrl.pathname.startsWith("/admin/") && request.nextUrl.pathname !== "/admin") {
+    return NextResponse.next({ request });
+  }
   let response = NextResponse.next({ request });
   try {
     const client = createCookieClient({
@@ -28,4 +36,4 @@ export async function proxy(request: NextRequest) {
   return rejected;
 }
 
-export const config = { matcher: ["/admin/:path*"] };
+export const config = { matcher: ["/admin/:path*", "/admin-login", "/api/admin/:path*", "/api/site-visuals/preview"] };

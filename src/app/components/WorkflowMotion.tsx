@@ -6,8 +6,9 @@ import type { ProcessCardId, ProcessColors } from "@/lib/portfolio/process-color
 import { useNearViewport } from "./useNearViewport";
 import styles from "./WorkflowVisuals.module.css";
 
-// Touch-sized and short viewports use natural document flow instead of a pinned stack.
-const stackViewport = "(min-width: 1024px) and (min-height: 700px) and (prefers-reduced-motion: no-preference)";
+// Compact screens keep the cards in flow and use a lighter version of the vertical entrance.
+const stackViewport = "(min-width: 1024px) and (min-height: 600px)";
+const motionPreference = "(prefers-reduced-motion: no-preference)";
 const WorkflowVisual = dynamic(() => import("./WorkflowVisuals").then(module => module.WorkflowVisual), { ssr: false });
 
 export function DeferredWorkflowVisual({ stage, colors }: { stage: ProcessCardId; colors?: ProcessColors }) {
@@ -63,6 +64,7 @@ export function WorkflowMotion({ children }: { children: ReactNode }) {
     if (!showreelNode || !cards.length) return;
     const showreel: HTMLElement = showreelNode;
     const media = window.matchMedia(stackViewport);
+    const motion = window.matchMedia(motionPreference);
     let dispose: (() => void) | undefined;
     let revision = 0;
 
@@ -71,12 +73,27 @@ export function WorkflowMotion({ children }: { children: ReactNode }) {
       dispose?.();
       dispose = undefined;
       delete track.dataset.stackFailed;
-      if (!media.matches) return;
+      if (!motion.matches) return;
 
       try {
         const [{ gsap }, { ScrollTrigger }] = await Promise.all([import("gsap"), import("gsap/ScrollTrigger")]);
-        if (run !== revision || !media.matches) return;
+        if (run !== revision || !motion.matches) return;
         gsap.registerPlugin(ScrollTrigger);
+
+        if (!media.matches) {
+          const context = gsap.context(() => {
+            cards.forEach(card => {
+              gsap.fromTo(card, { y: 24, opacity: .96 }, {
+                y: 0, opacity: 1, ease: "none",
+                scrollTrigger: { trigger: card, start: "top bottom", end: "top 68%", scrub: true },
+              });
+            });
+          }, track);
+          track.dataset.flowReady = "true";
+          dispose = () => { context.revert(); delete track.dataset.flowReady; };
+          ScrollTrigger.refresh();
+          return;
+        }
 
         // Apply the stacked geometry only after the animation dependencies exist.
         // Without JavaScript, or after an initialization error, every panel stays in flow.
@@ -180,10 +197,12 @@ export function WorkflowMotion({ children }: { children: ReactNode }) {
     }
 
     media.addEventListener("change", sync);
+    motion.addEventListener("change", sync);
     void sync();
     return () => {
       revision++;
       media.removeEventListener("change", sync);
+      motion.removeEventListener("change", sync);
       dispose?.();
       delete track.dataset.stackFailed;
     };

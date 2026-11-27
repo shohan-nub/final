@@ -1,9 +1,11 @@
 ﻿"use server";
 
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { adminUnavailableMessage, isAdminAccessEnabled } from "@/lib/admin-access";
 import { createRequestClient, getAdminSession } from "@/lib/supabase/session";
 
 export async function signIn(_previous: string, form: FormData) {
+  if (!isAdminAccessEnabled()) return adminUnavailableMessage;
   const email = form.get("email");
   const password = form.get("password");
   if (typeof email !== "string" || typeof password !== "string" || !email.trim() || !password ||
@@ -22,6 +24,7 @@ export async function signIn(_previous: string, form: FormData) {
 }
 
 export async function signOut() {
+  if (!isAdminAccessEnabled()) notFound();
   const session = await getAdminSession();
   if (session) {
     const { error } = await session.client.auth.signOut({ scope: "local" });
