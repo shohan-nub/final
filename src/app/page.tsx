@@ -2,7 +2,7 @@ import { cacheLife } from "next/cache";
 import Link from "next/link";
 import { pageMetadata, siteName } from "./site-metadata";
 import { JsonLd, siteEntities } from "./entity-structured-data";
-import worldLand from "./world-land.json";
+import Image from "next/image";
 import SeoGeoShowcase from "./components/SeoGeoShowcase";
 import ProjectShowcase from "./components/ProjectShowcase";
 import { WorkflowCards } from "./components/WorkflowCard";
@@ -31,13 +31,14 @@ const mapRoutes = [
 
 function GlobalMap() {
   return <div className="hero-map" role="img" aria-label="An illustrated world map showing connections from Dhaka to cities around the world">
+    {/* Natural Earth 1:110m land polygons, public domain; equirectangular projection.
+        The dotted land is static, so it is a cached image (scripts/generate-hero-map.mjs);
+        the animated routes sit in their own layer above it and no longer repaint it. */}
+    <Image className="map-land map-base" src="/hero-world-land.svg" alt="" width={1000} height={500} preload unoptimized />
     <svg id="hero-world-map" viewBox="0 0 1000 500" aria-hidden="true">
       <defs>
-        <pattern id="map-dots" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.25" fill="#6e6861" /></pattern>
         <filter id="node-glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="5" /></filter>
       </defs>
-      {/* Natural Earth 1:110m land polygons, public domain; equirectangular projection. */}
-      <path fill="url(#map-dots)" className="map-land" d={worldLand} fillRule="evenodd" />
       <g className="map-routes">{mapRoutes.map((route, index) => <g key={route.name}>
         <path d={route.path} className="map-route" pathLength="1" />
         <circle className="map-particle" r="2.5"><animateMotion path={route.path} dur={`${4.5 + index * .55}s`} repeatCount="indefinite" /></circle>

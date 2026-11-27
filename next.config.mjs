@@ -27,6 +27,9 @@ const nextConfig = {
   },
   experimental: {
     agentFeedback: true,
+    // Inline the (small, ~35 KB) global CSS so first paint does not wait on
+    // separate render-blocking stylesheet requests.
+    inlineCss: true,
   },
   cacheComponents: true,
   partialPrefetching: true,

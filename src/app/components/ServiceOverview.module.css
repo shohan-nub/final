@@ -1,9 +1,22 @@
 ﻿/* Scoped to the service overview so the reference styling cannot affect other sections. */
 :global(html) main .section:global(.service-overview.section-pad) {
+  position: relative;
+  isolation: isolate;
   padding: 140px max(6%, calc((100% - 1440px) / 2)) 120px;
+  background: none;
+  color: var(--theme-ink);
+}
+/* The ambient glow fades in from the hero instead of starting at a hard edge. */
+.section::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
   background: radial-gradient(ellipse at 0% 10%, color-mix(in srgb, var(--theme-orange) 7%, transparent), transparent 62%),
     radial-gradient(ellipse at 100% 95%, color-mix(in srgb, var(--theme-orange) 5%, transparent), transparent 62%);
-  color: var(--theme-ink);
+  -webkit-mask-image: linear-gradient(transparent, #000 min(320px, 40%));
+  mask-image: linear-gradient(transparent, #000 min(320px, 40%));
 }
 .section :global(.service-overview-heading) {
   max-width: 1120px;

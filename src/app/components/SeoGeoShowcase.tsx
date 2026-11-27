@@ -19,8 +19,12 @@ export default function SeoGeoShowcase() {
   const [dragging, setDragging] = useState(false);
   const [playing, setPlaying] = useState(true);
   const [failedImages, setFailedImages] = useState<string[]>([]);
+  const [loadedImages, setLoadedImages] = useState<string[]>([]);
   const root = useRef<HTMLElement>(null);
   const near = useNearViewport(root, "240px");
+  // Artwork can come from remote storage at full size, so request it well before
+  // the section arrives instead of when it is already on screen.
+  const approaching = useNearViewport(root, "1200px");
   const [engine, setEngine] = useState<typeof gsap>();
   const cards = useRef<Array<HTMLDivElement | null>>([]);
   const previous = useRef(0);
@@ -47,20 +51,29 @@ export default function SeoGeoShowcase() {
     return () => observer.disconnect();
   }, []);
 
+  const activeSource = (() => {
+    const service = services[active]!;
+    const original = `/seo-geo-showcase/${service.image}?v=${service.imageVersion}`;
+    const override = overrides[carouselSlot(service.image)]?.url;
+    return override && !failedImages.includes(override) ? override : original;
+  })();
+  // Hold the spotlight until its artwork is on screen, so an empty card never rotates past.
+  const activeReady = loadedImages.includes(activeSource) || failedImages.includes(activeSource);
+
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
     let timer = 0;
     const schedule = () => {
       window.clearTimeout(timer);
-      if (visible && playing && !dragging && !media.matches && !document.hidden) {
-        timer = window.setTimeout(() => setActive(index => (index + 1) % count), 1700);
+      if (visible && playing && !dragging && activeReady && !media.matches && !document.hidden) {
+        timer = window.setTimeout(() => setActive(index => (index + 1) % count), 2400);
       }
     };
     schedule();
     media.addEventListener("change", schedule);
     document.addEventListener("visibilitychange", schedule);
     return () => { window.clearTimeout(timer); media.removeEventListener("change", schedule); document.removeEventListener("visibilitychange", schedule); };
-  }, [active, visible, dragging, playing]);
+  }, [active, visible, dragging, playing, activeReady]);
 
   useEffect(() => {
     if (!engine) return;
@@ -78,7 +91,7 @@ export default function SeoGeoShowcase() {
         engine.set(card, { zIndex: distance === 0 ? 3 : Math.abs(distance) === 1 ? 2 : 1 });
         // Offstage cards wrap while invisible; only adjacent cards cross the stage.
         if (instant || reduced.matches || Math.abs(distance) > 1 && Math.abs(oldDistance) > 1) engine.set(card, position);
-        else engine.to(card, { ...position, duration: .75, ease: "power3.inOut", overwrite: true });
+        else engine.to(card, { ...position, duration: .9, ease: "power2.inOut", overwrite: true });
       });
       previous.current = active;
     };
@@ -125,7 +138,9 @@ export default function SeoGeoShowcase() {
           {!failedImages.includes(src) ? <Image
             src={src} alt={service.alt} unoptimized={src !== original}
             fill sizes="(max-width: 640px) 82vw, (max-width: 900px) 64vw, (max-width: 1200px) 52vw, 640px"
-            draggable={false} loading={visible && Math.abs(slot(index, active)) <= 1 ? "eager" : "lazy"}
+            draggable={false} loading={approaching || visible ? "eager" : "lazy"}
+            fetchPriority={index === active ? "high" : "auto"}
+            onLoad={() => setLoadedImages(images => images.includes(src) ? images : [...images, src])}
             onError={() => setFailedImages(images => images.includes(src) ? images : [...images, src])}
           /> : <span className={styles.imageError}>Image unavailable</span>}
           <div className={styles.caption}>

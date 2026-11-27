@@ -1161,9 +1161,12 @@ export const VoicePrompt = React.forwardRef<HTMLDivElement, VoicePromptProps>(
         const host = root.current!;
         const compact = window.matchMedia("(max-width: 767px), (pointer: coarse)");
         const tones = palette.split(",").map(rgb);
-        const css = (i: number) =>
-          `rgb(${tones[Math.min(tones.length - 1, i)]!.join(",")})`;
-        const background = `radial-gradient(120% 90% at 50% 110%, ${css(0)}, ${css(1)} 35%, ${css(3)} 60%, transparent 80%)`;
+        // The resting glow is a low warm horizon, like the shader's idle frame, so
+        // the placeholder stays readable where the shader does not run (touch,
+        // small screens) and the swap to the shader on desktop is not a jump.
+        const tone = (i: number, alpha: number) =>
+          `rgb(${tones[Math.min(tones.length - 1, i)]!.join(" ")} / ${alpha})`;
+        const background = `radial-gradient(115% 60% at 50% 112%, ${tone(2, .7)}, ${tone(1, .55)} 34%, ${tone(0, .3)} 56%, transparent 76%)`;
         el.style.background = background;
         let width = 0;
         let height = 0;

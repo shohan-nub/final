@@ -210,6 +210,10 @@ html:where(:not([data-og-theme]))[data-custom-site-theme] ::selection{background
 @media(prefers-reduced-motion:reduce){.hero-action{transition:none}.hero-action:hover{transform:none}}
 .hero-map{position:relative;inset:auto;z-index:1;width:min(calc(100% + 6vw),1476px);margin:28px 0 0}
 .hero-map svg{width:100%;height:auto}
+/* Static dotted land below, animated routes in their own layer above, so route
+   frames never re-rasterize the land pattern. */
+.hero-map .map-base{display:block;width:100%;height:auto;pointer-events:none;user-select:none}
+.hero-map #hero-world-map{position:absolute;inset:0;height:100%;will-change:transform}
 :where(html[data-og-theme]) .map-route{stroke:var(--theme-orange);stroke-dasharray:1;stroke-dashoffset:1;animation:route-draw 7s ease-in-out infinite}
 :where(html:not([data-og-theme])) .map-route{stroke:#d96b32;stroke-dasharray:1;stroke-dashoffset:1;animation:route-draw 7s ease-in-out infinite}
 .map-node{transform-box:fill-box;transform-origin:center;animation:node-pulse 3.8s ease-in-out infinite}
@@ -301,6 +305,8 @@ html:where(:not([data-og-theme]))[data-dark-site-theme] :is(body:has([data-publi
 .hero-video-marquee .text-marquee-sequence{min-width:100vw;padding-right:max(12%,48px)}
 @media(prefers-reduced-motion:reduce){.hero-video-marquee .text-marquee-track{animation:none}}
 @media(prefers-reduced-motion:reduce){.hero .hero-accent{animation:none}}
+/* The light sweep repaints only the accent word, not the whole headline. */
+@media(prefers-reduced-motion:no-preference) and (min-width:641px){.hero .hero-accent{display:inline-block;will-change:transform}}
 
 /* Constrained project stack; only the final card expands to the viewport. */
 :root{--showcase-charcoal:#242321}

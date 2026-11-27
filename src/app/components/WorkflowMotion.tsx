@@ -87,6 +87,7 @@ export function WorkflowMotion({ children }: { children: ReactNode }) {
         const context = gsap.context(() => {}, track);
         dispose = () => {
           context.revert();
+          document.documentElement.style.removeProperty("scroll-behavior");
           delete track.dataset.stackReady;
           [...cards, showreel].forEach(panel => {
             panel.inert = false;
@@ -119,13 +120,24 @@ export function WorkflowMotion({ children }: { children: ReactNode }) {
           const rest = .25;
           const timeline = gsap.timeline({ paused: true });
           const activation = [0];
+          // Each entrance: where it starts, where it is settled, and how much of the
+          // incoming panel is in place at a given time (matching the power2.out rise).
+          const raised = (t: number, from: number, length: number) => {
+            const f = Math.min(1, Math.max(0, (t - from) / length));
+            return 1 - (1 - f) * (1 - f);
+          };
+          const entrances: { start: number; settled: number; shown: (t: number) => number }[] = [];
           let at = lead;
           cards.slice(1).forEach((card, index) => {
+            const start = at;
             activation.push(at + rise * .55);
+            entrances.push({ start, settled: start + rise, shown: t => raised(t, start, rise) });
             timeline.fromTo(card, { y: () => viewHeight - cardOffset }, { y: (index + 1) * 6, duration: rise, ease: "power2.out" }, at);
             at += rise + rest;
           });
           // The showreel enters at card size and expands in one continuous step.
+          const reelStart = at;
+          entrances.push({ start: reelStart, settled: reelStart + 1.4, shown: t => raised(t, reelStart, .6) });
           activation.push(at + .36);
           timeline.fromTo(showreel, {
             y: () => viewHeight / 2 * (1 + cardScaleY),
@@ -157,13 +169,35 @@ export function WorkflowMotion({ children }: { children: ReactNode }) {
             active = next;
           }
           timeline.eventCallback("onUpdate", syncActivePanel);
-          const trigger = ScrollTrigger.create({
+          // When scrolling stops mid-entrance, finish it once the incoming panel is
+          // about 20% in, otherwise settle back. Reversing mirrors the rule, and a
+          // settled card is never moved.
+          const settle = (progress: number) => {
+            const total = timeline.duration();
+            const time = progress * total;
+            const entrance = entrances.find(e => time > e.start + 1e-3 && time < e.settled - 1e-3);
+            if (!entrance) return progress;
+            const shown = entrance.shown(time);
+            const complete = (trigger?.direction ?? 1) >= 0 ? shown >= .2 : shown > .8;
+            return (complete ? entrance.settled : entrance.start) / total;
+          };
+          const restoreScrollBehavior = () => { document.documentElement.style.removeProperty("scroll-behavior"); };
+          let trigger: ReturnType<typeof ScrollTrigger.create> | undefined = undefined;
+          trigger = ScrollTrigger.create({
             id: "home-workflow",
             trigger: track,
             start: "top top",
             end: "bottom bottom",
             animation: timeline,
             scrub: .08,
+            snap: {
+              snapTo: settle, duration: { min: .2, max: .5 }, delay: .08, ease: "power2.out", inertia: false,
+              // CSS smooth scrolling would animate every snap step itself and make
+              // ScrollTrigger read the lag as a user scroll, abandoning the snap.
+              onStart: () => { document.documentElement.style.scrollBehavior = "auto"; },
+              onComplete: restoreScrollBehavior,
+              onInterrupt: restoreScrollBehavior,
+            },
             invalidateOnRefresh: true,
             onRefreshInit: measure,
           });

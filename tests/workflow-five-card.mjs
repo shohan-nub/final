@@ -70,11 +70,18 @@ try {
       assert.ok(result.scrollDistance / height < 1.7);
       for (const [index, stage] of stages.entries()) {
         if (index === 4) {
+          // Stopping mid-entrance snaps forward, so sample the entry frames before the snap.
           await position(page, .78);
+          const entryWidth = await page.evaluate(async () => {
+            const reel = document.querySelector(".workflow-showreel");
+            let min = Infinity;
+            const end = performance.now() + 260;
+            while (performance.now() < end) { await new Promise(requestAnimationFrame); min = Math.min(min, reel.getBoundingClientRect().width); }
+            return min;
+          });
           await settle(page, "video");
-          const entry = await page.locator(active).boundingBox();
           const card = await page.locator(".capability-stack").boundingBox();
-          assert.ok(Math.abs(entry.width - card.width) < width * .05, "showreel should enter at card width");
+          assert.ok(Math.abs(entryWidth - card.width) < width * .05, "showreel should enter at card width");
           await page.screenshot({ path: new URL(label + "-video-entry.png", dir).pathname.replace(/^\/([A-Za-z]:)/, "$1") });
         }
         await position(page, stops[index]);
