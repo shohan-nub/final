@@ -9,7 +9,10 @@ import { useVisualAssets } from "./VisualAssets";
 
 export default function FinalContact() {
   const cardRef = useRef<HTMLDivElement>(null);
-  const replacement = useVisualAssets()[bookingPortraitSlot]?.url;
+  // The uncustomized slot points at a byte-identical bucket copy of the bundled
+  // portrait; use the bundled file so next/image can resize it (it is a 2.2 MB PNG).
+  const visual = useVisualAssets()[bookingPortraitSlot];
+  const replacement = visual?.customized ? visual.url : undefined;
   const [failed, setFailed] = useState<{ replacement?: string; url: string }>();
   const source = replacement && !(failed?.replacement === replacement && failed?.url === replacement) ? replacement : bookingPortraitPath;
 

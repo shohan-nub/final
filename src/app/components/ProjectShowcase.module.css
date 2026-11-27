@@ -100,6 +100,9 @@
 :global(:where(html:not([data-og-theme]))) .foldCaption { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: calc(3.9773% + 10px); padding-inline: 4px; font-size: 14px; color: var(--theme-ink); }
 :global(:where(html:not([data-og-theme]))) .foldCaption small { margin-right: 10px; font-size: 12px; color: var(--public-copy); }
 .foldArrows { display: flex; flex: none; gap: 6px; }
+/* One line, like the interactive caption that replaces it, so the swap does not
+   change the card height (it wrapped on narrow phones and shifted the page). */
+.foldCaption > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 :global(:where(html[data-og-theme])) .foldArrows i { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: #8d452b14; color: #8d452b; font: 500 19px / 1 var(--font-display); }
 :global(:where(html:not([data-og-theme]))) .foldArrows i { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--theme-tint); color: var(--public-accent-text); font: 500 19px / 1 var(--font-display); }
 .contour { background: radial-gradient(ellipse at 62% 34%, #fff7ec, #ead2bd); }

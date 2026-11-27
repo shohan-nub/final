@@ -220,6 +220,9 @@ html:where(:not([data-og-theme]))[data-custom-site-theme] ::selection{background
 :where(html[data-og-theme]) .map-node-glow, :where(html[data-og-theme]) .map-origin, :where(html[data-og-theme]) .map-particle{fill:var(--theme-orange)}
 :where(html:not([data-og-theme])) .map-node-glow, :where(html:not([data-og-theme])) .map-origin, :where(html:not([data-og-theme])) .map-particle{fill:#d96b32}
 @keyframes route-draw{0%{stroke-dashoffset:1;opacity:.12}45%,80%{stroke-dashoffset:0;opacity:.7}100%{stroke-dashoffset:0;opacity:.12}}
+.hero-map .map-particle{fill:none;stroke:#d96b32;stroke-width:5;stroke-linecap:round;stroke-dasharray:0 2;animation:particle-travel 5s linear infinite}
+:where(html[data-og-theme]) .hero-map .map-particle{stroke:var(--theme-orange)}
+@keyframes particle-travel{from{stroke-dashoffset:0}to{stroke-dashoffset:-1}}
 @keyframes node-pulse{0%,100%{opacity:.7;transform:scale(1)}50%{opacity:1;transform:scale(1.4)}}
 .text-marquee{position:relative;inset:auto;height:42px;background:var(--theme-orange);color:var(--theme-bg)}
 .text-marquee:before,.text-marquee:after{background:rgba(255,252,248,.45)}.marquee-phrase i{color:rgba(255,252,248,.75)}
@@ -390,7 +393,7 @@ html:where(:not([data-og-theme]))[data-dark-site-theme] :is(body:has([data-publi
   :where(html[data-og-theme]) main::after{animation:none}
   .site-navigation.nav-shell{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(248,245,240,.94)}
 }
-.hero-map:not([data-map-playing]) :is(.map-route,.map-node){animation-play-state:paused}
+.hero-map:not([data-map-playing]) :is(.map-route,.map-node,.map-particle){animation-play-state:paused}
 
 @media(prefers-reduced-motion:no-preference){
   .workflow-track[data-stack-ready]{--workflow-card-height:min(580px,calc(100svh - 156px));height:235svh}

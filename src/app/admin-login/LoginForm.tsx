@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { signIn } from "./actions";
-import styles from "@/components/admin/admin.module.css";
+import styles from "./login.module.css";
 
 export default function LoginForm() {
   const [error, action, pending] = useActionState(signIn, "");

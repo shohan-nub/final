@@ -11,7 +11,7 @@
     "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --test tests/portfolio-management.test.mjs tests/consolidation.test.mjs tests/admin-access.test.mjs",
+    "test": "node --test tests/portfolio-management.test.mjs tests/consolidation.test.mjs tests/admin-access.test.mjs tests/theme-presets.test.mjs",
     "test:browser": "node tests/browser-check.mjs",
     "test:database": "node tests/database-check.mjs",
     "test:connected": "node --env-file-if-exists=.env.local tests/connected-read-check.mjs"

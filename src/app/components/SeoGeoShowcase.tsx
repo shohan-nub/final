@@ -8,9 +8,18 @@ import services from "./seo-geo-services.json";
 import { useNearViewport } from "./useNearViewport";
 import { carouselSlot } from "@/lib/portfolio/visual-slots";
 import { useVisualAssets } from "./VisualAssets";
+import type { VisualOverrides } from "@/lib/portfolio/visual-slots";
 
 const count = services.length;
 const slot = (index: number, active: number) => ((index - active + count + 3) % count) - 3;
+const originalSource = (service: (typeof services)[number]) => `/seo-geo-showcase/${service.image}?v=${service.imageVersion}`;
+// Uncustomized slots resolve to the verified bucket copy of the bundled original
+// (byte-identical), so the bundled file is used and optimized by next/image.
+// Only an admin's own upload is loaded from its signed URL.
+const customSource = (overrides: VisualOverrides, service: (typeof services)[number]) => {
+  const visual = overrides[carouselSlot(service.image)];
+  return visual?.customized ? visual.url : undefined;
+};
 
 export default function SeoGeoShowcase() {
   const overrides = useVisualAssets();
@@ -53,9 +62,8 @@ export default function SeoGeoShowcase() {
 
   const activeSource = (() => {
     const service = services[active]!;
-    const original = `/seo-geo-showcase/${service.image}?v=${service.imageVersion}`;
-    const override = overrides[carouselSlot(service.image)]?.url;
-    return override && !failedImages.includes(override) ? override : original;
+    const override = customSource(overrides, service);
+    return override && !failedImages.includes(override) ? override : originalSource(service);
   })();
   // Hold the spotlight until its artwork is on screen, so an empty card never rotates past.
   const activeReady = loadedImages.includes(activeSource) || failedImages.includes(activeSource);
@@ -127,9 +135,8 @@ export default function SeoGeoShowcase() {
         onPointerCancel={() => release(true)} onLostPointerCapture={() => release(true)}>
         {services.map((service, index) => {
           const initialSlot = slot(index, engine ? 0 : active);
-          const id = carouselSlot(service.image);
-          const original = `/seo-geo-showcase/${service.image}?v=${service.imageVersion}`;
-          const override = overrides[id]?.url;
+          const original = originalSource(service);
+          const override = customSource(overrides, service);
           const src = override && !failedImages.includes(override) ? override : original;
           return <div key={service.image} className={styles.card} ref={node => { cards.current[index] = node; }}
           data-artwork={failedImages.includes(src) ? "error" : "available"}

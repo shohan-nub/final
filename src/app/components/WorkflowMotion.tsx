@@ -52,6 +52,14 @@ export function WorkflowMotion({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const near = useNearViewport(ref, "1200px");
 
+  // Tells the page bootstrap that the stack will initialize, so its reserved
+  // stacked height stays in place until then (see homeBootstrap in page.tsx).
+  useEffect(() => {
+    const track = ref.current;
+    track?.setAttribute("data-stack-mounted", "");
+    return () => track?.removeAttribute("data-stack-mounted");
+  }, []);
+
   useEffect(() => {
     if (!ref.current || !near) return;
     const track = ref.current;
@@ -94,6 +102,9 @@ export function WorkflowMotion({ children }: { children: ReactNode }) {
             panel.removeAttribute("data-workflow-active");
           });
         };
+        // Stacking changes the track's height. When the reader is already past it
+        // (deep link, restored scroll), keep what is on screen exactly where it is.
+        const before = track.getBoundingClientRect();
         track.dataset.stackReady = "true";
         let viewHeight = 0;
         let cardOffset = 0;
@@ -205,6 +216,15 @@ export function WorkflowMotion({ children }: { children: ReactNode }) {
           timeline.progress(trigger.progress);
           syncActivePanel();
         });
+        // The reader is past the start of the track and what follows it is on screen
+        // (or the track is entirely above): keep the end of the track where it was.
+        // Measured after the change, so it is a no-op if scroll anchoring already
+        // compensated, and it runs before the next paint, so nothing visibly moves.
+        const shift = track.getBoundingClientRect().bottom - before.bottom;
+        if (before.top < 0 && before.bottom <= window.innerHeight && Math.abs(shift) >= 1) {
+          window.scrollTo({ top: window.scrollY + shift, behavior: "instant" });
+          ScrollTrigger.update();
+        }
       } catch {
         if (run === revision) {
           dispose?.();

@@ -41,7 +41,10 @@ function GlobalMap() {
       </defs>
       <g className="map-routes">{mapRoutes.map((route, index) => <g key={route.name}>
         <path d={route.path} className="map-route" pathLength="1" />
-        <circle className="map-particle" r="2.5"><animateMotion path={route.path} dur={`${4.5 + index * .55}s`} repeatCount="indefinite" /></circle>
+        {/* A round-capped zero-length dash travelling the route: a 5px dot that moves
+            by repainting only, where animateMotion changed a transform every frame
+            and re-layerized the whole page. Same path, duration and constant speed. */}
+        <path d={route.path} className="map-particle" pathLength="1" style={{ animationDuration: `${4.5 + index * .55}s` }} />
         <circle className="map-node-glow" cx={route.x} cy={route.y} r="6" filter="url(#node-glow)" />
         <circle className="map-node" cx={route.x} cy={route.y} r="3.5" />
       </g>)}</g>
@@ -52,7 +55,21 @@ function GlobalMap() {
   </div>;
 }
 
-const heroMarqueePhrases = ["DIGITAL INNOVATION", "CREATIVE TECHNOLOGY", "INTELLIGENT AUTOMATION", "BUILT FOR WHAT'S NEXT", "IDEAS INTO REALITY", "DESIGN MEETS TECHNOLOGY"];
+// Runs before the page content is parsed:
+// 1. The workflow track gets the height of its stacked (animated) layout from the
+//    first paint, so stacking later does not change the page height above any
+//    deep-linked or restored scroll position. Released if the stack fails, or if
+//    the page script never mounts it.
+// 2. Opening the page at a #section jumps there directly instead of smooth-scrolling
+//    through the pinned workflow cards (whose snapping would catch the scroll).
+//    Smooth scrolling returns with the first interaction, so in-page links keep it.
+const stackReserve = "@media(prefers-reduced-motion:no-preference){.workflow-track:not([data-stack-ready]):not([data-stack-failed]){height:235svh;overflow:clip}}" +
+  "@media(prefers-reduced-motion:no-preference) and ((width < 700px) or (height < 540px)){.workflow-track:not([data-stack-ready]):not([data-stack-failed]){height:220svh}}";
+const homeBootstrap = `(()=>{const add=c=>{const s=document.createElement("style");s.textContent=c;document.head.append(s);return s};
+const r=add(${JSON.stringify(stackReserve)});addEventListener("load",()=>setTimeout(()=>{if(!document.querySelector(".workflow-track[data-stack-mounted]"))r.remove()},4000));
+if(!location.hash)return;const s=add("html{scroll-behavior:auto!important}"),t=["pointerdown","keydown","wheel","touchstart"],d=()=>{s.remove();t.forEach(e=>removeEventListener(e,d,true))};t.forEach(e=>addEventListener(e,d,{capture:true,passive:true}))})()`;
+
+const heroMarqueePhrases =["DIGITAL INNOVATION", "CREATIVE TECHNOLOGY", "INTELLIGENT AUTOMATION", "BUILT FOR WHAT'S NEXT", "IDEAS INTO REALITY", "DESIGN MEETS TECHNOLOGY"];
 
 const title = `${siteName} | Creative Technology & AI Automation Studio`;
 const description = "SparkLab builds websites, web and mobile apps, custom software, and AI automation for businesses worldwide. Explore our services and discuss your project.";
@@ -65,6 +82,7 @@ export default async function Home() {
 
   return (
     <>
+    <script dangerouslySetInnerHTML={{ __html: homeBootstrap }} />
     <JsonLd data={siteEntities} />
     <VisualAssetsProvider><main data-public-site>
       <section className="hero" id="discover" aria-label={`${siteName} digital studio`}>
