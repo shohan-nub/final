@@ -425,6 +425,13 @@ html:where(:not([data-og-theme]))[data-dark-site-theme] :is(body:has([data-publi
   }
 }
 
+/* Fill the showreel stage on phones and tablets while preserving video proportions. */
+@media (max-width:1180px), (hover:none) and (pointer:coarse) {
+  .workflow-track .workflow-showreel .project-showreel{object-fit:cover}
+  .workflow-track .workflow-showreel .capability-surface{padding:0;border-radius:0}
+  .workflow-track:not([data-stack-ready]) .workflow-showreel{height:100svh;aspect-ratio:auto}
+}
+
 /* Three-column SparkLab service overview. */
 .service-overview{background:var(--theme-bg);color:var(--theme-ink);padding-top:120px;padding-bottom:120px}
 .service-overview-heading{display:grid;justify-items:center;gap:16px;max-width:980px;margin:0 auto clamp(24px,3.6vw,42px);text-align:center}
