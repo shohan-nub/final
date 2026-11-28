@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { ArrowDownRight, ArrowUpRight, Compass, Layers3, Code2, Sparkles } from "lucide-react";
 import CalBookingButton from "../../components/CalBookingButton";
-import { pageMetadata } from "../../site-metadata";
+import { JsonLd } from "../../entity-structured-data";
+import { breadcrumbs, pageMetadata } from "../../site-metadata";
 import PageIntro from "../PageIntro";
 import shared from "../AgencyPages.module.css";
 import styles from "./Approach.module.css";
@@ -24,6 +25,7 @@ const principles = [
 
 export default function ApproachPage() {
   return <>
+    <JsonLd data={breadcrumbs([{ name: "Approach", path: "/approach" }])} />
     <div className={styles.hero}>
       <PageIntro label="Our Approach" heading={<>How We Deliver <em>Software and AI.</em></>} description={description}>
         <Link className={`${shared.button} ${styles.heroCta}`} href="/contact">Start a conversation <ArrowUpRight size={16} aria-hidden /></Link>

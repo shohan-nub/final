@@ -1,19 +1,21 @@
 ﻿import Link from "next/link";
-import { pageMetadata } from "../../site-metadata";
-import { JsonLd, ownerEntity, ownerProfile } from "../../entity-structured-data";
+import { breadcrumbs, pageMetadata } from "../../site-metadata";
+import { JsonLd, founderEntity } from "../../entity-structured-data";
+import { location, officeAddress, site } from "@/lib/site-config";
 import PageIntro from "../PageIntro";
 import shared from "../AgencyPages.module.css";
 import { about } from "./about-data";
 import styles from "./About.module.css";
 
 const title = "About SparkLab | Studio & Values";
-const description = "Meet SparkLab, a creative technology studio based in Bangladesh. Learn how we design and build software and AI-powered automation for businesses worldwide.";
+const description = "Meet SparkLab, a Bangladesh-based creative technology and AI automation studio founded in 2020 by Abid Nion, with an office in Mymensingh and clients worldwide.";
 export const metadata = pageMetadata("/about", title, description, { absoluteTitle: true });
 
 export default function AboutPage() {
   return (
     <>
-      <JsonLd data={ownerEntity} />
+      <JsonLd data={founderEntity} />
+      <JsonLd data={breadcrumbs([{ name: "About", path: "/about" }])} />
       <div className={styles.overview}>
         <PageIntro label="About SparkLab" heading={about.heading} description={about.description} />
         <div className={`${styles.principles} ${shared.stagger}`}>
@@ -25,9 +27,14 @@ export default function AboutPage() {
                 {link && <>{" "}<Link href={link.href} prefetch={false} style={{ textDecoration: "underline" }}>{link.label}</Link>.</>}
               </p>
               {title === "What We Value" && (
-                <p id="abid-nion">
-                  SparkLab owner {ownerProfile.name} specializes in logo design and brand identity.{" "}
-                  <a href={ownerProfile.url} style={{ textDecoration: "underline" }}>View his individual Fiverr profile</a>.
+                <p id="founder">
+                  SparkLab was founded in {site.foundingYear} by {site.founder.name}, {site.founder.jobTitle}. It began as a logo and brand design studio and grew into web development, apps and AI automation.
+                </p>
+              )}
+              {title === "What We Value" && (
+                <p id="team">
+                  Today SparkLab is {site.team}. {location.team} Our office is at {officeAddress}.{" "}
+                  <a href={site.founder.profileUrl} style={{ textDecoration: "underline" }}>View {site.founder.name}&apos;s Fiverr profile</a>.
                 </p>
               )}
             </section>

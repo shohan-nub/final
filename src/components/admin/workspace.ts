@@ -2,6 +2,7 @@ import type { CategoryInput, ManagedProject } from "@/lib/portfolio/management-t
 import { readPublicApi } from "@/lib/portfolio/public-client";
 import type { Project, ProjectCategory, SiteSettings } from "@/lib/portfolio/types";
 import { defaultColors } from "./themes";
+import { contact } from "@/lib/site-config";
 
 export type Asset = { name: string; kind: "image" | "video"; size?: number; file?: File; url?: string; expiresAt?: number };
 export type AdminProject = Omit<ManagedProject, "coverPath"> & { cover: Asset | null; updatedAt: string | null };
@@ -20,12 +21,12 @@ const sampleCategories = [
 ];
 
 const sampleProjects = [
-  { title: "Soltek Identity", slug: "soltek-identity", categoryId: "brand", file: "soltek-identity.webp", live: true, description: "A visual identity for an energy brand built around clarity and motion." },
-  { title: "Nexr Product Design", slug: "nexr-identity", categoryId: "product", file: "nexr-identity.webp", live: true, description: "A connected wearable product and its companion experience." },
-  { title: "ILUF Website", slug: "iluf-website", categoryId: "web", file: "iluf-website.webp", live: true, description: "A digital home for an architecture studio with a highly visual portfolio." },
-  { title: "Rivora Wordmark", slug: "rivora-logo", categoryId: "logo", file: "rivora-logo.webp", live: false, description: "An expressive symbol and wordmark for a new brand." },
-  { title: "Sentra Mobile", slug: "sentra-identity", categoryId: "product", file: "sentra-identity.webp", live: true, description: "Mobile screens, product artwork, and visual direction for Sentra." },
-  { title: "AirFi Identity", slug: "airfi-identity", categoryId: "brand", file: "airfi-identity.webp", live: false, description: "A distinctive color system and brand toolkit for AirFi." },
+  { title: "Energy Brand Identity", slug: "work-03", categoryId: "brand", file: "work-03.webp", live: true, description: "A visual identity for an energy brand built around clarity and motion." },
+  { title: "Wearable Product Brand", slug: "work-04", categoryId: "product", file: "work-04.webp", live: true, description: "A connected wearable product and its companion experience." },
+  { title: "Architecture Studio Website", slug: "work-01", categoryId: "web", file: "work-01.webp", live: true, description: "A digital home for an architecture studio with a highly visual portfolio." },
+  { title: "Symbol and Wordmark", slug: "work-06", categoryId: "logo", file: "work-06.webp", live: false, description: "An expressive symbol and wordmark for a new brand." },
+  { title: "Mobile Product Design", slug: "work-05", categoryId: "product", file: "work-05.webp", live: true, description: "Mobile screens, product artwork, and visual direction for a digital product." },
+  { title: "Brand Toolkit", slug: "work-08", categoryId: "brand", file: "work-08.webp", live: false, description: "A distinctive color system and brand toolkit." },
 ];
 
 export const sample: Workspace = {
@@ -40,12 +41,12 @@ export const sample: Workspace = {
     };
   }),
   media: [
-    { id: "soltek-logo", projectId: "soltek-identity", asset: artwork("soltek-logo.webp"), altText: "Soltek logo", caption: "Logo study", order: 10 },
-    { id: "nexr-art", projectId: "nexr-identity", asset: artwork("nexr-identity.webp"), altText: "Nexr product artwork", caption: "Product overview", order: 10 },
-    { id: "airfi-logo", projectId: "airfi-identity", asset: artwork("airfi-logo.webp"), altText: "AirFi wordmark", caption: "", order: 10 },
-    { id: "studio-reel", projectId: "sentra-identity", asset: { name: "studio-showreel.mp4", kind: "video", url: "/card5.mp4" }, altText: "", caption: "Studio reel", order: 10 },
+    { id: "work-03-logo", projectId: "work-03", asset: artwork("work-03-detail.webp"), altText: "Brand logo", caption: "Logo study", order: 10 },
+    { id: "work-04-art", projectId: "work-04", asset: artwork("work-04.webp"), altText: "Product artwork", caption: "Product overview", order: 10 },
+    { id: "work-09-logo", projectId: "work-08", asset: artwork("work-09.webp"), altText: "Wordmark", caption: "", order: 10 },
+    { id: "studio-reel", projectId: "work-05", asset: { name: "studio-showreel.mp4", kind: "video", url: "/card5.mp4" }, altText: "", caption: "Studio reel", order: 10 },
   ],
-  settings: { ...defaultColors, publicEmail: "heysparklab@gmail.com" },
+  settings: { ...defaultColors, publicEmail: contact.email },
 };
 
 export const blankProject: AdminProject = {

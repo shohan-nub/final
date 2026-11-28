@@ -2,7 +2,7 @@ import Image from "next/image";
 import { BrandBridge, type BridgeBrand } from "./motion-brew/brand-bridge";
 import styles from "./TechnologyBridge.module.css";
 
-type TechnologyBrand = {
+export type TechnologyBrand = {
   id: string;
   name: string;
   icon: string;

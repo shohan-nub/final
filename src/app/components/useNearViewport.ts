@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type RefObject } from "react";
+import { startTransition, useEffect, useState, type RefObject } from "react";
 
 export function useNearViewport(ref: RefObject<Element | null>, rootMargin = "240px") {
   const [near, setNear] = useState(false);
@@ -10,7 +10,9 @@ export function useNearViewport(ref: RefObject<Element | null>, rootMargin = "24
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return;
       observer.disconnect();
-      setNear(true);
+      // A transition lets React render the newly mounted section in small slices,
+      // so it never blocks scrolling with one long task.
+      startTransition(() => setNear(true));
     }, { rootMargin });
     observer.observe(node);
     return () => observer.disconnect();

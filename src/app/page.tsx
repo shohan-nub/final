@@ -1,7 +1,8 @@
 import { cacheLife } from "next/cache";
 import Link from "next/link";
 import { pageMetadata, siteName } from "./site-metadata";
-import { JsonLd, siteEntities } from "./entity-structured-data";
+import { JsonLd, faqEntity, siteEntities } from "./entity-structured-data";
+import { homeQuestions } from "./home-faq-data";
 import Image from "next/image";
 import SeoGeoShowcase from "./components/SeoGeoShowcase";
 import ProjectShowcase from "./components/ProjectShowcase";
@@ -30,7 +31,7 @@ const mapRoutes = [
 ] as const;
 
 function GlobalMap() {
-  return <div className="hero-map" role="img" aria-label="An illustrated world map showing connections from Dhaka to cities around the world">
+  return <div className="hero-map" role="img" aria-label="An illustrated world map showing connections from Bangladesh to cities around the world">
     {/* Natural Earth 1:110m land polygons, public domain; equirectangular projection.
         The dotted land is static, so it is a cached image (scripts/generate-hero-map.mjs);
         the animated routes sit in their own layer above it and no longer repaint it. */}
@@ -38,6 +39,12 @@ function GlobalMap() {
     <svg id="hero-world-map" viewBox="0 0 1000 500" aria-hidden="true">
       <defs>
         <filter id="node-glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="5" /></filter>
+        {/* Soft halo behind each city dot: a static gradient fill, no filter or blur. */}
+        <radialGradient id="map-halo">
+          <stop offset="0" stopColor="currentColor" stopOpacity=".42" />
+          <stop offset=".45" stopColor="currentColor" stopOpacity=".16" />
+          <stop offset="1" stopColor="currentColor" stopOpacity="0" />
+        </radialGradient>
       </defs>
       <g className="map-routes">{mapRoutes.map((route, index) => <g key={route.name}>
         <path d={route.path} className="map-route" pathLength="1" />
@@ -45,9 +52,11 @@ function GlobalMap() {
             by repainting only, where animateMotion changed a transform every frame
             and re-layerized the whole page. Same path, duration and constant speed. */}
         <path d={route.path} className="map-particle" pathLength="1" style={{ animationDuration: `${4.5 + index * .55}s` }} />
+        <circle className="map-halo" cx={route.x} cy={route.y} r="15" fill="url(#map-halo)" />
         <circle className="map-node-glow" cx={route.x} cy={route.y} r="6" filter="url(#node-glow)" />
         <circle className="map-node" cx={route.x} cy={route.y} r="3.5" />
       </g>)}</g>
+      <circle className="map-halo map-halo-origin" cx="751" cy="211" r="26" fill="url(#map-halo)" />
       <circle className="map-origin-halo" cx="751" cy="211" r="13" />
       <circle className="map-origin" cx="751" cy="211" r="5" />
     </svg>
@@ -72,7 +81,7 @@ if(!location.hash)return;const s=add("html{scroll-behavior:auto!important}"),t=[
 const heroMarqueePhrases =["DIGITAL INNOVATION", "CREATIVE TECHNOLOGY", "INTELLIGENT AUTOMATION", "BUILT FOR WHAT'S NEXT", "IDEAS INTO REALITY", "DESIGN MEETS TECHNOLOGY"];
 
 const title = `${siteName} | Creative Technology & AI Automation Studio`;
-const description = "SparkLab builds websites, web and mobile apps, custom software, and AI automation for businesses worldwide. Explore our services and discuss your project.";
+const description = "SparkLab is a Bangladesh-based creative technology and AI automation studio: n8n automation, RAG chatbots, Next.js websites, apps and custom software, worldwide.";
 
 export const metadata = pageMetadata("/", title, description, { absoluteTitle: true });
 
@@ -84,12 +93,13 @@ export default async function Home() {
     <>
     <script dangerouslySetInnerHTML={{ __html: homeBootstrap }} />
     <JsonLd data={siteEntities} />
+    <JsonLd data={faqEntity(homeQuestions)} />
     <VisualAssetsProvider><main data-public-site>
       <section className="hero" id="discover" aria-label={`${siteName} digital studio`}>
         <HomeSiteNav />
         <div className="hero-content">
           <h1><span className="hero-line">Ideas Without <span className="hero-accent">Borders.</span></span></h1>
-          <p className="hero-description">A <Link href="/about" prefetch={false} style={{ textDecoration: "underline" }}>creative technology studio</Link> building software and AI automation for businesses worldwide.</p>
+          <p className="hero-description">SparkLab is a Bangladesh-based creative technology and AI automation studio building websites, apps and AI automation for clients worldwide.</p>
           <div className="hero-actions">
             <HeroBookingButton />
             <MagneticButton href="/approach" variant="outline" size="sm" strength={0.18} labelStrength={0.08} className="hero-action hero-action-secondary">Explore Our Approach</MagneticButton>
@@ -106,11 +116,11 @@ export default async function Home() {
         <div className="service-overview-grid">
           <article className="service-overview-card service-overview-dark">
             <span className="service-overview-number">01</span>
-            <div><h3>AI &amp; Intelligent Automation</h3><p>We build <Link href="/services#ai-automation" prefetch={false} style={{ textDecoration: "underline" }}>AI agents and automated workflows</Link>, assistants, and integrations that route inquiries and sync records across tools.</p></div>
+            <div><h3>AI &amp; Intelligent Automation</h3><p>We build AI agents and automated workflows, assistants, and integrations that route inquiries and sync records across tools.</p></div>
           </article>
           <article className="service-overview-card service-overview-orange">
             <span className="service-overview-number">02</span>
-            <div><h3>Web, Software &amp; Mobile Development</h3><p>We design and develop <Link href="/services#website-design" prefetch={false}>websites</Link>, custom web applications for business operations, iOS and Android apps, and software tailored to your business.</p></div>
+            <div><h3>Web, Software &amp; Mobile Development</h3><p>We design and develop websites, custom web applications for business operations, iOS and Android apps, and software tailored to your business.</p></div>
           </article>
           <div className="service-overview-card service-overview-visual" role="group" aria-label="Service overview video">
             <OverviewVideo />

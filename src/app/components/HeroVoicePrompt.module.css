@@ -102,3 +102,8 @@
 @media (prefers-reduced-motion: reduce) {
   .card, .card > div { transition: none; }
 }
+
+/* Tablets and touch devices: no backdrop blur on the small round buttons (phones already). */
+@media (max-width: 1023px), (pointer: coarse) {
+  .card button { backdrop-filter: none; -webkit-backdrop-filter: none; }
+}

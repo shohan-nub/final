@@ -120,3 +120,11 @@
   .visual { grid-template-columns: 1fr; width: min(100%, 330px); gap: 22px; }
   .particle > div:has(> canvas), .particleField { height: 145px; }
 }
+
+.address { font-style: normal; }
+.social { margin-top: 18px; }
+.social ul { display: flex; flex-wrap: wrap; gap: 10px; }
+.social a { display: inline-flex; transition: color .2s ease; }
+:global(:where(html[data-og-theme])) .social a:hover, :global(:where(html[data-og-theme])) .bottom a:hover { color: var(--theme-deep); }
+:global(:where(html:not([data-og-theme]))) .social a:hover, :global(:where(html:not([data-og-theme]))) .bottom a:hover { color: var(--public-accent-text); }
+.bottom a { text-decoration: underline; text-underline-offset: 3px; }

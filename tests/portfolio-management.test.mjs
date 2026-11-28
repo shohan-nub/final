@@ -113,21 +113,29 @@ test("verified bucket assets resolve by fixed slot and keep project originals op
   const { verifiedVisualPaths } = await import("../src/lib/portfolio/repositories/verified-visual-paths.ts");
   assert.equal(new Set(visualSlots.map(slot => slot.id)).size, visualSlots.length);
   assert.deepEqual(["work", "seo", "booking", "video"].map(section => visualSlots.filter(slot => slot.section === section).length), [14, 7, 1, 2]);
-  assert.deepEqual(Object.keys(verifiedVisualPaths).sort(), visualSlots.map(slot => slot.id).sort());
+  const { storageSlotId } = await import("../src/lib/portfolio/repositories/storage-slot-ids.ts");
+  assert.deepEqual(Object.keys(verifiedVisualPaths).sort(), visualSlots.map(slot => storageSlotId(slot.id)).sort());
   assert.equal(verifiedVisualPaths["booking-portrait"], "Confident Studio Portrait with Orange Emblem .png");
   const urls = { getVerifiedUrls: async () => new Map([
     ["visibility-seo-strategy", "https://example.test/seo.webp"],
-    ["iluf-website", "https://example.test/original.png"],
-    ["soltek-logo", "https://example.test/excluded.webp"],
+    ["work-01", "https://example.test/original.png"],
+    ["work-03-detail", "https://example.test/excluded.webp"],
   ]) };
   const service = new PublicVisualService(urls, async slugs => {
     assert.equal(slugs.length, 14);
-    return [{ slug: "iluf-website", liveUrl: null }];
-  });
-  const result = await service.get();
-  assert.equal(result["soltek-logo"], undefined);
-  assert.equal(result["iluf-website"].url, undefined);
-  assert.equal(result["iluf-website"].bucketChoice, "https://example.test/original.png");
+    // Project rows are still stored under the original slugs; the service maps them.
+    assert.ok(slugs.includes(storageSlotId("work-01")));
+    return [{ slug: storageSlotId("work-01"), liveUrl: null }];
+  }, async () => ({ "work-01": { bucket: true, alt: "Saved alt with a client name" } }));
+  const result = await service.get({ admin: true });
+  assert.equal(result["work-03-detail"], undefined);
+  assert.equal(result["work-01"].url, "https://example.test/original.png");
+  assert.equal(result["work-01"].bucketChoice, "https://example.test/original.png");
+  assert.equal(result["work-01"].alt, "Saved alt with a client name");
+  // Visitors: no saved alt, no Storage-original link, cover through the neutral site URL.
+  const visitor = await service.get();
+  assert.deepEqual(visitor["work-01"], { url: "/api/site-visuals/file/work-01/original", href: null, customized: true });
+  assert.ok(!JSON.stringify(visitor).includes("example.test/original") && !/iluf|huse|soltek/i.test(JSON.stringify(visitor)));
   assert.equal(result["visibility-seo-strategy"].url, "https://example.test/seo.webp");
   const unavailable = await new PublicVisualService({ getVerifiedUrls: async () => { throw Error("offline"); } }, async () => []).get();
   assert.equal(unavailable["visibility-seo-strategy"].url, undefined);
@@ -146,14 +154,14 @@ test("local replacements validate their slot, accept a blank link, and preserve 
   form.set("intent", "save");
   form.set("slot", "unlisted");
   await assert.rejects(local.save(form), { code: "INVALID_INPUT" });
-  form.set("slot", "iluf-website");
+  form.set("slot", "work-01");
   form.set("alt", "Replacement cover");
   form.set("href", "javascript:alert(0)");
   await assert.rejects(local.save(form), { code: "INVALID_INPUT" });
   form.set("href", "");
   form.set("file", png(), "file.png");
   const first = await local.save(form);
-  assert.match(first.url, /file\/iluf-website\//);
+  assert.match(first.url, /file\/work-01\//);
   assert.equal(first.href, null);
   form.delete("file");
   form.set("alt", "Updated alt");
@@ -162,14 +170,14 @@ test("local replacements validate their slot, accept a blank link, and preserve 
   assert.equal(updated.alt, "Updated alt");
   form.set("source", "bucket");
   await local.save(form);
-  assert.equal(entries["iluf-website"].bucket, true);
-  assert.equal(entries["iluf-website"].object, undefined);
+  assert.equal(entries["work-01"].bucket, true);
+  assert.equal(entries["work-01"].object, undefined);
   form.set("slot", "booking-portrait");
   await assert.rejects(local.save(form), { code: "INVALID_INPUT" });
-  form.set("slot", "iluf-website");
+  form.set("slot", "work-01");
   form.set("intent", "restore");
   assert.deepEqual(await local.save(form), {});
-  assert.deepEqual(entries["iluf-website"], {});
+  assert.deepEqual(entries["work-01"], {});
 });
 
 const project = {

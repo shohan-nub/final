@@ -19,8 +19,8 @@ export const overviewVideoSlot = "services-overview-loop";
 
 export const visualSlots: readonly VisualSlot[] = [
   ...projects.map(project => ({
-    id: project.id, label: project.title + " · " + project.category, section: "work" as const,
-    kind: "image" as const, defaultUrl: project.src, projectSlug: project.id, alt: project.alt,
+    id: project.key, label: project.title + " · " + project.category, section: "work" as const,
+    kind: "image" as const, defaultUrl: project.src, projectSlug: project.key, alt: project.alt,
   })),
   { id: showreelSlot, label: "Creative showreel", section: "video", kind: "video", defaultUrl: "/card5.mp4" },
   { id: overviewVideoSlot, label: "Service overview loop", section: "video", kind: "video", defaultUrl: "/creative-loop.mp4" },

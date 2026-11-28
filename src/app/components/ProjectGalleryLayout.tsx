@@ -23,7 +23,7 @@ export function Artwork({ project, decorative = false }: { project: GalleryProje
       alt={decorative ? "" : fallback ? project.originalAlt : project.alt}
       fill
       unoptimized={src !== project.originalSrc}
-      sizes={slug === "iluf-website" ? wideSizes : slug === "huse-identity" ? depthSizes : tileSizes}
+      sizes={slug === "work-01" ? wideSizes : slug === "work-02" ? depthSizes : tileSizes}
       draggable={false}
       className={styles.art}
       onError={() => {

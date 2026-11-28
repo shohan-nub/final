@@ -1,29 +1,31 @@
 ﻿// Prepare local derivatives from the original supplied gallery artwork.
+// Originals live in design/gallery-originals (not deployed). Client work is confidential,
+// so derivatives get generic file names and the manifest never records original names.
 import sharp from "sharp";
 import { access, mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 const folder = "public/creative-portfolio-gallery";
 const assets = [
-  ["airfi-logo", "aihifi.jpg.jpeg", 1600],
-  ["airfi-identity", "AirFi Logo.jpg.jpeg"],
-  ["echo-identity", "Echo logo design-02.jpg.jpeg"],
-  ["huse-identity", "Huse Logo Design.jpg.jpeg"],
-  ["soltek-identity", "I will design modern minimalist saas tech app logo and brand identity with branding kit_Artboard 1-04.jpg.jpeg"],
-  ["solbex-identity", "I will design modern minimalist saas tech app logo and brand identity with branding kit-01.jpg.jpeg"],
-  ["nexr-identity", "nexr logo.jpg.jpeg"],
-  ["payland-identity", "Payland Logo.jpg.jpeg"],
-  ["quantumcore-identity", "Q logo.jpg.jpeg"],
-  ["rivora-logo", "rivora.jpg.jpeg", 1600],
-  ["sentra-identity", "Sentra Logo.jpg.jpeg"],
-  ["sleep-plugg-logo", "Sleep Plug.jpg.jpeg", 1600],
-  ["soltek-logo", "Soltek Logo.jpg.jpeg", 1600],
-  ["soltex-profile", "Soltex Logo Design 2.jpg.jpeg"],
-  ["iluf-website", "Screenshot 2026-11-18 174048.png"],
-  ["khadi-trip-website", "Screenshot 2026-11-18 174109.png"],
+  ["work-09", "aihifi.jpg.jpeg", 1600],
+  ["work-08", "AirFi Logo.jpg.jpeg"],
+  ["work-10", "Echo logo design-02.jpg.jpeg"],
+  ["work-02", "Huse Logo Design.jpg.jpeg"],
+  ["work-03", "I will design modern minimalist saas tech app logo and brand identity with branding kit_Artboard 1-04.jpg.jpeg"],
+  ["work-11", "I will design modern minimalist saas tech app logo and brand identity with branding kit-01.jpg.jpeg"],
+  ["work-04", "nexr logo.jpg.jpeg"],
+  ["work-12", "Payland Logo.jpg.jpeg"],
+  ["work-13", "Q logo.jpg.jpeg"],
+  ["work-06", "rivora.jpg.jpeg", 1600],
+  ["work-05", "Sentra Logo.jpg.jpeg"],
+  ["work-07", "Sleep Plug.jpg.jpeg", 1600],
+  ["work-03-detail", "Soltek Logo.jpg.jpeg", 1600],
+  ["work-14", "Soltex Logo Design 2.jpg.jpeg"],
+  ["work-01", "Screenshot 2026-11-18 174048.png"],
+  ["work-15", "Screenshot 2026-11-18 174109.png"],
 ];
 
-const input = filename => join("public", filename);
+const input = filename => join("design/gallery-originals", filename);
 const checks = await Promise.allSettled(assets.map(([, source]) => access(input(source))));
 const missing = assets.filter((_, index) => checks[index].status === "rejected");
 if (missing.length) {
@@ -39,7 +41,7 @@ for (const [id, source, maxWidth = 2400] of assets) {
     .resize({ width: maxWidth, withoutEnlargement: true })
     .webp({ quality: 92, smartSubsample: true, effort: 5 })
     .toFile(join(folder, file));
-  manifest.push({ id, file, source, width, height });
+  manifest.push({ id, file, width, height });
 }
 await writeFile(join(folder, "sources.json"), JSON.stringify(manifest, null, 2) + "\n");
 console.log("Prepared " + manifest.length + " local portfolio previews.");

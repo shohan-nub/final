@@ -8,6 +8,7 @@ import { localPreviewEnabled } from "../local-preview";
 import { getVisualSlot, visualExpirySeconds, visualSlots } from "../visual-slots";
 import { RepositoryError } from "./result";
 import { verifiedVisualPaths } from "./verified-visual-paths";
+import { publicSlotId } from "./storage-slot-ids";
 
 export type StoredVisual = { object?: string; external?: string; bucket?: true; alt?: string; href?: string | null };
 export const visualFileName = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\.(?:webp|jpg|png|mp4)$/;
@@ -44,7 +45,7 @@ export class SiteStorageRepository {
     const signed = new Map<string, string>();
     for (const item of data ?? []) {
       const id = item.path ? paths.get(item.path) : undefined;
-      if (id && item.signedUrl && !item.error) signed.set(id, item.signedUrl);
+      if (id && item.signedUrl && !item.error) signed.set(publicSlotId(id), item.signedUrl);
     }
     return signed;
   }

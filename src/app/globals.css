@@ -615,3 +615,38 @@ html:where(:not([data-og-theme]))[data-custom-site-theme] .hero .hero-accent {
 .video-status button{pointer-events:auto;font:inherit;color:inherit;background:var(--theme-bg);border:1px solid currentColor;border-radius:8px;padding:8px 14px;cursor:pointer}
 .video-status button:focus-visible{outline:2px solid var(--theme-orange);outline-offset:3px}
 .project-showreel[data-unavailable="true"] ~ button{display:none}
+
+/* Decorative loops pause while off screen (toggled by MapMotion). Invisible change. */
+.hero[data-offscreen]::after,.text-marquee[data-offscreen] .text-marquee-track{animation-play-state:paused}
+
+/* Hero map glow: static radial gradients only (no filter, blur or blend modes).
+   An ambient wash in the existing orange and navy sits behind the map and fades to
+   transparent inside the gradient, so it has no hard edge. */
+.hero-map{isolation:isolate}
+.hero-map::before{content:"";position:absolute;z-index:-1;inset:-8% -4% -10%;pointer-events:none;background:radial-gradient(ellipse 34% 42% at 75% 44%,color-mix(in srgb,var(--theme-orange,#d96b32) 13%,transparent),transparent 72%),radial-gradient(ellipse 58% 62% at 52% 52%,color-mix(in srgb,#080b68 7%,transparent),transparent 74%)}
+.map-halo{color:var(--theme-orange,#d96b32);pointer-events:none}
+/* Desktop only: a slow opacity pulse on a few halos (paused off screen by MapMotion). */
+@media (min-width:1024px) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  .hero-map .map-routes>g:nth-child(odd) .map-halo,.hero-map .map-halo-origin{animation:map-halo-pulse 5.6s ease-in-out infinite}
+  .hero-map .map-routes>g:nth-child(3) .map-halo{animation-delay:-1.9s}
+  .hero-map .map-routes>g:nth-child(5) .map-halo{animation-delay:-3.7s}
+}
+@keyframes map-halo-pulse{0%,100%{opacity:.68}50%{opacity:1}}
+/* Phones, tablets, touch and reduced motion: static and a little lighter. */
+@media (max-width:1023px),(pointer:coarse),(prefers-reduced-motion:reduce){
+  .hero-map .map-halo{opacity:.75;animation:none}
+  .hero-map::before{opacity:.7}
+}
+.hero-map:not([data-map-playing]) .map-halo{animation-play-state:paused}
+
+/* Phones, tablets and touch devices: lighter GPU work, same colours and layout. Desktop
+   (wider than 1023px with a fine pointer) is unchanged. Precautionary: lab measurements
+   could not separate these from noise, so only low-risk reductions are made. */
+@media (max-width:1023px),(pointer:coarse){
+  .hero::after{animation:none}
+  [data-voice-shimmer]{animation:none!important}
+  :where(html[data-og-theme]) main::after{animation:none}
+}
+@media (min-width:641px) and (max-width:1023px),(min-width:641px) and (pointer:coarse){
+  .site-navigation.nav-shell{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+}

@@ -24,15 +24,15 @@ function ProjectFold({ project }: { project: GalleryProject }) {
   const fallback = failedSources.includes(project.src);
   const src = fallback ? originalSrc : project.src;
   const alt = fallback ? originalAlt : project.alt;
-  const originalDetail = assetPath("soltek-logo");
+  const originalDetail = assetPath("work-03-detail");
   const detail = originalDetail;
   const prism = effect === "prism";
   const images = useMemo(() => prism ? [
     { ...responsiveView(src, alt), label: "Identity system" },
-    { ...responsiveView(detail, "Soltek logo on a monochrome architectural photograph"), label: "Logo study" },
+    { ...responsiveView(detail, "Logo on a monochrome architectural photograph"), label: "Logo study" },
   ] : [
     responsiveView(src, alt, detailSizes),
-    { ...responsiveView(src, src === originalSrc ? "Detail of the Nexr watch interface and surrounding brand artwork" : `Detail of ${alt}`, detailSizes), zoom: 1.85, focus: [0.62, 0.59] as const },
+    { ...responsiveView(src, src === originalSrc ? "Detail of the smartwatch interface and surrounding brand artwork" : `Detail of ${alt}`, detailSizes), zoom: 1.85, focus: [0.62, 0.59] as const },
   ], [src, alt, prism, detail, originalSrc]);
 
   return (
@@ -45,7 +45,7 @@ function ProjectFold({ project }: { project: GalleryProject }) {
             setFailedSources(sources => sources.includes(failed) ? sources : [...sources, failed]);
           }
         }}
-        label={prism ? "Soltek identity views" : "Nexr project and design detail"}
+        label={prism ? "Identity system views" : "Product and design detail"}
         autoplay={false}
         compact={!prism}
         aspect={prism ? 1.76 : 1.62}

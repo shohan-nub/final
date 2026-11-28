@@ -1,0 +1,9 @@
+{
+  "base": "",
+  "beams-static": ".hero::after{animation:none!important}",
+  "marquee-paused": ".text-marquee-track{animation-play-state:paused!important}",
+  "voice-ring-off": "#discover [data-voice-shimmer]{display:none!important}",
+  "hero-shadows-off": "#discover *{box-shadow:none!important}",
+  "dot-mask-off": "main[data-public-site]::before{mask-image:none!important;-webkit-mask-image:none!important}",
+  "ambient-off": "main[data-public-site]::after{display:none!important}"
+}

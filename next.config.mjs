@@ -3,6 +3,23 @@
 import { siteOrigin } from "./src/app/site-origin.mjs";
 
 const wwwHost = `www.${new URL(siteOrigin).hostname}`;
+// The old production URL. It is redirected only on production deployments, and only
+// once NEXT_PUBLIC_SITE_URL points at the real domain, so the site never redirects
+// to a domain that is not connected yet. Preview deployments are never redirected.
+const legacyHosts = ["final-nine-ruby.vercel.app"];
+const configuredSite = process.env.NEXT_PUBLIC_SITE_URL ?? "";
+const redirectLegacyHosts = process.env.VERCEL_ENV === "production"
+  && configuredSite.startsWith("https://") && !new URL(siteOrigin).hostname.endsWith(".vercel.app");
+
+const securityHeaders = [
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  // Same-origin framing stays allowed for the Admin live preview.
+  { key: "X-Frame-Options", value: "SAMEORIGIN" },
+  // The hero voice prompt may ask for the microphone; nothing else needs device access.
+  { key: "Permissions-Policy", value: "camera=(), geolocation=(), microphone=(self), browsing-topics=()" },
+];
+const noindex = [{ key: "X-Robots-Tag", value: "noindex, nofollow" }];
 
 /** @type {import("next").NextConfig} */
 const nextConfig = {
@@ -14,6 +31,18 @@ const nextConfig = {
         destination: `${siteOrigin}/:path*`,
         permanent: true,
       },
+      ...(redirectLegacyHosts ? legacyHosts.map(host => ({
+        source: "/:path*",
+        has: [{ type: "host", value: host.replaceAll(".", "\\.") }],
+        destination: `${siteOrigin}/:path*`,
+        permanent: true,
+      })) : []),
+    ];
+  },
+  async headers() {
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      ...["/admin", "/admin/:path*", "/admin-login", "/api/:path*"].map(source => ({ source, headers: noindex })),
     ];
   },
   images: {
@@ -27,9 +56,11 @@ const nextConfig = {
   },
   experimental: {
     agentFeedback: true,
-    // Inline the (small, ~35 KB) global CSS so first paint does not wait on
-    // separate render-blocking stylesheet requests.
-    inlineCss: true,
+    // inlineCss is off: it embedded every stylesheet twice (as <style> and again in the
+    // RSC payload), making each HTML response ~520 KB. Measured with Lighthouse mobile,
+    // separate cacheable CSS files gave the same FCP and lower TBT on every page
+    // (service page Performance 76 -> 86, /services 70 -> 79, home 54 -> 56).
+    inlineCss: false,
   },
   cacheComponents: true,
   partialPrefetching: true,

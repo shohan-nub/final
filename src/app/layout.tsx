@@ -1,15 +1,33 @@
 import type { Metadata } from "next";
 import OpeningLoader from "./components/OpeningLoader";
 import PublicSiteSettings from "./components/PublicSiteSettings";
-import { isVercelPreview, siteOrigin } from "./site-metadata";
+import { isVercelPreview, siteName, siteOrigin } from "./site-metadata";
 import { getPublishedSettings } from "@/lib/portfolio/public-cache";
 import { colorKeys, defaultThemeColors, isDarkBackground, parseThemeColors, themeVariables } from "@/lib/portfolio/theme";
 import type { CSSProperties } from "react";
+import { organizationDescription } from "@/lib/site-config";
 import "./globals.css";
+
+const defaultDescription = organizationDescription;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteOrigin),
-  robots: isVercelPreview ? { index: false, follow: false } : undefined,
+  title: { default: `${siteName} | Creative Technology & AI Automation Studio`, template: `%s | ${siteName}` },
+  description: defaultDescription,
+  applicationName: siteName,
+  keywords: ["AI automation agency Bangladesh", "n8n automation", "RAG chatbot", "AI agents", "Next.js web development", "React Native app development", "Capacitor mobile apps", "custom software Bangladesh", "SparkLab"],
+  authors: [{ name: siteName, url: siteOrigin }],
+  creator: siteName,
+  publisher: siteName,
+  alternates: { canonical: siteOrigin },
+  openGraph: { type: "website", siteName, locale: "en_US", url: siteOrigin, description: defaultDescription },
+  twitter: { card: "summary_large_image", description: defaultDescription },
+  robots: isVercelPreview ? { index: false, follow: false } : { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
+  // Search Console / Bing Webmaster verification tokens (TODO: set the env vars once the properties exist).
+  verification: {
+    google: process.env.GOOGLE_SITE_VERIFICATION || undefined,
+    other: process.env.BING_SITE_VERIFICATION ? { "msvalidate.01": process.env.BING_SITE_VERIFICATION } : undefined,
+  },
   icons: {
     icon: { url: "/favicon.ico", type: "image/x-icon", sizes: "16x16 32x32 48x48" },
     apple: { url: "/sparklab-mark-180.png", sizes: "180x180", type: "image/png" },

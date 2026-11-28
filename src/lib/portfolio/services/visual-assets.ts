@@ -10,6 +10,7 @@ import { manage, ManagementError } from "./management-errors";
 import { optionalText, requiredText, validateProjectUrl } from "./management-validation";
 import { mediaExtension } from "./media-upload";
 import { getPublicVisualManifest } from "../public-cache";
+import { publicSlotId, storageSlotId } from "../repositories/storage-slot-ids";
 
 function record(value: unknown): Record<string, unknown> {
   return value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : {};
@@ -51,8 +52,13 @@ export class PublicVisualService {
     private readonly getSigner?: () => ReturnType<typeof portfolioBucket>,
   ) {}
 
-  async get(): Promise<VisualOverrides> {
-    const projectSlugs = visualSlots.flatMap(slot => slot.projectSlug ? [slot.projectSlug] : []);
+  /**
+   * Visitors get only name-free data for the confidential work gallery: no saved alt text, no
+   * Storage-original links, and covers through a neutral site URL. Signed-in admins (`admin`)
+   * also get the editing fields the Admin Panel needs.
+   */
+  async get({ admin = false } = {}): Promise<VisualOverrides> {
+    const projectSlugs = visualSlots.flatMap(slot => slot.projectSlug ? [storageSlotId(slot.projectSlug)] : []);
     const [projectResult, urls, stored] = await Promise.all([
       Promise.resolve().then(() => this.projects(projectSlugs)).catch(() => []),
       verifiedUrls(this.storage),
@@ -61,22 +67,47 @@ export class PublicVisualService {
     const safe = Object.fromEntries(visualSlots.map(slot => [slot.id, sanitize(slot, stored[slot.id])]));
     const paths = visualSlots.flatMap(slot => safe[slot.id].object ? [managedVisualPath(slot.id, safe[slot.id].object!)] : []);
     const replaced = paths.length ? await this.storage.signPublished(paths, this.getSigner).catch(() => new Map<string, string>()) : new Map<string, string>();
-    const projects = new Map(projectResult.map(project => [project.slug, project]));
+    const projects = new Map(projectResult.map(project => [publicSlotId(project.slug), project]));
     const result: VisualOverrides = {};
     for (const slot of visualSlots) {
       const project = slot.projectSlug ? projects.get(slot.projectSlug) : undefined;
       const defaults = bucketDefaults(slot, urls.get(slot.id));
       const entry = safe[slot.id];
-      result[slot.id] = {
+      const value: VisualOverride = {
         ...defaults,
         url: (entry.object ? replaced.get(managedVisualPath(slot.id, entry.object)) : undefined)
           ?? entry.external ?? (entry.bucket ? defaults.bucketChoice : defaults.url),
         alt: entry.alt, href: entry.href === undefined ? project?.liveUrl : entry.href,
         customized: Object.values(entry).some(value => value !== undefined),
       };
+      result[slot.id] = admin || slot.section !== "work" ? value : {
+        url: entry.object ? coverUrl(slot.id, entry.object) : entry.bucket ? coverUrl(slot.id, "original") : undefined,
+        href: value.href, customized: value.customized,
+      };
     }
     return result;
   }
+
+  /** Fetches a published work cover server-side for /api/site-visuals/file/<slot>/<file>. */
+  async coverFile(id: string, file: string) {
+    const slot = getVisualSlot(id);
+    if (!slot || slot.section !== "work") return null;
+    const stored = await Promise.resolve().then(this.published).catch(() => ({} as Record<string, StoredVisual>));
+    const entry = sanitize(slot, stored[slot.id]);
+    let url: string | undefined;
+    if (file === "original" && entry.bucket) url = (await verifiedUrls(this.storage)).get(slot.id);
+    else if (entry.object && file === entry.object) {
+      const path = managedVisualPath(slot.id, file);
+      url = (await this.storage.signPublished([path], this.getSigner).catch(() => new Map<string, string>())).get(path);
+    }
+    if (!url) return null;
+    const response = await fetch(url, { cache: "no-store" });
+    return response.ok && response.body ? response : null;
+  }
+}
+
+function coverUrl(id: string, object: string) {
+  return `/api/site-visuals/file/${id}/${object}`;
 }
 
 function uploadedUrl(id: string, object: string) {

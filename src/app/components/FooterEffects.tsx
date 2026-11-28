@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { Component, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { Component, startTransition, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { observeMotionViewport } from "./observeMotionViewport";
 import { useNearViewport } from "./useNearViewport";
 import styles from "./HomeFooter.module.css";
@@ -54,7 +54,7 @@ export function FooterEffects() {
     const node = globe.current;
     if (!node || showGlobe) return;
     return observeMotionViewport(node, active => {
-      if (active) setShowGlobe(true);
+      if (active) startTransition(() => setShowGlobe(true));
     }, window.matchMedia("(max-width: 767px), (pointer: coarse)"));
   }, [showGlobe]);
 

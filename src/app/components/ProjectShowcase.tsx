@@ -16,10 +16,10 @@ function restingPreview(project: GalleryProject) {
 export default function ProjectShowcase() {
   const overrides = useVisualAssets();
   const projects = originalProjects.map(project => {
-    const override = overrides[project.id];
+    const override = overrides[project.key];
     return {
-      ...project, slug: project.id, originalSrc: project.src, originalAlt: project.alt,
-      src: override?.url ?? project.src, alt: override?.alt ?? project.alt, href: override?.href ?? null,
+      ...project, slug: project.key, originalSrc: project.src, originalAlt: project.alt,
+      src: override?.url ?? project.src, alt: project.alt, href: override?.href ?? null,
     };
   });
 

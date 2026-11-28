@@ -1,8 +1,10 @@
 ﻿import Image from "next/image";
 import Link from "next/link";
-import { JsonLd, organizationId } from "../../entity-structured-data";
+import { JsonLd, organizationId, serviceOffer } from "../../entity-structured-data";
+import { delivery, formatUsd, location, pricing, priceText, serviceFacts, site } from "@/lib/site-config";
 import { inquiryLink, services } from "../../services-data";
-import { canonicalUrl, pageMetadata } from "../../site-metadata";
+import { breadcrumbs, canonicalUrl, pageMetadata } from "../../site-metadata";
+import { servicePages } from "../../service-pages";
 import PageIntro from "../PageIntro";
 import shared from "../AgencyPages.module.css";
 import DiscoveryGraphic from "./DiscoveryGraphic";
@@ -10,9 +12,8 @@ import ServiceHighlights from "./ServiceHighlights";
 import TechnologyStack from "./TechnologyStack";
 import styles from "./Services.module.css";
 
-const intro = "SparkLab builds AI solutions, custom software, websites and applications for startups, small and midsize businesses, and enterprises across industries worldwide.";
-const description = "Connect your tools and automate repetitive work with SparkLab’s AI workflow automation services. See typical project costs and request a tailored proposal.";
-const dollars = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+const intro = `SparkLab is a ${location.summary} ${site.tagline}. We build AI automation, websites, web apps, custom software and mobile apps for ${site.audience}. ${delivery.sentence}`;
+const description = "SparkLab services and starting prices: AI automation with n8n and RAG, Next.js websites, React Native mobile apps and custom software. Typically 2–3 weeks.";
 const automationService = "ai-automation";
 
 const serviceCatalog = services.map(service => service.id === automationService
@@ -27,8 +28,9 @@ const serviceCatalog = services.map(service => service.id === automationService
 const servicesUrl = canonicalUrl("/services");
 const serviceEntities = {
   "@context": "https://schema.org",
-  "@graph": serviceCatalog.map(({ id, title, description }) => {
+  "@graph": serviceCatalog.map(({ id, title, description, price }) => {
     const url = `${servicesUrl}#${id}`;
+    const detail = servicePages.find(page => page.serviceId === id);
 
     return {
       "@type": "Service",
@@ -37,7 +39,8 @@ const serviceEntities = {
       name: title,
       description,
       provider: { "@id": organizationId },
-      areaServed: "Worldwide",
+      areaServed: location.areaServed,
+      ...(price ? { offers: serviceOffer(price.slug, detail ? canonicalUrl(detail.path) : url) } : {}),
     };
   }),
 };
@@ -48,6 +51,7 @@ export default function ServicesPage() {
   return (
     <>
       <JsonLd data={serviceEntities} />
+      <JsonLd data={breadcrumbs([{ name: "Services", path: "/services" }])} />
       <PageIntro label="Services" heading="AI Workflow Automation and Digital Services" description={intro} />
 
       <ServiceHighlights />
@@ -83,23 +87,23 @@ export default function ServicesPage() {
             </ul>
             <div className={styles.actions}>
               <div className={styles.range}>
-                <span>{service.id === automationService ? "Typical Project Investment" : "Estimated project range"}</span>
+                <span>{service.price ? "Starting from" : "Pricing"}</span>
                 <strong>
-                  {service.id === automationService ? "$2,000–$40,000" : service.budget.map(amount => dollars.format(amount)).join("–")}
-                  {" "}<small>USD</small>
+                  {service.price ? <>{formatUsd(service.price.from)} <small>USD</small></> : "Quote after scoping"}
                 </strong>
               </div>
               <Link className={shared.button} href={inquiryLink(service.id)} aria-label={`Get a quote for ${service.title}`}>
                 Get a Quote <span aria-hidden="true">↗</span>
               </Link>
             </div>
+            {(() => {
+              const detail = servicePages.find(page => page.serviceId === service.id);
+              return detail && <Link className={shared.textLink} href={detail.path}>{detail.heading}: process, tech stack and FAQ <span aria-hidden="true">→</span></Link>;
+            })()}
             {service.id === automationService && (
               <>
                 <p className={styles.description}>
-                  Your quote reflects the number of workflows, required integrations, custom AI capabilities, product requirements, and development scope. Complex custom projects can exceed $40,000.
-                </p>
-                <p className={styles.description}>
-                  Smaller budgets are welcome, including projects under $2,000. We can adjust the scope, features, integrations, or delivery phases while maintaining consistent engineering standards, code quality, testing, and final product quality.
+                  Your quote reflects the number of workflows, required integrations, custom AI capabilities and development scope. We work with n8n, Ollama (local LLMs), Gemini, OpenAI, RAG and pgvector.
                 </p>
               </>
             )}
@@ -113,7 +117,7 @@ export default function ServicesPage() {
         </article>
       ))}
 
-      <p className={styles.disclaimer}>Final pricing depends on the scope and complexity of your project.</p>
+      <p className={styles.disclaimer}>{pricing.note} Custom software and web apps start {priceText(serviceFacts["custom-software"])}.</p>
 
       <TechnologyStack />
 

@@ -51,12 +51,12 @@
 
 
 .card { --aspect: 1.56; min-width: 0; }
-.card[data-project="iluf-website"] { --aspect: 2.02; grid-column: span 2; }
-.card[data-project="huse-identity"] { --aspect: 1.34; }
-.card[data-project="nexr-identity"] { --aspect: 1.62; }
-.card[data-project="sentra-identity"] { --aspect: 1.38; }
-.card[data-project="rivora-logo"] { --aspect: 1.3; }
-.card[data-project="sleep-plugg-logo"] { --aspect: 1.66; }
+.card[data-project="work-01"] { --aspect: 2.02; grid-column: span 2; }
+.card[data-project="work-02"] { --aspect: 1.34; }
+.card[data-project="work-04"] { --aspect: 1.62; }
+.card[data-project="work-05"] { --aspect: 1.38; }
+.card[data-project="work-06"] { --aspect: 1.3; }
+.card[data-project="work-07"] { --aspect: 1.66; }
 
 :global(:where(html[data-og-theme])) .preview, :global(:where(html[data-og-theme])) .contour {
   position: relative;
@@ -212,7 +212,7 @@
 }
 
 @media (min-width: 981px) {
-  .card[data-project="huse-identity"] { --aspect: 2.02; grid-column: span 2; }
+  .card[data-project="work-02"] { --aspect: 2.02; grid-column: span 2; }
 }
 
 @media (min-width: 601px) and (max-width: 980px) {
@@ -221,9 +221,9 @@
 
 @media (max-width: 600px) {
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .card[data-project="iluf-website"] { --aspect: 1.56; grid-column: auto; }
+  .card[data-project="work-01"] { --aspect: 1.56; grid-column: auto; }
   .preview, .tilt, .contour, .fold { border-radius: 12px; }
-  .card[data-project="soltek-identity"] .fold button { width: 29px; height: 29px; }
+  .card[data-project="work-03"] .fold button { width: 29px; height: 29px; }
   .foldArrows i { width: 29px; height: 29px; }
 }
 

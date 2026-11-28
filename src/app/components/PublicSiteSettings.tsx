@@ -6,10 +6,11 @@ import type { WebsiteColors } from "@/lib/portfolio/management-types";
 import { colorKeys, defaultThemeColors, isDarkBackground, parseThemeColors, parseThemePreference, themeChangeChannel, themeVariables, type ThemeDesign } from "@/lib/portfolio/theme";
 import { parseProcessCardColors, type ProcessCardColors } from "@/lib/portfolio/process-colors";
 import type { SiteSettings } from "@/lib/portfolio/types";
+import { contact } from "@/lib/site-config";
 
 type ThemeSource = "default" | "server";
 type ThemeState = { colors: WebsiteColors; design: ThemeDesign; processColors?: ProcessCardColors; source: ThemeSource; publicEmail: string | null; loading: boolean; readFailed: boolean };
-const defaultEmail = "heysparklab@gmail.com";
+const defaultEmail = contact.email;
 const initial: ThemeState = { colors: defaultThemeColors, design: "og", source: "default", publicEmail: defaultEmail, loading: true, readFailed: false };
 const PublicSettings = createContext<{
   theme: ThemeState; refresh: () => void;

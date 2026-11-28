@@ -1,6 +1,6 @@
 ﻿export const about = {
   heading: "Meet the SparkLab Studio.",
-  description: "SparkLab is a creative technology studio based in Bangladesh, working with businesses worldwide.",
+  description: "SparkLab is a Bangladesh-based creative technology and AI automation studio, working with clients worldwide since 2020.",
   principles: [
     {
       title: "What We Build",

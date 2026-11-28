@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { gsap } from "gsap";
 import styles from "./SeoGeoShowcase.module.css";
@@ -164,7 +165,7 @@ export default function SeoGeoShowcase() {
       </div>
     </div>
     <div className={styles.footer}>
-      <a href="/services#seo-geo">Explore SEO &amp; GEO Services <span aria-hidden="true">↗</span></a>
+      <Link href="/services#seo-geo" prefetch={false}>Explore SEO &amp; GEO Services <span aria-hidden="true">↗</span></Link>
     </div>
   </section>;
 }

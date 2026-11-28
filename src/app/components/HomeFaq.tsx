@@ -3,14 +3,8 @@
 import { useState } from "react";
 import { RotatingText } from "./motion-brew/rotating-text";
 import styles from "./HomeFaq.module.css";
+import { homeQuestions as questions } from "../home-faq-data";
 
-const questions = [
-  { id: "why-sparklab", question: "What does SparkLab do?", answer: "SparkLab is a creative technology studio that builds websites, web and mobile apps, custom software, and AI workflow automation for businesses." },
-  { id: "entire-project", question: "Can SparkLab Manage My Entire Software Project?", answer: "Yes. SparkLab can handle planning, design, development, testing, and launch. We agree on the scope with you before development." },
-  { id: "limited-budget", question: "What If I Have a Limited Budget?", answer: "Smaller projects are welcome. SparkLab can prioritize essential features, reduce the number of integrations, or split delivery into phases while keeping its engineering and testing standards." },
-  { id: "design-inspiration", question: "Can You Build Software Inspired by Existing Designs or Products?", answer: "Yes. Tell us what works for you in a reference design or product. We can use those ideas to inform an original design for your business." },
-  { id: "hosting-location", question: "Does SparkLab Work With Businesses Worldwide?", answer: "Yes. SparkLab is based in Bangladesh and serves businesses worldwide. You can request a proposal online or book a 30-minute discovery call." },
-];
 
 function FaqQuestion({ id, question, answer }: (typeof questions)[number]) {
   const [hovered, setHovered] = useState(false);

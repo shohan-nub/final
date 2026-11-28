@@ -346,3 +346,9 @@
     filter: blur(24px);
   }
 }
+
+/* Phones, tablets and touch devices: one shadow instead of two on the large workflow cards. */
+@media (max-width: 1023px), (pointer: coarse) {
+  :global(:where(html[data-og-theme])) .surface:global(.capability-surface) { box-shadow: 0 19px 46px #7842291e; }
+  :global(:where(html:not([data-og-theme]))) .surface:global(.capability-surface) { box-shadow: 0 19px 46px var(--public-shadow); }
+}

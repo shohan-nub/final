@@ -1,5 +1,6 @@
 import { localPreviewRequestAllowed } from "@/lib/portfolio/local-preview";
-import { LocalVisualService } from "@/lib/portfolio/services/visual-assets";
+import { LocalVisualService, PublicVisualService } from "@/lib/portfolio/services/visual-assets";
+import { visualFileName } from "@/lib/portfolio/repositories/visual-assets";
 
 const contentTypes: Record<string, string> = {
   webp: "image/webp", jpg: "image/jpeg", png: "image/png", mp4: "video/mp4",
@@ -18,10 +19,17 @@ function byteRange(header: string, size: number) {
 }
 
 export async function GET(request: Request, { params }: RouteContext<"/api/site-visuals/file/[slot]/[file]">) {
-  if (process.env.NODE_ENV !== "development" || !localPreviewRequestAllowed(request.headers)) {
-    return new Response(null, { status: 404, headers: noStore });
-  }
   const { slot, file } = await params;
+  if (process.env.NODE_ENV !== "development" || !localPreviewRequestAllowed(request.headers)) {
+    // Published work covers are served from here, so visitors never see their Storage path.
+    if (file !== "original" && !visualFileName.test(file)) return new Response(null, { status: 404, headers: noStore });
+    const cover = await new PublicVisualService().coverFile(slot, file).catch(() => null);
+    if (!cover) return new Response(null, { status: 404, headers: noStore });
+    return new Response(cover.body, { headers: {
+      "Content-Type": cover.headers.get("content-type") ?? "application/octet-stream",
+      "Cache-Control": "public, max-age=300, s-maxage=300", "X-Content-Type-Options": "nosniff",
+    } });
+  }
   const contentType = contentTypes[file.split(".").at(-1) ?? ""];
   const object = contentType ? await new LocalVisualService().file(slot, file).catch(() => null) : null;
   if (!object || !contentType) return new Response(null, { status: 404, headers: noStore });

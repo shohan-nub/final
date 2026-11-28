@@ -3,6 +3,8 @@ import { brandLogo } from "./brand";
 import { CopyrightYear, FooterEffects } from "./FooterEffects";
 import FooterRouteLink from "./FooterRouteLink";
 import FooterEmail from "./FooterEmail";
+import SocialLinks from "./SocialLinks";
+import { location, officeAddress } from "@/lib/site-config";
 import styles from "./HomeFooter.module.css";
 
 export default function HomeFooter() {
@@ -20,20 +22,23 @@ export default function HomeFooter() {
               <ul>
                 <li><FooterRouteLink href="/">Studio</FooterRouteLink></li>
                 <li><FooterRouteLink href="/services">Services</FooterRouteLink></li>
+                <li><FooterRouteLink href="/portfolio">Portfolio</FooterRouteLink></li>
+                <li><FooterRouteLink href="/faq">FAQ</FooterRouteLink></li>
                 <li><FooterRouteLink href="/about">About Us</FooterRouteLink></li>
                 <li><FooterRouteLink href="/contact">Contact Us</FooterRouteLink></li>
               </ul>
             </nav>
             <div>
               <h2>Locations</h2>
-              <ul><li>Dhaka, Bangladesh</li><li>Mymensingh, Bangladesh</li></ul>
+              <ul><li><address className={styles.address}>Office: {officeAddress}</address></li><li>{location.team.replace(", Bangladesh", "")}</li></ul>
+              <SocialLinks className={styles.social} />
             </div>
           </div>
           <FooterEmail />
         </div>
         <FooterEffects />
       </div>
-      <div className={styles.bottom}>© <CopyrightYear /> SparkLab</div>
+      <div className={styles.bottom}>© <CopyrightYear /> SparkLab · <FooterRouteLink href="/privacy-policy">Privacy Policy</FooterRouteLink> · <FooterRouteLink href="/terms">Terms</FooterRouteLink></div>
     </footer>
   );
 }

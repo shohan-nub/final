@@ -1,4 +1,4 @@
-﻿import { TechnologyBridge } from "../../components/TechnologyBridge";
+﻿import { LazyTechnologyBridge } from "../../components/LazyTechnologyBridge";
 import styles from "./Services.module.css";
 
 // Frameworks, tooling, runtime, and email delivery used by this site.
@@ -21,7 +21,7 @@ export default function TechnologyStack() {
         <p>The tools behind this site, from the interface and motion to the code that delivers your inquiries.</p>
       </header>
 
-      <TechnologyBridge technologies={technologies} />
+      <LazyTechnologyBridge technologies={technologies} />
     </section>
   );
 }

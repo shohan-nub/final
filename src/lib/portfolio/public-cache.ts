@@ -25,7 +25,7 @@ export const getPublicEmail = unstable_cache(async () => (await readAppearance()
   ["published-email-v1"], { tags: [publicEmailTag], revalidate: false });
 export const getPublicVisualManifest = unstable_cache(
   () => new PublishedVisualRepository(createPublicDataClient()).list(),
-  ["published-visual-manifest-v1"], { tags: [publicVisualsTag], revalidate: false },
+  ["published-visual-manifest-v2"] /* v2: keyed by public slot ids */, { tags: [publicVisualsTag], revalidate: false },
 );
 export async function getPublishedSettings() {
   const [theme, processColors, publicEmail] = await Promise.all([getPublicTheme(), getPublicProcessColors(), getPublicEmail()]);
