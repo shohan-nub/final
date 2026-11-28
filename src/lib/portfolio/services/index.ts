@@ -7,15 +7,16 @@ import { CategoryRepository } from "../repositories/category";
 import { MediaRepository } from "../repositories/media";
 import { ProjectRepository } from "../repositories/project";
 import { SettingsRepository } from "../repositories/settings";
+import { CachedPublicCategoryRepository, CachedPublicMediaRepository, CachedPublicProjectRepository } from "../repositories/public-record-cache";
 import { CategoryService } from "./category";
 import { MediaService } from "./media";
 import { ProjectService } from "./project";
 import { SettingsService } from "./settings";
 
-function compose(db: SupabaseClient<Database>, storage: typeof createStorageSigner) {
-  const projects = new ProjectRepository(db);
-  const categories = new CategoryService(new CategoryRepository(db));
-  const media = new MediaService(new MediaRepository(db, storage), projects);
+function compose(db: SupabaseClient<Database>, storage: typeof createStorageSigner, cachePublic = false) {
+  const projects = cachePublic ? new CachedPublicProjectRepository(db) : new ProjectRepository(db);
+  const categories = new CategoryService(cachePublic ? new CachedPublicCategoryRepository(db) : new CategoryRepository(db));
+  const media = new MediaService(cachePublic ? new CachedPublicMediaRepository(db, storage) : new MediaRepository(db, storage), projects);
   return {
     projects: new ProjectService(projects, categories, media),
     categories,
@@ -25,7 +26,7 @@ function compose(db: SupabaseClient<Database>, storage: typeof createStorageSign
 }
 
 export function createPortfolioServices() {
-  const { projects, categories, settings } = compose(createPublicDataClient(), createStorageSigner);
+  const { projects, categories, settings } = compose(createPublicDataClient(), createStorageSigner, true);
   return { projects, categories, settings };
 }
 

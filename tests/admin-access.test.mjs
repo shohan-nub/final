@@ -13,6 +13,7 @@ registerHooks({
     if (specifier === "next/navigation") return stub("export const notFound=()=>{throw Error('NOT_FOUND')}; export const redirect=()=>{throw Error('REDIRECT')};");
     if (specifier === "@/lib/supabase/session") return stub("export const createRequestClient=async()=>{globalThis.__adminAccessTest.calls.push('auth');}; export const getAdminSession=async()=>{globalThis.__adminAccessTest.calls.push('session');return null};");
     if (specifier === "@/lib/portfolio/public-cache") return stub("export const publicThemeTag='theme',publicProcessColorsTag='process',publicEmailTag='email',publicVisualsTag='visual';");
+    if (specifier === "@/lib/portfolio/cache-tags") return stub("export const catalogInvalidationTags=()=>[];");
     if (specifier === "@/lib/portfolio/services") return stub("export const createPortfolioManagementServices=async()=>{globalThis.__adminAccessTest.calls.push('management');return {settings:{publishAppearance:async()=>({}),publishProcessColors:async()=>({})}}};");
     if (specifier === "@/lib/portfolio/services/management-errors") return stub("export const toManagementError=()=>({message:'error'}); export class ManagementError extends Error {};");
     if (specifier === "@/lib/portfolio/admin-http") return stub("export const adminJson=(body,status=200)=>({body,status}); export const adminFailure=()=>({status:500}); export const isAdminWriteOrigin=()=>true; export const readAdminForm=async()=>new FormData();");

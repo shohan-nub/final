@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import type { ManagedMedia, ManagedProject } from "@/lib/portfolio/management-types";
 import type { ProjectCategory } from "@/lib/portfolio/types";
 import { Field, PageHeading } from "./ui";
+import { notifyVisualChange } from "@/app/components/VisualAssets";
 import styles from "./admin.module.css";
 import layout from "./Catalog.module.css";
 
@@ -83,6 +84,9 @@ export default function Catalog({ categoriesOnly = false }: { categoriesOnly?: b
     setBusy(true);
     try {
       const data = await catalog<unknown>("/api/admin/catalog", { method: "POST", body: fields });
+      // Published project links can be used by Selected Work. Refresh open tabs
+      // after the server has expired the project metadata tag.
+      if (["create-project", "update-project", "publish-project", "unpublish-project", "delete-project"].includes(operation)) notifyVisualChange();
       if (operation.startsWith("sign-") && typeof data === "string") {
         setMediaUrl(data);
         setNotice({ message: "Preview is available for five minutes." });

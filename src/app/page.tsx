@@ -87,7 +87,9 @@ export const metadata = pageMetadata("/", title, description, { absoluteTitle: t
 
 export default async function Home() {
   "use cache";
-  cacheLife({ stale: 300, revalidate: 600, expire: 3600 });
+  // Static homepage content changes with a deployment; public database metadata
+  // uses its own on-demand tags. Signed media URLs stay outside this cache.
+  cacheLife({ stale: Infinity, revalidate: Infinity, expire: Infinity });
 
   return (
     <>

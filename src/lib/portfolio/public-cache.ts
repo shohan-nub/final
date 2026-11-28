@@ -5,10 +5,8 @@ import { createPublicDataClient } from "@/lib/supabase/server";
 import { PublishedVisualRepository } from "./repositories/published-visuals";
 import { createPortfolioServices } from "./services/index";
 
-export const publicThemeTag = "public-theme";
-export const publicProcessColorsTag = "public-process-colors";
-export const publicEmailTag = "public-email";
-export const publicVisualsTag = "public-visual-overrides";
+import { publicThemeTag, publicProcessColorsTag, publicEmailTag, publicVisualsTag } from "./cache-tags";
+export { publicThemeTag, publicProcessColorsTag, publicEmailTag, publicVisualsTag } from "./cache-tags";
 
 // Only public, stable values are cached. Signed URLs and authenticated clients never enter these caches.
 const readAppearance = () => createPortfolioServices().settings.getPublicAppearance();
