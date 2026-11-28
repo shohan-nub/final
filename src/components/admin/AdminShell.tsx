@@ -31,9 +31,11 @@ function AdminSidebar({ active, drawer, close, buttonRef }: {
       <button ref={buttonRef} type="button" className={styles.iconButton + " " + styles.drawerClose} aria-label="Close navigation" onClick={() => close()}><X size={19} /></button>
     </div>
     <nav aria-label="Admin navigation">
-      {nav.map(({ href, name, icon: Icon }) => <Link key={href} href={href} aria-current={active === href ? "page" : undefined} onClick={() => close(false)}>
+      {nav.map(({ href, name, icon: Icon }, index) => <div key={href}>
+        {[0, 1, 3, 8].includes(index) && <p className={styles.navGroup}>{index === 0 ? "Workspace" : index === 1 ? "Portfolio" : index === 3 ? "Website visuals" : "Settings"}</p>}
+        <Link href={href} aria-current={active === href ? "page" : undefined} onClick={() => close(false)}>
         <Icon size={18} strokeWidth={1.8} /><span>{name}</span>
-      </Link>)}
+      </Link></div>)}
     </nav>
     <div className={styles.previewMode}>
       <span className={styles.avatar} aria-hidden="true">SL</span>

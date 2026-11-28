@@ -5,7 +5,7 @@ import { join, resolve } from "node:path";
 import { chromium } from "playwright";
 
 const base = process.env.TEST_BASE_URL || "http://127.0.0.1:3240";
-const dir = resolve("test-artifacts/workflow-snap");
+const dir = resolve("test-artifacts/workflow-snap", process.env.SNAP_ARTIFACT_RUN || ".");
 await mkdir(dir, { recursive: true });
 const sizes = (process.env.SNAP_SIZES ? process.env.SNAP_SIZES.split(",").map(s => s.split("x").map(Number)) : [[1366, 768], [1440, 900], [1024, 768], [768, 1024], [390, 844], [360, 800]]);
 // Timeline (see WorkflowMotion): lead .1, each card rises .75 then rests .25; reel 3.1 -> 4.5.

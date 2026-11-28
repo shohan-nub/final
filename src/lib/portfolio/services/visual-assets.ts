@@ -81,7 +81,10 @@ export class PublicVisualService {
         customized: Object.values(entry).some(value => value !== undefined),
       };
       result[slot.id] = admin || slot.section !== "work" ? value : {
-        url: entry.object ? coverUrl(slot.id, entry.object) : entry.bucket ? coverUrl(slot.id, "original") : undefined,
+        // A saved object can outlive its Storage file. Only advertise resolvable
+        // covers; otherwise the gallery keeps its existing bundled artwork.
+        url: entry.object && replaced.has(managedVisualPath(slot.id, entry.object)) ? coverUrl(slot.id, entry.object)
+          : entry.bucket && defaults.bucketChoice ? coverUrl(slot.id, "original") : undefined,
         href: value.href, customized: value.customized,
       };
     }

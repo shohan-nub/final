@@ -104,7 +104,7 @@ export default function Catalog({ categoriesOnly = false }: { categoriesOnly?: b
 
   return <>
     <PageHeading title={categoriesOnly ? "Categories" : "Projects and Media"}
-      description={categoriesOnly ? "Manage the categories used by portfolio projects." : "Manage project drafts, publication, covers, and private media."} />
+      description={categoriesOnly ? "Organize portfolio projects. Assign a category in Projects and Media; reassign its projects before deleting it." : "Create a draft first, then select it to attach a cover and gallery files. Publication requires a cover with alt text. Homepage artwork is managed separately in Selected Work Media."} />
     {notice && <p className={styles.themeMessage} data-error={notice.error} role={notice.error ? "alert" : "status"}>{notice.message}</p>}
     {mediaUrl && <p className={styles.inlineNotice}><a href={mediaUrl} target="_blank" rel="noopener noreferrer">Open signed preview</a></p>}
     {!records && !notice?.error && <p className={styles.loading}>Loading portfolio...</p>}

@@ -51,6 +51,7 @@ try {
   for (const [width, height] of sizes) {
     const label = width + "x" + height;
     if (process.env.WORKFLOW_VIEWPORT && process.env.WORKFLOW_VIEWPORT !== label) continue;
+    if (process.env.WORKFLOW_VIEWPORTS && !process.env.WORKFLOW_VIEWPORTS.split(",").includes(label)) continue;
     const touch = width <= 1180;
     const context = await browser.newContext({
       viewport: { width, height }, deviceScaleFactor: touch ? 2 : 1, hasTouch: touch, isMobile: touch,
@@ -58,6 +59,19 @@ try {
     const page = await context.newPage();
     const result = { viewport: label, stages: [], errors: [] };
     page.on("pageerror", error => result.errors.push(error.message));
+    await page.addInitScript(() => {
+      window.__workflowCLS = 0;
+      window.__workflowShifts = [];
+      new PerformanceObserver(list => list.getEntries().forEach(entry => {
+        if (!entry.hadRecentInput) {
+          window.__workflowCLS += entry.value;
+          window.__workflowShifts.push({ value: entry.value, time: entry.startTime, sources: entry.sources.map(source => ({
+            node: source.node ? source.node.tagName + '.' + source.node.className : null,
+            workflow: !!source.node?.closest?.('.workflow-track'),
+          })) });
+        }
+      })).observe({ type: "layout-shift", buffered: true });
+    });
     try {
       assert.equal((await page.goto(base, { waitUntil: "domcontentloaded" })).status(), 200);
       assert.equal(await page.locator(".project-showreel").getAttribute("src"), null);
@@ -66,6 +80,11 @@ try {
         behavior: "instant",
       }));
       await page.locator(".workflow-track[data-stack-ready]").waitFor();
+      result.nav = await page.locator('.site-navigation').evaluate(nav => {
+        const rect = nav.getBoundingClientRect();
+        return { height: rect.height, logoHeight: nav.querySelector('.wordmark').getBoundingClientRect().height };
+      });
+      assert.equal(result.nav.height, width <= 640 ? 50 : 58);
       result.scrollDistance = await page.locator(".workflow-track").evaluate(el => el.offsetHeight - el.firstElementChild.offsetHeight);
       assert.ok(result.scrollDistance / height < 1.7);
       for (const [index, stage] of stages.entries()) {
@@ -129,6 +148,27 @@ try {
       await position(page, .01);
       await settle(page, "research");
       assert.equal(await page.locator(".project-showreel").evaluate(el => el.paused), true);
+      // Slow forward/reverse sweeps and abrupt jumps exercise scrub and ScrollTrigger updates.
+      result.frames = await page.evaluate(async () => {
+        const track = document.querySelector('.workflow-track');
+        const top = track.getBoundingClientRect().top + scrollY;
+        const distance = track.offsetHeight - track.firstElementChild.offsetHeight;
+        const intervals = [];
+        let last = performance.now();
+        for (let i = 0; i < 180; i++) {
+          await new Promise(requestAnimationFrame);
+          const now = performance.now();
+          intervals.push(now - last); last = now;
+          scrollTo({ top: top + distance * (i < 90 ? i / 89 : 1 - (i - 90) / 89), behavior: 'instant' });
+        }
+        intervals.shift(); intervals.sort((a, b) => a - b);
+        return { samples: intervals.length, over50ms: intervals.filter(ms => ms > 50).length, p95ms: intervals[Math.floor(intervals.length * .95)] };
+      });
+      for (const [progress, stage] of [[.99, 'video'], [.01, 'research'], [.99, 'video'], [.01, 'research']]) {
+        await position(page, progress); await settle(page, stage);
+      }
+      result.cls = await page.evaluate(() => window.__workflowCLS);
+      result.layoutShifts = await page.evaluate(() => window.__workflowShifts);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
       assert.deepEqual(result.errors, []);
       result.passed = true;
@@ -136,6 +176,7 @@ try {
     } catch (error) {
       result.passed = false;
       result.error = error.message;
+      await page.screenshot({ path: new URL(label + '-failure.png', dir).pathname.replace(/^\/([A-Za-z]:)/, '$1') }).catch(() => {});
       process.exitCode = 1;
       console.log("FAIL", label, error.message);
     } finally {

@@ -141,6 +141,34 @@ test("verified bucket assets resolve by fixed slot and keep project originals op
   assert.equal(unavailable["visibility-seo-strategy"].url, undefined);
 });
 
+test("public work covers advertise only signed objects and retain the bundled fallback on missing files", async t => {
+  const { managedVisualPath } = await import("../src/lib/portfolio/repositories/published-visuals.ts");
+  const object = "a0000000-0000-4000-8000-000000000001.jpg";
+  const path = managedVisualPath("work-01", object);
+  const stored = async () => ({ "work-01": { object } });
+  const storage = {
+    getVerifiedUrls: async () => new Map(),
+    signPublished: async paths => {
+      assert.deepEqual(paths, [path]);
+      return new Map(); // Storage's per-object signing failure (missing file).
+    },
+  };
+  const missing = new PublicVisualService(storage, async () => [], stored);
+  assert.equal((await missing.get())["work-01"].url, undefined);
+  assert.equal(await missing.coverFile("work-01", object), null);
+  const unavailableOriginal = new PublicVisualService(storage, async () => [], async () => ({ "work-01": { bucket: true } }));
+  assert.equal((await unavailableOriginal.get())["work-01"].url, undefined);
+  const valid = new PublicVisualService({ ...storage, signPublished: async () => new Map([[path, "https://example.test/private.jpg"]]) }, async () => [], stored);
+  assert.equal((await valid.get())["work-01"].url, `/api/site-visuals/file/work-01/${object}`);
+  t.mock.method(globalThis, "fetch", async url => {
+    assert.equal(url, "https://example.test/private.jpg");
+    return new Response("image bytes", { headers: { "content-type": "image/jpeg" } });
+  });
+  assert.equal((await valid.coverFile("work-01", object)).status, 200);
+  assert.equal(await valid.coverFile("work-01", "b0000000-0000-4000-8000-000000000001.jpg"), null);
+  assert.equal(await valid.coverFile("unknown-slot", object), null);
+});
+
 test("local replacements validate their slot, accept a blank link, and preserve separately saved covers", async () => {
   const entries = {};
   const local = new LocalVisualService({
