@@ -8,6 +8,12 @@ const require = createRequire(import.meta.url);
 const { validateAndNormalizeCacheLifeProfile } = require("next/dist/server/use-cache/cache-life-profile");
 const { INFINITE_CACHE } = require("next/dist/lib/constants");
 
+test("homepage tells independent caches to recheck the Next.js origin", async () => {
+  const { default: config } = await import("../next.config.mjs");
+  const rule = (await config.headers()).find(item => item.source === "/");
+  assert.match(rule.headers.find(header => header.key.toLowerCase() === "cache-control").value, /\bno-store\b/);
+});
+
 test("homepage build has no timed server regeneration and keeps settings tags", async () => {
   const manifest = JSON.parse(await readFile(".next/prerender-manifest.json", "utf8"));
   const route = manifest.routes["/"];

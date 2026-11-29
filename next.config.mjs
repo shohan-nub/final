@@ -42,6 +42,10 @@ const nextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
+      // The homepage is persistently cached by Next.js and invalidated by tag.
+      // An independent CDN cannot see those invalidations, so it must recheck
+      // the origin instead of keeping its own stale HTML or RSC response.
+      { source: "/", headers: [{ key: "Cache-Control", value: "private, no-store, max-age=0" }] },
       ...["/admin", "/admin/:path*", "/admin-login", "/api/:path*"].map(source => ({ source, headers: noindex })),
     ];
   },
