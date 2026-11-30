@@ -122,7 +122,7 @@ export default function SeoGeoShowcase() {
     else engine?.to(cards.current.filter(Boolean), { x: 0, duration: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : .45, ease: "power3.out", overwrite: "auto" });
   };
 
-  return <section ref={root} className={styles.section} id="destinations" data-visible={visible} aria-labelledby="visibility-title">
+  return <section ref={root} className={styles.section} id="destinations" data-home-reveal data-visible={visible} aria-labelledby="visibility-title">
     <div className={styles.heading}>
       <h2 id="visibility-title">Be Seen. Be Found.<br /><em>Be Chosen.</em></h2>
       <p className={styles.intro}>Explore technical SEO, content strategy, and ways to make your website easier to find in search results and AI-generated answers.</p>

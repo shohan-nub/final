@@ -68,9 +68,9 @@
   grid-template-rows: minmax(0, 1fr) auto;
   align-items: stretch;
   background:
-    radial-gradient(ellipse at 34% 25%, #fff7db, #ffd2ae66 44%, transparent 70%),
-    radial-gradient(circle, #a654323f .8px, transparent 1px) 0 0 / 15px 15px,
-    linear-gradient(150deg, #ffe8cf, #f2b3a3);
+    radial-gradient(ellipse at 34% 25%, #F3F5F8, #DCE4EF66 44%, transparent 70%),
+    radial-gradient(circle, #53627D3f .8px, transparent 1px) 0 0 / 15px 15px,
+    linear-gradient(150deg, #E8EDF4, #DCE4EF);
 }
 :global(:where(html:not([data-og-theme]))) .points li {
   display: flex;
@@ -104,9 +104,9 @@
   grid-template-rows: minmax(0, 1fr) auto;
   align-items: stretch;
   background:
-    radial-gradient(ellipse at 34% 25%, #fff7db, #ffd2ae66 44%, transparent 70%),
-    radial-gradient(circle, #a654323f .8px, transparent 1px) 0 0 / 15px 15px,
-    linear-gradient(150deg, color-mix(in srgb, var(--process-start, #ffe8cf) var(--process-stop-weight, 100%), var(--process-panel, #fff1e3)), color-mix(in srgb, var(--process-end, #f2b3a3) var(--process-stop-weight, 100%), var(--process-panel, #fff1e3))), var(--process-panel, #fff1e3);
+    radial-gradient(ellipse at 34% 25%, #F3F5F8, #DCE4EF66 44%, transparent 70%),
+    radial-gradient(circle, #53627D3f .8px, transparent 1px) 0 0 / 15px 15px,
+    linear-gradient(150deg, #E8EDF4, #DCE4EF), var(--process-panel, #F3F5F8);
 }
 .signalScene { position: relative; }
 .signalMap {
@@ -118,7 +118,7 @@
   position: absolute;
   inset: 10% 20%;
   border-radius: 50%;
-  background: radial-gradient(ellipse, #f28f535e, #ffd0874c 39%, transparent 75%);
+  background: radial-gradient(ellipse, #53627D26, #DCE4EF4c 39%, transparent 75%);
 }
 :global(:where(html[data-og-theme])) .signalMap span {
   position: absolute;
@@ -126,7 +126,7 @@
   left: 50%;
   width: 39%;
   height: 1px;
-  background: linear-gradient(90deg, #b75c3f, #cc754d85);
+  background: linear-gradient(90deg, #101B36, #53627D85);
   transform: rotate(var(--angle));
   transform-origin: left;
 }
@@ -136,7 +136,7 @@
   left: 50%;
   width: 39%;
   height: 1px;
-  background: linear-gradient(90deg, var(--process-accent, #b75c3f), #cc754d85);
+  background: linear-gradient(90deg, #101B36, #53627D85);
   transform: rotate(var(--angle));
   transform-origin: left;
 }
@@ -151,14 +151,14 @@
   top: 50%;
   width: 9px;
   height: 9px;
-  border: 1px solid #b6583a;
+  border: 1px solid #53627D;
   border-radius: 50%;
-  background: #fff7df;
+  background: #F3F5F8;
   transform: translate(50%, -50%);
-  box-shadow: 0 0 0 4px #f5a96746, 0 0 10px #dc774f6b;
+  box-shadow: 0 0 0 4px #53627D26, 0 0 10px #53627D3d;
   transition: background .25s, box-shadow .25s;
 }
-:global(:where(html[data-og-theme])) .signalMap span[data-active="true"]::after { background: #ad5835; box-shadow: 0 0 0 6px #ad58354d; }
+:global(:where(html[data-og-theme])) .signalMap span[data-active="true"]::after { background: #FF781E; box-shadow: 0 0 0 6px #FF781E4d; }
 :global(:where(html:not([data-og-theme]))) .signalMap span::after {
   content: "";
   position: absolute;
@@ -166,16 +166,16 @@
   top: 50%;
   width: 9px;
   height: 9px;
-  border: 1px solid var(--process-accent, #b6583a);
+  border: 1px solid #53627D;
   border-radius: 50%;
-  background: #fff7df;
+  background: #F3F5F8;
   transform: translate(50%, -50%);
-  box-shadow: 0 0 0 4px #f5a96746, 0 0 10px #dc774f6b;
+  box-shadow: 0 0 0 4px #53627D26, 0 0 10px #53627D3d;
   transition: background .25s, box-shadow .25s;
 }
 :global(:where(html:not([data-og-theme]))) .signalMap span[data-active="true"]::after {
-  background: var(--process-accent, #ad5835);
-  box-shadow: 0 0 0 6px var(--process-signal-halo, #ad58354d);
+  background: #FF781E;
+  box-shadow: 0 0 0 6px #FF781E4d;
 }
 :global([data-process-card="research"]) .signalMap {
   --process-signal-halo: color-mix(in srgb, var(--process-accent) 30%, transparent);
@@ -193,15 +193,15 @@
 }
 :global(:where(html[data-og-theme])) .visual[data-workflow-visual="launch"] {
   background:
-    radial-gradient(ellipse at 69% 10%, #fff6d9, transparent 65%),
-    radial-gradient(circle, #ad653934 .7px, transparent 1px) 0 0 / 16px 16px,
-    linear-gradient(145deg, #f9d2b9, #f3ae9a);
+    radial-gradient(ellipse at 69% 10%, #F3F5F8, transparent 65%),
+    radial-gradient(circle, #53627D34 .7px, transparent 1px) 0 0 / 16px 16px,
+    linear-gradient(145deg, #E8EDF4, #DCE4EF);
 }
 :global(:where(html:not([data-og-theme]))) .visual[data-workflow-visual="launch"] {
   background:
-    radial-gradient(ellipse at 69% 10%, #fff6d9, transparent 65%),
-    radial-gradient(circle, #ad653934 .7px, transparent 1px) 0 0 / 16px 16px,
-    linear-gradient(145deg, color-mix(in srgb, var(--process-start, #f9d2b9) var(--process-stop-weight, 100%), var(--process-panel, #fff1e3)), color-mix(in srgb, var(--process-end, #f3ae9a) var(--process-stop-weight, 100%), var(--process-panel, #fff1e3))), var(--process-panel, #fff1e3);
+    radial-gradient(ellipse at 69% 10%, #F3F5F8, transparent 65%),
+    radial-gradient(circle, #53627D34 .7px, transparent 1px) 0 0 / 16px 16px,
+    linear-gradient(145deg, #E8EDF4, #DCE4EF);
 }
 .release {
   width: min(92%, 400px);
@@ -301,26 +301,22 @@
 :global(html[data-og-theme] [data-process-surface]) .points li { color: var(--process-text); }
 :global(html[data-og-theme] [data-process-gradient]) .points li::before { background: var(--process-accent, #a95436); }
 :global(html[data-og-theme] [data-process-gradient]) .visual[data-workflow-visual="research"] {
-  background: radial-gradient(ellipse at 34% 25%, #fff7db, #ffd2ae66 44%, transparent 70%),
-    radial-gradient(circle, #a654323f .8px, transparent 1px) 0 0 / 15px 15px,
-    linear-gradient(150deg,
-      color-mix(in srgb, var(--process-start, #ffe8cf) var(--process-stop-weight, 100%), var(--process-panel, #fff1e3)),
-      color-mix(in srgb, var(--process-end, #f2b3a3) var(--process-stop-weight, 100%), var(--process-panel, #fff1e3)));
+  background: radial-gradient(ellipse at 34% 25%, #F3F5F8, #DCE4EF66 44%, transparent 70%),
+    radial-gradient(circle, #53627D3f .8px, transparent 1px) 0 0 / 15px 15px,
+    linear-gradient(150deg, #E8EDF4, #DCE4EF);
 }
 :global(html[data-og-theme] [data-process-gradient]) .visual[data-workflow-visual="launch"] {
-  background: radial-gradient(ellipse at 69% 10%, #fff6d9, transparent 65%),
-    radial-gradient(circle, #ad653934 .7px, transparent 1px) 0 0 / 16px 16px,
-    linear-gradient(145deg,
-      color-mix(in srgb, var(--process-start, #f9d2b9) var(--process-stop-weight, 100%), var(--process-panel, #fff1e3)),
-      color-mix(in srgb, var(--process-end, #f3ae9a) var(--process-stop-weight, 100%), var(--process-panel, #fff1e3)));
+  background: radial-gradient(ellipse at 69% 10%, #F3F5F8, transparent 65%),
+    radial-gradient(circle, #53627D34 .7px, transparent 1px) 0 0 / 16px 16px,
+    linear-gradient(145deg, #E8EDF4, #DCE4EF);
 }
 :global(html[data-og-theme] [data-process-gradient]) .signalMap span {
-  background: linear-gradient(90deg, var(--process-accent, #b75c3f), #cc754d85);
+  background: linear-gradient(90deg, #101B36, #53627D85);
 }
-:global(html[data-og-theme] [data-process-gradient]) .signalMap span::after { border-color: var(--process-accent, #b6583a); }
+:global(html[data-og-theme] [data-process-gradient]) .signalMap span::after { border-color: #53627D; }
 :global(html[data-og-theme] [data-process-gradient]) .signalMap span[data-active="true"]::after {
-  background: var(--process-accent, #ad5835);
-  box-shadow: 0 0 0 6px color-mix(in srgb, var(--process-accent, #ad5835) 30%, transparent);
+  background: #FF781E;
+  box-shadow: 0 0 0 6px #FF781E4d;
 }
 
 

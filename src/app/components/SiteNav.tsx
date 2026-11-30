@@ -10,6 +10,7 @@ const primaryLinks = [
   { href: "/", label: "Studio" },
   { href: "/services", label: "Services" },
   { href: "/about", label: "About Us" },
+  { href: "/portfolio", label: "Portfolio" },
 ] as const;
 
 function Navigation({ pathname }: { pathname: string }) {

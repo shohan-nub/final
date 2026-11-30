@@ -9,7 +9,7 @@ import styles from "./HomeFooter.module.css";
 
 export default function HomeFooter() {
   return (
-    <footer className={styles.footer}>
+    <footer className={styles.footer} data-home-reveal>
       <div className={styles.inner}>
         <div>
           <FooterRouteLink className={styles.logo} href="/" aria-label="SparkLab home">

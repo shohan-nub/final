@@ -1,0 +1,40 @@
+.root {
+  --animated-text-delay: 0s;
+}
+
+.word {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(.35em);
+  filter: blur(9px);
+  transition: opacity .7s cubic-bezier(.22, 1, .36, 1), transform .7s cubic-bezier(.22, 1, .36, 1), filter .7s cubic-bezier(.22, 1, .36, 1);
+  transition-delay: var(--animated-text-delay);
+  will-change: opacity, transform, filter;
+}
+
+.revealed .word {
+  opacity: 1;
+  transform: translateY(0);
+  filter: blur(0);
+}
+
+.waveWord {
+  display: inline-block;
+  position: relative;
+}
+
+.waveWord svg {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .word {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    transition: none;
+  }
+}

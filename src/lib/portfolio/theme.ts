@@ -22,26 +22,26 @@ export const themeVariables = {
 
 export const colorKeys = Object.keys(colorColumns) as (keyof WebsiteColors)[];
 export const defaultThemeColors: WebsiteColors = {
-  primaryColor: "#d96b32",
-  secondaryColor: "#b9562d",
-  backgroundColor: "#fffcf8",
-  textColor: "#242321",
-  accentColor: "#fff0e5",
-  mutedTextColor: "#77716b",
-  surfaceColor: "#f0ede8",
+  primaryColor: "#ff781e",
+  secondaryColor: "#101b36",
+  backgroundColor: "#fcfcfd",
+  textColor: "#101b36",
+  accentColor: "#f3f5f8",
+  mutedTextColor: "#53627d",
+  surfaceColor: "#ffffff",
 };
 export const validHex = (value: unknown): value is string =>
   typeof value === "string" && value.length === 7 && /^#[0-9a-f]{6}$/i.test(value);
 export type ThemeDesign = "modern" | "og";
 // Original global palette from SparkLab main at 943c35b.
 export const ogThemeColors: WebsiteColors = {
-  primaryColor: "#d96b32",
-  secondaryColor: "#b9562d",
-  backgroundColor: "#fffcf8",
-  textColor: "#242321",
-  accentColor: "#fff0e5",
-  mutedTextColor: "#77716b",
-  surfaceColor: "#f0ede8",
+  primaryColor: "#ff781e",
+  secondaryColor: "#101b36",
+  backgroundColor: "#fcfcfd",
+  textColor: "#101b36",
+  accentColor: "#f3f5f8",
+  mutedTextColor: "#53627d",
+  surfaceColor: "#ffffff",
 };
 
 export function parseThemePreference(input: unknown) {

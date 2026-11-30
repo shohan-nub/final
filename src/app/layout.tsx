@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Playfair_Display, Space_Grotesk } from "next/font/google";
 import OpeningLoader from "./components/OpeningLoader";
 import PublicSiteSettings from "./components/PublicSiteSettings";
 import { isVercelPreview, siteName, siteOrigin } from "./site-metadata";
@@ -9,6 +10,21 @@ import { organizationDescription } from "@/lib/site-config";
 import "./globals.css";
 
 const defaultDescription = organizationDescription;
+
+const spaceGrotesk = Space_Grotesk({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-space-grotesk",
+  weight: ["400", "500", "600", "700"],
+});
+
+const playfairDisplay = Playfair_Display({
+  subsets: ["latin"],
+  display: "swap",
+  style: "italic",
+  variable: "--font-playfair-display",
+  weight: "400",
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteOrigin),
@@ -45,7 +61,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" data-og-theme={settings?.design !== "modern" ? "" : undefined}
       data-custom-site-theme={colorKeys.some(key => colors[key] !== defaultThemeColors[key]) ? "" : undefined}
       data-dark-site-theme={isDarkBackground(colors.backgroundColor) ? "" : undefined} style={style}
-      className="h-full antialiased">
+      className={`${spaceGrotesk.variable} ${playfairDisplay.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
         <OpeningLoader />
         <PublicSiteSettings initialSettings={settings}>{children}</PublicSiteSettings>

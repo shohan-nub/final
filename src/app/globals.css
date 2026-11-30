@@ -208,11 +208,9 @@ html:where(:not([data-og-theme]))[data-custom-site-theme] ::selection{background
 .hero-action:active{transform:translateY(0)}.hero-action:focus-visible{outline:2px solid var(--theme-deep);outline-offset:3px}
 @media(max-width:640px){.hero-actions{gap:8px;margin-top:16px}.hero-action{min-height:44px;padding:10px 14px;font-size:12px}}
 @media(prefers-reduced-motion:reduce){.hero-action{transition:none}.hero-action:hover{transform:none}}
-.hero-map{position:relative;inset:auto;z-index:1;width:min(calc(100% + 6vw),1476px);margin:28px 0 0}
+.hero-map{position:relative;inset:auto;z-index:1;width:min(calc(100% + 18vw),1700px);margin:28px 0 0}
 .hero-map svg{width:100%;height:auto}
-/* Static dotted land below, animated routes in their own layer above, so route
-   frames never re-rasterize the land pattern. */
-.hero-map .map-base{display:block;width:100%;height:auto;pointer-events:none;user-select:none}
+.hero-map .map-particles{position:relative;z-index:0;display:block;width:100%;height:auto;aspect-ratio:2 / 1;pointer-events:auto;touch-action:pan-y;user-select:none}
 .hero-map #hero-world-map{position:absolute;inset:0;height:100%;will-change:transform}
 :where(html[data-og-theme]) .map-route{stroke:var(--theme-orange);stroke-dasharray:1;stroke-dashoffset:1;animation:route-draw 7s ease-in-out infinite}
 :where(html:not([data-og-theme])) .map-route{stroke:#d96b32;stroke-dasharray:1;stroke-dashoffset:1;animation:route-draw 7s ease-in-out infinite}
@@ -233,16 +231,18 @@ html:where(:not([data-og-theme]))[data-custom-site-theme] ::selection{background
 .capability-copy h3,.capability-copy h3 em,.capability-label{color:var(--theme-ink)}
 .capability-media{background:#e2d9d1}
 
-@media(max-width:900px){.hero{min-height:0;padding:124px 5% 55px}.hero .hero-content{inset:auto;width:100%}.hero h1{font-size:clamp(44.16px,7.136vw,64.768px)}.hero-map{margin-top:38px}}
-@media(max-width:640px){.hero{height:auto;min-height:0;max-height:none;padding:108px 5% 48px}.hero .hero-content{inset:auto;width:100%}.hero h1{max-width:73.6%;font-size:clamp(34.592px,7.872vw,50.048px);line-height:1}.hero-description{max-width:320px;margin:18px auto 0;font-size:14px}.hero-map{margin-top:46px}.text-marquee{height:36px}}
+@media(max-width:900px){.hero{min-height:0;padding:124px 5% 55px}.hero .hero-content{inset:auto;width:100%}.hero h1{font-size:clamp(44.16px,7.136vw,64.768px)}.hero-map{margin-top:28px}}
+@media(max-width:900px){.hero-map{width:100%;margin-left:0;margin-right:0}}
+@media(max-width:640px){.hero{height:auto;min-height:0;max-height:none;padding:108px 5% 48px}.hero .hero-content{inset:auto;width:100%}.hero h1{max-width:73.6%;font-size:clamp(34.592px,7.872vw,50.048px);line-height:1}.hero-description{max-width:320px;margin:18px auto 0;font-size:14px}.hero-map{margin-top:34px}.text-marquee{height:36px}}
+@media(max-width:640px){.hero-map{width:100%}}
 @media (min-width: 901px) {
   .hero { padding-top: clamp(102px, calc(13.5svh - 6px), 126px); }
   .hero-description { max-width: 675px; margin-top: clamp(13px, 1.8svh, 22px); }
   .hero-actions { margin-top: clamp(13px, 1.8svh, 20px); }
   .hero-map {
     /* The 2:1 map can grow again on taller screens without pushing the prompt out of short laptop layouts. */
-    width: min(calc(100% + 6vw), 1476px, max(572px, calc(170svh - 664px + max(0px, 100svh - 900px))));
-    margin-top: clamp(10px, calc(9.5svh - 75px), 24px);
+    width: min(calc(100% + 18vw), 1700px, max(572px, calc(178svh - 664px + max(0px, 100svh - 900px))));
+    margin-top: clamp(4px, calc(8svh - 68px), 18px);
   }
 }
 @media(prefers-reduced-motion:reduce){.map-route{animation:none;stroke-dashoffset:0;opacity:.7}.map-node{animation:none}}
@@ -317,7 +317,7 @@ html:where(:not([data-og-theme]))[data-dark-site-theme] :is(body:has([data-publi
 .capability-stack{--stack-step:10px;position:relative;width:min(1200px,88%);max-width:none;height:min(520px,calc(100svh - 120px));margin:0;overflow:visible}
 .project-statement{--heading-card-height:min(520px,calc(100svh - 120px));position:absolute;z-index:0;inset:0 0 auto;display:grid;place-items:center;height:calc((100svh - var(--heading-card-height))/2);margin:0;padding-inline:5%;overflow:hidden;color:var(--theme-ink);font-family:var(--font-display,Arial,Helvetica,sans-serif);font-size:clamp(19px,min(4.7vw,calc((100svh - var(--heading-card-height))*.305)),70px);font-weight:600;line-height:1.08;letter-spacing:-.045em;text-align:center}
 .project-statement-phrase{display:block;text-wrap:balance}
-.project-statement-phrase em{padding-right:.06em;color:var(--theme-deep);font-family:var(--font-serif);font-weight:400;font-style:italic;letter-spacing:-.055em}
+.project-statement-phrase em{padding-right:.06em;color:#FF781E;font-family:var(--font-serif);font-weight:400;font-style:italic;letter-spacing:-.055em}
 @media(prefers-reduced-motion:no-preference){.project-statement{display:flex;align-items:center;padding-inline:0}.project-statement-track{display:flex;flex:none;width:max-content;will-change:transform}.project-statement-phrase{flex:none;min-width:100vw;padding-inline:5vw;white-space:nowrap}}
 /* The final video surface naturally covers the heading as it fills the viewport. */
 .experiences>.capability-stack{z-index:1}
@@ -458,7 +458,7 @@ html:where(:not([data-og-theme]))[data-dark-site-theme] :is(body:has([data-publi
 .consultation-phrases{--phrase-step:clamp(66px,6.7vw,96px);height:calc(var(--phrase-step) * 5);overflow:hidden;mask-image:linear-gradient(transparent,#000 16%,#000 84%,transparent)}
 .consultation-phrases-track{transition:transform .8s cubic-bezier(.22,1,.36,1);will-change:transform}
 .consultation-phrase{height:var(--phrase-step);display:flex;align-items:center;white-space:nowrap;color:#bdb7b1;opacity:.44;font-size:clamp(20px,2.25vw,35px);font-weight:550;line-height:1;letter-spacing:-.055em;transition:color .7s,opacity .7s}
-.consultation-phrase.is-active{color:var(--theme-deep);opacity:1}
+.consultation-phrase.is-active{color:#FF781E;opacity:1}
 @media(max-width:900px){.consultation-section{padding-top:100px;padding-bottom:100px}.consultation-panel{gap:5%;min-height:0;padding:36px}.consultation-copy h2{font-size:clamp(42px,5.5vw,58px)}.consultation-copy p{font-size:15px}.consultation-phrases{--phrase-step:70px}.consultation-phrase{font-size:clamp(17px,2.3vw,24px)}}
 @media(max-width:640px){.consultation-section{padding:80px 6%}.consultation-panel{grid-template-columns:1fr;gap:52px;padding:28px;border-radius:20px}.consultation-copy h2{font-size:clamp(42px,10.5vw,58px)}.consultation-copy p{margin-top:22px;font-size:15px}.consultation-cta{margin-top:27px}.consultation-phrases{--phrase-step:64px}.consultation-phrase{font-size:clamp(16px,4.5vw,28px)}}
 @media(max-width:360px){.consultation-phrase{white-space:normal;line-height:1.1}} /* Keep longer phrases readable on narrow screens. */
@@ -579,6 +579,17 @@ html:where(:not([data-og-theme]))[data-custom-site-theme] .hero .hero-accent {
   box-shadow: 0 9px 20px var(--public-shadow);
 }
 
+/* Keep the hero accent on the exact SparkLab logo orange. */
+html:where(:not([data-og-theme]))[data-custom-site-theme] .hero .hero-accent,
+html:where([data-og-theme]) .hero .hero-accent,
+.hero .hero-accent {
+  background-image: none;
+  background-clip: border-box;
+  -webkit-background-clip: border-box;
+  color: #FF781E;
+  -webkit-text-fill-color: #FF781E;
+}
+
 :where(html:not([data-og-theme])) .hero-action-secondary { background: var(--public-panel); }
 :where(html:not([data-og-theme])) .hero-action-secondary:hover { background: var(--theme-tint); }
 
@@ -656,4 +667,292 @@ html:where(:not([data-og-theme]))[data-custom-site-theme] .hero .hero-accent {
 }
 @media (min-width:641px) and (max-width:1023px),(min-width:641px) and (pointer:coarse){
   .site-navigation.nav-shell{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+}
+
+/* Public SparkLab identity. These tokens are intentionally scoped to public
+   surfaces so the Admin Design Studio and its saved theme previews remain independent. */
+body:has([data-public-site]) {
+  --theme-bg: #FCFCFD !important;
+  --theme-orange: #FF781E !important;
+  --theme-deep: #101B36 !important;
+  --theme-ink: #101B36 !important;
+  --theme-muted: #53627D !important;
+  --theme-ash: #F3F5F8 !important;
+  --theme-tint: #F3F5F8 !important;
+  --theme-on-secondary: #F7F0E4 !important;
+  --public-bg: #F3F5F8;
+  --public-alt: #F3F5F8;
+  --public-panel: #FFFFFF;
+  --public-copy: #53627D;
+  --public-accent-text: #FF781E;
+  --public-line: #E3E7ED;
+  --public-tinted-panel: #F3F5F8;
+  --public-wash: color-mix(in srgb, #FF781E 6%, transparent);
+  --public-shadow: rgb(16 27 54 / .12);
+  --font-display: var(--font-space-grotesk), Arial, Helvetica, sans-serif !important;
+  --font-serif: var(--font-playfair-display), Georgia, serif !important;
+  background: #F3F5F8 !important;
+  color: #101B36 !important;
+  font-family: var(--font-space-grotesk), Arial, Helvetica, sans-serif;
+}
+
+body:has([data-public-site]) :is(h1, h2, h3, h4, h5, h6, p, a, button, input, select, textarea, label, dt, dd, li) {
+  font-family: var(--font-space-grotesk), Arial, Helvetica, sans-serif;
+}
+
+body:has([data-public-site]) :is(em, .hero-accent, .project-statement-phrase em, .heading h2 em) {
+  font-family: var(--font-playfair-display), Georgia, serif;
+  font-style: italic;
+}
+
+body:has([data-public-site]) .hero,
+body:has([data-public-site]) .consultation-section,
+body:has([data-public-site]) [class*="_shell"] {
+  background: #F3F5F8 !important;
+  color: #101B36 !important;
+}
+
+body:has([data-public-site]) .service-overview,
+body:has([data-public-site]) .experiences,
+body:has([data-public-site]) [class*="_section"] {
+  background: #F3F5F8 !important;
+  color: #101B36 !important;
+}
+
+body:has([data-public-site]) .site-navigation.nav-shell {
+  background: rgb(255 255 255 / .88) !important;
+  border-color: #E3E7ED !important;
+  box-shadow: 0 12px 36px rgb(16 27 54 / .09) !important;
+  color: #101B36 !important;
+}
+
+body:has([data-public-site]) .site-navigation .main-nav a,
+body:has([data-public-site]) .site-navigation .mobile-menu {
+  color: #26344D !important;
+}
+
+body:has([data-public-site]) .site-navigation .main-nav a:hover,
+body:has([data-public-site]) .site-navigation .main-nav a[aria-current="page"],
+body:has([data-public-site]) .site-navigation .mobile-menu:hover {
+  color: #FF781E !important;
+  background: #F3F5F8 !important;
+}
+
+body:has([data-public-site]) .site-navigation .nav-cta,
+body:has([data-public-site]) .hero-action-primary,
+body:has([data-public-site]) .consultation-cta,
+body:has([data-public-site]) .button {
+  background: #FF781E !important;
+  border-color: #FF781E !important;
+  color: #101B36 !important;
+  box-shadow: 0 8px 20px rgb(16 27 54 / .12);
+}
+
+body:has([data-public-site]) .site-navigation .nav-cta:hover,
+body:has([data-public-site]) .hero-action-primary:hover,
+body:has([data-public-site]) .consultation-cta:hover,
+body:has([data-public-site]) .button:hover:not(:disabled) {
+  background: #101B36 !important;
+  border-color: #101B36 !important;
+  color: #F7F0E4 !important;
+}
+
+body:has([data-public-site]) .hero-action-secondary,
+body:has([data-public-site]) .consultation-panel,
+body:has([data-public-site]) .capability-card:not(.capability-card-charcoal) .capability-surface,
+body:has([data-public-site]) .service-overview-card:not(.service-overview-visual) {
+  background: #FFFFFF !important;
+  border-color: #E3E7ED !important;
+  color: #101B36 !important;
+}
+
+body:has([data-public-site]) .capability-card:not(.capability-card-charcoal) .capability-surface::before,
+body:has([data-public-site]) .capability-card:not(.capability-card-charcoal) .capability-surface::after {
+  background: none !important;
+}
+
+body:has([data-public-site]) .capability-card-charcoal .capability-surface {
+  background: #101B36 !important;
+  color: #F7F0E4 !important;
+}
+
+body:has([data-public-site]) .capability-card-charcoal .capability-surface :is(h1, h2, h3, h4, p, span) {
+  color: #F7F0E4;
+}
+
+body:has([data-public-site]) .service-overview-card.service-overview-dark {
+  background: #101B36 !important;
+  color: #F7F0E4 !important;
+}
+
+body:has([data-public-site]) .service-overview-card.service-overview-orange {
+  background: #FFFFFF !important;
+  color: #101B36 !important;
+}
+
+body:has([data-public-site]) .service-overview-visual {
+  background: #F3F5F8 !important;
+}
+
+body:has([data-public-site]) .service-overview-card :is(p, .service-overview-number),
+body:has([data-public-site]) .hero-description,
+body:has([data-public-site]) .consultation-copy p {
+  color: #53627D !important;
+}
+
+body:has([data-public-site]) .service-overview-card.service-overview-dark :is(h3, p, .service-overview-number) {
+  color: #F7F0E4 !important;
+}
+
+body:has([data-public-site]) .hero .hero-accent {
+  background: none !important;
+  color: #FF781E !important;
+  -webkit-text-fill-color: #FF781E !important;
+}
+
+body:has([data-public-site]) .project-statement-phrase em,
+body:has([data-public-site]) .consultation-phrase.is-active {
+  color: #FF781E !important;
+}
+
+body:has([data-public-site]) .map-route,
+body:has([data-public-site]) .map-particle,
+body:has([data-public-site]) .map-node,
+body:has([data-public-site]) .map-node-glow,
+body:has([data-public-site]) .map-origin,
+body:has([data-public-site]) .map-halo {
+  color: #FF781E;
+}
+
+body:has([data-public-site]) .map-route,
+body:has([data-public-site]) .map-particle {
+  stroke: #FF781E !important;
+}
+
+body:has([data-public-site]) .map-node,
+body:has([data-public-site]) .map-node-glow,
+body:has([data-public-site]) .map-origin {
+  fill: #FF781E !important;
+}
+
+body:has([data-public-site]) .map-origin-halo {
+  fill: rgb(255 120 30 / .15) !important;
+  stroke: rgb(255 120 30 / .35) !important;
+}
+
+body:has([data-public-site]) :is(.textLink, .emailArrow, .eyebrow, .calendarIcon, .indicator) {
+  color: #FF781E !important;
+}
+
+body:has([data-public-site]) :is(input, select, textarea) {
+  border-color: #E3E7ED !important;
+  background: #FFFFFF !important;
+  color: #101B36 !important;
+}
+
+body:has([data-public-site]) :is(.footer, .details, .bottom, .email, .particle) {
+  border-color: #E3E7ED !important;
+}
+
+body:has([data-public-site]) footer,
+body:has([data-public-site]) .footer {
+  background: #F3F5F8 !important;
+  color: #101B36 !important;
+}
+
+body:has([data-public-site]) [class*="_shell"]::before {
+  background: none !important;
+}
+
+/* One continuous public canvas: decorative section atmospheres stay out of
+   the page-level background so only intentional cards and feature panels create depth. */
+body:has([data-public-site])::before,
+body:has([data-public-site])::after,
+body:has([data-public-site]) main::before,
+body:has([data-public-site]) main::after,
+body:has([data-public-site]) .service-overview::before,
+body:has([data-public-site]) [class*="_section"]::before {
+  background: none !important;
+  animation: none !important;
+}
+
+body:has([data-public-site]) footer,
+body:has([data-public-site]) .footer {
+  border-top: 0 !important;
+}
+
+/* Map-only polish: the land stays a static, unblurred dot field while the
+   connection layer gets a restrained luminous edge. */
+body:has([data-public-site]) .hero-map::before {
+  display: none !important;
+  background: none !important;
+}
+
+body:has([data-public-site]) .hero-map .map-route,
+body:has([data-public-site]) .hero-map .map-particle {
+  filter: url("#route-glow");
+}
+
+body:has([data-public-site]) .hero-map .map-route {
+  stroke: #FF781E !important;
+  stroke-width: 1.15;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: .72;
+}
+
+body:has([data-public-site]) .hero-map .map-particle {
+  fill: none;
+  stroke: #FF781E !important;
+  stroke-width: 4;
+  stroke-dasharray: 0 2;
+  opacity: .78;
+}
+
+body:has([data-public-site]) .hero-map .map-node {
+  fill: #FF781E !important;
+  opacity: 0;
+  animation: map-node-reveal 3.8s ease-in-out infinite;
+}
+
+body:has([data-public-site]) .hero-map .map-node-glow {
+  fill: #FF781E !important;
+  opacity: 0;
+  animation: map-node-glow 3.8s ease-in-out infinite;
+}
+
+body:has([data-public-site]) .hero-map .map-halo {
+  color: #FF781E;
+  opacity: 0;
+  animation: map-node-halo 3.8s ease-in-out infinite;
+}
+
+@keyframes map-node-reveal {
+  0%, 12% { opacity: 0; transform: scale(.82); }
+  28%, 72% { opacity: .94; transform: scale(1); }
+  100% { opacity: .72; transform: scale(1); }
+}
+
+@keyframes map-node-glow {
+  0%, 12% { opacity: 0; transform: scale(.72); }
+  28%, 72% { opacity: .52; transform: scale(1); }
+  100% { opacity: .28; transform: scale(.9); }
+}
+
+@keyframes map-node-halo {
+  0%, 12% { opacity: 0; transform: scale(.72); }
+  28%, 72% { opacity: .72; transform: scale(1); }
+  100% { opacity: .34; transform: scale(.92); }
+}
+
+.hero-map:not([data-map-playing]) :is(.map-route, .map-particle, .map-node, .map-node-glow, .map-halo) {
+  animation-play-state: paused;
+}
+
+@media(prefers-reduced-motion:reduce) {
+  .hero-map .map-route { animation: none; stroke-dashoffset: 0; opacity: .72; }
+  .hero-map .map-particle { display: none; }
+  .hero-map .map-node { animation: none; opacity: .88; transform: none; }
+  .hero-map .map-node-glow { animation: none; opacity: .34; transform: none; }
+  .hero-map .map-halo { animation: none; opacity: .5; transform: none; }
 }

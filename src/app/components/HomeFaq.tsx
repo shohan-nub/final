@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { RotatingText } from "./motion-brew/rotating-text";
+import AnimatedText from "./AnimatedText";
 import styles from "./HomeFaq.module.css";
 import { homeQuestions as questions } from "../home-faq-data";
 
@@ -44,10 +45,10 @@ function FaqQuestion({ id, question, answer }: (typeof questions)[number]) {
 
 export default function HomeFaq() {
   return (
-    <section className={styles.section} id="faq" aria-labelledby="faq-heading">
+    <section className={styles.section} id="faq" data-home-reveal aria-labelledby="faq-heading">
       <div className={styles.inner}>
         <div className={styles.heading}>
-          <h2 id="faq-heading">Frequently Asked <em>Questions.</em></h2>
+          <AnimatedText as="h2" id="faq-heading" label="Frequently Asked Questions.">Frequently Asked <em>Questions.</em></AnimatedText>
           <RotatingText text="Digital Innovation • Creative Technology • " label="Digital Innovation and Creative Technology" size={120} duration={30} boost={2} className={styles.ring} />
         </div>
         <div>{questions.map((question) => <FaqQuestion key={question.id} {...question} />)}</div>

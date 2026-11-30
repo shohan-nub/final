@@ -10,7 +10,7 @@ export type TechnologyBrand = {
 
 export function TechnologyBridge({
   technologies,
-  accent = "#b9562d",
+  accent = "#FF781E",
   logoDirectory = "https://cdn.jsdelivr.net/gh/gilbarbara/logos@master/logos",
   particles = 18,
 }: {
@@ -22,7 +22,7 @@ export function TechnologyBridge({
   const brands: BridgeBrand[] = technologies.map(({ id, name, icon }) => ({
     id,
     name,
-    colors: [accent, "#de9d73"],
+    colors: [accent, "#53627D"],
     logo: <Image className={styles.logo} src={`${logoDirectory}/${icon}.svg`} alt="" width={27} height={25} unoptimized />,
   }));
 

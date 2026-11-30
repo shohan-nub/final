@@ -3,7 +3,6 @@ import Link from "next/link";
 import { pageMetadata, siteName } from "./site-metadata";
 import { JsonLd, faqEntity, siteEntities } from "./entity-structured-data";
 import { homeQuestions } from "./home-faq-data";
-import Image from "next/image";
 import SeoGeoShowcase from "./components/SeoGeoShowcase";
 import ProjectShowcase from "./components/ProjectShowcase";
 import { WorkflowCards } from "./components/WorkflowCard";
@@ -18,6 +17,9 @@ import HeroVoicePrompt from "./components/HeroVoicePrompt";
 import { HeroBookingButton, HomeSiteNav } from "./components/HomeHeroControls";
 import { ConsultationPhrases, OverviewVideo, ProjectShowreel } from "./components/HomeMedia";
 import MapMotion from "./components/MapMotion";
+import MapParticles from "./components/MapParticles";
+import AnimatedText from "./components/AnimatedText";
+import HomepageMotion from "./components/HomepageMotion";
 import VisualAssetsProvider from "./components/VisualAssets";
 import serviceStyles from "./components/ServiceOverview.module.css";
 
@@ -31,13 +33,17 @@ const mapRoutes = [
 ] as const;
 
 function GlobalMap() {
-  return <div className="hero-map" role="img" aria-label="An illustrated world map showing connections from Bangladesh to cities around the world">
+  return <div className="hero-map" data-hero-enter="map" role="img" aria-label="An illustrated world map showing connections from Bangladesh to cities around the world">
     {/* Natural Earth 1:110m land polygons, public domain; equirectangular projection.
-        The dotted land is static, so it is a cached image (scripts/generate-hero-map.mjs);
-        the animated routes sit in their own layer above it and no longer repaint it. */}
-    <Image className="map-land map-base" src="/hero-world-land.svg" alt="" width={1000} height={500} preload unoptimized />
+        MapParticles samples this same cached geometry so the interactive dots keep
+        the existing continent silhouettes and spacing. */}
+    <MapParticles />
     <svg id="hero-world-map" viewBox="0 0 1000 500" aria-hidden="true">
       <defs>
+        <filter id="route-glow" x="-20%" y="-35%" width="140%" height="170%" colorInterpolationFilters="sRGB">
+          <feGaussianBlur stdDeviation="3.2" result="route-blur" />
+          <feMerge><feMergeNode in="route-blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+        </filter>
         <filter id="node-glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="5" /></filter>
         {/* Soft halo behind each city dot: a static gradient fill, no filter or blur. */}
         <radialGradient id="map-halo">
@@ -46,16 +52,18 @@ function GlobalMap() {
           <stop offset="1" stopColor="currentColor" stopOpacity="0" />
         </radialGradient>
       </defs>
-      <g className="map-routes">{mapRoutes.map((route, index) => <g key={route.name}>
-        <path d={route.path} className="map-route" pathLength="1" />
+      <g className="map-routes">{mapRoutes.map((route, index) => {
+        const delay = `${index * .62}s`;
+        return <g key={route.name}>
+        <path d={route.path} className="map-route" pathLength="1" style={{ animationDelay: delay }} />
         {/* A round-capped zero-length dash travelling the route: a 5px dot that moves
             by repainting only, where animateMotion changed a transform every frame
             and re-layerized the whole page. Same path, duration and constant speed. */}
-        <path d={route.path} className="map-particle" pathLength="1" style={{ animationDuration: `${4.5 + index * .55}s` }} />
-        <circle className="map-halo" cx={route.x} cy={route.y} r="15" fill="url(#map-halo)" />
-        <circle className="map-node-glow" cx={route.x} cy={route.y} r="6" filter="url(#node-glow)" />
-        <circle className="map-node" cx={route.x} cy={route.y} r="3.5" />
-      </g>)}</g>
+        <path d={route.path} className="map-particle" pathLength="1" style={{ animationDuration: `${4.5 + index * .55}s`, animationDelay: `${index * .62 + .45}s` }} />
+        <circle className="map-halo" cx={route.x} cy={route.y} r="15" fill="url(#map-halo)" style={{ animationDelay: `${index * .62 + .45}s` }} />
+        <circle className="map-node-glow" cx={route.x} cy={route.y} r="6" filter="url(#node-glow)" style={{ animationDelay: `${index * .62 + .45}s` }} />
+        <circle className="map-node" cx={route.x} cy={route.y} r="3.5" style={{ animationDelay: `${index * .62 + .45}s` }} />
+      </g>; })}</g>
       <circle className="map-halo map-halo-origin" cx="751" cy="211" r="26" fill="url(#map-halo)" />
       <circle className="map-origin-halo" cx="751" cy="211" r="13" />
       <circle className="map-origin" cx="751" cy="211" r="5" />
@@ -81,7 +89,7 @@ if(!location.hash)return;const s=add("html{scroll-behavior:auto!important}"),t=[
 const heroMarqueePhrases =["DIGITAL INNOVATION", "CREATIVE TECHNOLOGY", "INTELLIGENT AUTOMATION", "BUILT FOR WHAT'S NEXT", "IDEAS INTO REALITY", "DESIGN MEETS TECHNOLOGY"];
 
 const title = `${siteName} | Creative Technology & AI Automation Studio`;
-const description = "SparkLab is a Bangladesh-based creative technology and AI automation studio: n8n automation, RAG chatbots, Next.js websites, apps and custom software, worldwide.";
+const description = "SparkLab is a creative technology and AI automation studio: n8n automation, RAG chatbots, Next.js websites, apps and custom software, worldwide.";
 
 export const metadata = pageMetadata("/", title, description, { absoluteTitle: true });
 
@@ -96,13 +104,13 @@ export default async function Home() {
     <script dangerouslySetInnerHTML={{ __html: homeBootstrap }} />
     <JsonLd data={siteEntities} />
     <JsonLd data={faqEntity(homeQuestions)} />
-    <VisualAssetsProvider><main data-public-site>
+    <HomepageMotion><VisualAssetsProvider><main data-public-site>
       <section className="hero" id="discover" aria-label={`${siteName} digital studio`}>
         <HomeSiteNav />
         <div className="hero-content">
-          <h1><span className="hero-line">Ideas Without <span className="hero-accent">Borders.</span></span></h1>
-          <p className="hero-description">SparkLab is a Bangladesh-based creative technology and AI automation studio building websites, apps and AI automation for clients worldwide.</p>
-          <div className="hero-actions">
+          <h1 data-hero-enter="headline"><span className="hero-line">Ideas Without <span className="hero-accent">Borders.</span></span></h1>
+          <p className="hero-description" data-hero-enter="supporting">SparkLab is a creative technology and AI automation studio building websites, apps and AI automation for clients worldwide.</p>
+          <div className="hero-actions" data-hero-enter="actions">
             <HeroBookingButton />
             <MagneticButton href="/approach" variant="outline" size="sm" strength={0.18} labelStrength={0.08} className="hero-action hero-action-secondary">Explore Our Approach</MagneticButton>
           </div>
@@ -110,21 +118,21 @@ export default async function Home() {
         <GlobalMap />
         <HeroVoicePrompt />
       </section>
-      <section className={"service-overview section-pad " + serviceStyles.section} aria-labelledby="service-overview-heading">
+      <section className={"service-overview section-pad " + serviceStyles.section} data-home-reveal aria-labelledby="service-overview-heading">
         <header className="service-overview-heading">
-          <h2 id="service-overview-heading">We build AI-powered automation,<br className={serviceStyles.lineBreak} /> websites, web applications,<br className={serviceStyles.lineBreak} /> mobile apps, and custom software<br className={serviceStyles.lineBreak} /> that help businesses grow.</h2>
-          <FlipWords before="Built for" words={["Automation", "Websites", "Applications", "Digital Products"]} after="" interval={4000} wordClassName="text-[var(--theme-deep)]" className="service-flip" />
+          <AnimatedText as="h2" id="service-overview-heading" label="We build AI-powered automation, websites, web applications, mobile apps, and custom software that help businesses grow.">We build AI-powered automation,<br className={serviceStyles.lineBreak} /> websites, web applications,<br className={serviceStyles.lineBreak} /> mobile apps, and custom software<br className={serviceStyles.lineBreak} /> that help businesses grow.</AnimatedText>
+          <FlipWords before="Built for" words={["Automation", "Websites", "Applications", "Digital Products"]} after="" interval={4000} wordClassName="text-[#FF781E]" className="service-flip" />
         </header>
-        <div className="service-overview-grid">
-          <article className="service-overview-card service-overview-dark">
+        <div className="service-overview-grid" data-home-reveal-group>
+          <article className="service-overview-card service-overview-dark" data-home-reveal>
             <span className="service-overview-number">01</span>
             <div><h3>AI &amp; Intelligent Automation</h3><p>We build AI agents and automated workflows, assistants, and integrations that route inquiries and sync records across tools.</p></div>
           </article>
-          <article className="service-overview-card service-overview-orange">
+          <article className="service-overview-card service-overview-orange" data-home-reveal>
             <span className="service-overview-number">02</span>
             <div><h3>Web, Software &amp; Mobile Development</h3><p>We design and develop websites, custom web applications for business operations, iOS and Android apps, and software tailored to your business.</p></div>
           </article>
-          <div className="service-overview-card service-overview-visual" role="group" aria-label="Service overview video">
+          <div className="service-overview-card service-overview-visual" data-home-reveal role="group" aria-label="Service overview video">
             <OverviewVideo />
           </div>
         </div>
@@ -133,10 +141,10 @@ export default async function Home() {
         <span className="sr-only">{heroMarqueePhrases.join(", ")}</span>
         <div className="text-marquee-track" aria-hidden="true">{[0, 1].map((copy) => <div className="text-marquee-sequence" key={copy}>{heroMarqueePhrases.map((phrase) => <span className="marquee-phrase" key={phrase}>{phrase}<i>✳</i></span>)}</div>)}</div>
       </div>
-      <section className="consultation-section section-pad" aria-labelledby="consultation-heading">
+      <section className="consultation-section section-pad" data-home-reveal aria-labelledby="consultation-heading">
         <div className="consultation-panel">
         <div className="consultation-copy">
-          <h2 id="consultation-heading">What Would You Like to Build or Automate?</h2>
+          <AnimatedText as="h2" id="consultation-heading" label="What Would You Like to Build or Automate?">What Would You Like to Build or Automate?</AnimatedText>
           <p>Bring a product idea or a task your team repeats. <Link href="/contact#project-inquiry" prefetch={false} style={{ textDecoration: "underline" }}>Send a project brief</Link> or book a free consultation to discuss what to build first.</p>
           <BackspaceText before="" words={["Building digital experiences", "Automating business workflows", "Creating intelligent solutions", "Turning ideas into reality"]} pause={2200} wordClassName="text-[var(--theme-deep)]" className="consultation-backspace" />
           <a className="consultation-cta" href="#contact">Book a free consultation <span aria-hidden="true">→</span></a>
@@ -165,7 +173,7 @@ export default async function Home() {
       <ProjectShowcase />
       <FinalContact />
       <HomeFaq />
-    </main></VisualAssetsProvider>
+    </main></VisualAssetsProvider></HomepageMotion>
     <HomeFooter />
     </>
   );

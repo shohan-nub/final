@@ -3,7 +3,7 @@
 import { type TransitionEvent, useEffect, useRef, useState } from "react";
 import soundStyles from "./ShowreelSound.module.css";
 import { useViewportVideo, type VideoState } from "./useViewportVideo";
-import { overviewVideoSlot, showreelSlot } from "@/lib/portfolio/visual-slots";
+import { showreelSlot } from "@/lib/portfolio/visual-slots";
 import { useVisualAssets, useVisualAssetsReady } from "./VisualAssets";
 
 function VideoStatus({ state, retry, autoplayBlocked, play }: { state: VideoState; retry: () => void; autoplayBlocked?: boolean; play?: () => void }) {
@@ -113,9 +113,7 @@ export function ProjectShowreel() {
 
 export function OverviewVideo() {
   const video = useRef<HTMLVideoElement>(null);
-  const source = useVisualAssets()[overviewVideoSlot]?.url;
-  const assetsReady = useVisualAssetsReady();
-  const { state, retry, togglePlayback, autoplayBlocked } = useViewportVideo(video, source ?? "/creative-loop.mp4", true, "/creative-loop.mp4", assetsReady);
+  const { state, retry, togglePlayback, autoplayBlocked } = useViewportVideo(video, "/creative-loop.mp4", true, "/creative-loop.mp4");
 
   return <><video ref={video} muted loop playsInline preload="metadata" aria-hidden="true" />
     <VideoStatus state={state} retry={retry} autoplayBlocked={autoplayBlocked} play={() => { void togglePlayback.current().catch(() => {}); }} /></>;

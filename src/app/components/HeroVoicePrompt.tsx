@@ -4,13 +4,13 @@ import { useState } from "react";
 import { VoicePrompt } from "./motion-brew/voice-prompt";
 import styles from "./HeroVoicePrompt.module.css";
 
-const voiceColors = ["#833c29", "#c55d36", "#eda47e", "#ffe5cc"];
+const voiceColors = ["#66758C", "#93A2B7", "#DCE4EE", "#F7FAFD"];
 
 export default function HeroVoicePrompt() {
   const [submitted, setSubmitted] = useState(false);
 
   return (
-    <div className={styles.placement} role="group" aria-label="Voice prompt preview">
+    <div className={styles.placement} data-hero-enter="voice" role="group" aria-label="Voice prompt preview">
       <VoicePrompt
         theme="light"
         colors={voiceColors}
