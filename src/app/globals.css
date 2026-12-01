@@ -744,7 +744,7 @@ body:has([data-public-site]) .consultation-cta,
 body:has([data-public-site]) .button {
   background: #FF781E !important;
   border-color: #FF781E !important;
-  color: #101B36 !important;
+  color: #F7F0E4 !important;
   box-shadow: 0 8px 20px rgb(16 27 54 / .12);
 }
 
@@ -755,6 +755,19 @@ body:has([data-public-site]) .button:hover:not(:disabled) {
   background: #101B36 !important;
   border-color: #101B36 !important;
   color: #F7F0E4 !important;
+}
+
+/* Orange public buttons keep the warm off-white label through every state;
+   arrows remain tied to their existing state colors. */
+body:has([data-public-site]) .site-navigation .nav-cta .arrow,
+body:has([data-public-site]) .consultation-cta span,
+body:has([data-public-site]) .button > span {
+  color: #101B36;
+}
+body:has([data-public-site]) .site-navigation .nav-cta:hover .arrow,
+body:has([data-public-site]) .consultation-cta:hover span,
+body:has([data-public-site]) .button:hover:not(:disabled) > span {
+  color: #F7F0E4;
 }
 
 body:has([data-public-site]) .hero-action-secondary,

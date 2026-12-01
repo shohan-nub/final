@@ -34,7 +34,7 @@ export const location = {
   summary: "Bangladesh-based",
   team: "The team works remotely from Dhaka, Bangladesh.",
   office: {
-    streetAddress: "2nd Floor, Bormali City Center, Near Shapla Square, Gangnapur",
+    streetAddress: "2nd Floor, Bornaly City Center, Near Shapla Square, Gangnapur",
     addressLocality: "Mymensingh",
     addressCountry: "BD",
     countryName: "Bangladesh",
