@@ -1,6 +1,7 @@
 import { canonicalUrl, contentUpdated, siteOrigin } from "./site-metadata";
 import { homeQuestions } from "./home-faq-data";
 import { deliveryProcess, quickAnswers, servicePages } from "./service-pages";
+import { services } from "./services-data";
 import { contact, delivery, location, officeAddress, organizationDescription, phoneNumber, portfolio, priceText, pricing, site, socialProfiles, whatsappUrl } from "@/lib/site-config";
 
 // /llms.txt and /llms-full.txt are generated from src/lib/site-config.ts and the page
@@ -100,4 +101,47 @@ export function llmsFullTxt() {
   );
 }
 
+export function homepageMarkdown() {
+  return lines(
+    `# ${site.name} — Ideas Without Borders.`,
+    "",
+    "> SparkLab is a creative technology and AI automation studio building websites, apps and AI automation for clients worldwide.",
+    "",
+    "## We build AI-powered automation, websites, web applications, mobile apps, and custom software that help businesses grow.",
+    "",
+    "## Services",
+    ...services.map(service => `- [${service.title}](${canonicalUrl("/services")}#${service.id}): ${service.description}`),
+    "",
+    "## Detailed service pages",
+    ...servicePages.map(page => `- [${page.name}](${canonicalUrl(page.path)}): ${page.answer}`),
+    "",
+    "## Selected work",
+    "Explore SparkLab’s websites, digital products, and visual identities.",
+    `${portfolio.statement} See the public gallery at ${canonicalUrl("/portfolio")}.`,
+    ...portfolio.capabilities.map(item => `- ${item.title}: ${item.summary}`),
+    "",
+    "## What Would You Like to Build or Automate?",
+    "Bring a product idea or a task your team repeats. Send a project brief or book a free consultation to discuss what to build first.",
+    "",
+    "## Our Digital Product Development Process",
+    ...deliveryProcess.map((step, index) => `${index + 1}. ${step.title}: ${step.copy}`),
+    "",
+    "## Important pages",
+    `- [About SparkLab](${canonicalUrl("/about")})`,
+    `- [Delivery approach](${canonicalUrl("/approach")})`,
+    `- [FAQ](${canonicalUrl("/faq")})`,
+    `- [Contact SparkLab](${canonicalUrl("/contact")})`,
+    `- [Privacy Policy](${canonicalUrl("/privacy-policy")})`,
+    `- [Terms](${canonicalUrl("/terms")})`,
+    "",
+    "## Contact",
+    `- Email: ${contact.email}`,
+    phoneNumber && `- Phone: ${phoneNumber}`,
+    `- Office: ${officeAddress}`,
+    `- Area served: ${location.areaServed}`,
+    "",
+  );
+}
+
 export const textResponse = (body: string) => new Response(body, { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
+export const markdownResponse = (body: string) => new Response(body, { headers: { "Content-Type": "text/markdown; charset=utf-8", "Cache-Control": "public, max-age=3600" } });

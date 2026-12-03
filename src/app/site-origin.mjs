@@ -1,7 +1,7 @@
 // The public origin used for canonical URLs, metadataBase, sitemap, robots and JSON-LD.
-// Set NEXT_PUBLIC_SITE_URL (e.g. https://sparklabltd.com); anything that is not a
+// Set NEXT_PUBLIC_SITE_URL (e.g. https://your-verified-domain.example); anything that is not a
 // plain https origin falls back to the production domain.
-export const productionOrigin = "https://sparklabltd.com";
+export const productionOrigin = "https://angular-lavenderblush-chicken-20.hostingersite.com";
 
 function readOrigin(value) {
   try {

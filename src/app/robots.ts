@@ -10,7 +10,7 @@ export default function robots(): MetadataRoute.Robots {
   if (isVercelPreview) return { rules: { userAgent: "*", disallow: "/" } };
   return {
     rules: [
-      { userAgent: "*", allow: "/", disallow: privatePaths },
+      { userAgent: "*", allow: "/", disallow: privatePaths, other: { "Content-Signal": "search=yes, ai-train=no" } },
       ...aiCrawlers.map(userAgent => ({ userAgent, allow: "/", disallow: privatePaths })),
     ],
     sitemap: new URL("/sitemap.xml", siteOrigin).href,

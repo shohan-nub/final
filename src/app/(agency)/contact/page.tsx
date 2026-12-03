@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import CalBookingButton from "../../components/CalBookingButton";
-import { JsonLd, organizationId, postalAddress } from "../../entity-structured-data";
+import { JsonLd, organizationId } from "../../entity-structured-data";
 import { contact, officeAddress, phoneNumber, socialProfiles, whatsappUrl } from "@/lib/site-config";
 import { breadcrumbs, canonicalUrl, pageMetadata } from "../../site-metadata";
 import PageIntro from "../PageIntro";
@@ -16,7 +16,7 @@ export default function ContactPage() {
   return (
     <>
       <JsonLd data={breadcrumbs([{ name: "Contact", path: "/contact" }])} />
-      <JsonLd data={{ "@context": "https://schema.org", "@type": "ContactPage", "@id": `${canonicalUrl("/contact")}#page`, url: canonicalUrl("/contact"), name: "Contact SparkLab", about: { "@id": organizationId }, mainEntity: { "@id": organizationId, "@type": "ProfessionalService", name: "SparkLab", email: contact.email, address: postalAddress, ...(phoneNumber ? { telephone: phoneNumber } : {}) } }} />
+      <JsonLd data={{ "@context": "https://schema.org", "@type": "ContactPage", "@id": `${canonicalUrl("/contact")}#page`, url: canonicalUrl("/contact"), name: "Contact SparkLab", about: { "@id": organizationId }, mainEntity: { "@id": organizationId } }} />
       <PageIntro label="Contact SparkLab" heading="Tell Us About Your Project." description="We work with businesses worldwide on AI automation, websites, web and mobile apps, and custom software. Share your requirements to request a proposal, or book a 30-minute discovery call." />
 
       <div className={styles.contactGrid}>

@@ -20,6 +20,7 @@ const securityHeaders = [
   { key: "Permissions-Policy", value: "camera=(), geolocation=(), microphone=(self), browsing-topics=()" },
 ];
 const noindex = [{ key: "X-Robots-Tag", value: "noindex, nofollow" }];
+const homepageLink = `<${new URL("/index.md", siteOrigin).href}>; rel="alternate"; type="text/markdown", <${new URL("/llms.txt", siteOrigin).href}>; rel="describedby"; type="text/plain"`;
 
 /** @type {import("next").NextConfig} */
 const nextConfig = {
@@ -45,7 +46,11 @@ const nextConfig = {
       // The homepage is persistently cached by Next.js and invalidated by tag.
       // An independent CDN cannot see those invalidations, so it must recheck
       // the origin instead of keeping its own stale HTML or RSC response.
-      { source: "/", headers: [{ key: "Cache-Control", value: "private, no-store, max-age=0" }] },
+      { source: "/", headers: [
+        { key: "Cache-Control", value: "private, no-store, max-age=0" },
+        { key: "Vary", value: "Accept" },
+        { key: "Link", value: homepageLink },
+      ] },
       ...["/admin", "/admin/:path*", "/admin-login", "/api/:path*"].map(source => ({ source, headers: noindex })),
     ];
   },

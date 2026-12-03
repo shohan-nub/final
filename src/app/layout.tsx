@@ -7,6 +7,7 @@ import { getPublishedSettings } from "@/lib/portfolio/public-cache";
 import { colorKeys, defaultThemeColors, isDarkBackground, parseThemeColors, themeVariables } from "@/lib/portfolio/theme";
 import type { CSSProperties } from "react";
 import { organizationDescription } from "@/lib/site-config";
+import WebMcpRegistration from "./webmcp";
 import "./globals.css";
 
 const defaultDescription = organizationDescription;
@@ -64,6 +65,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       className={`${spaceGrotesk.variable} ${playfairDisplay.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
         <OpeningLoader />
+        <WebMcpRegistration />
         <PublicSiteSettings initialSettings={settings}>{children}</PublicSiteSettings>
       </body>
     </html>

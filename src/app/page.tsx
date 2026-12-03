@@ -88,8 +88,8 @@ if(!location.hash)return;const s=add("html{scroll-behavior:auto!important}"),t=[
 
 const heroMarqueePhrases =["DIGITAL INNOVATION", "CREATIVE TECHNOLOGY", "INTELLIGENT AUTOMATION", "BUILT FOR WHAT'S NEXT", "IDEAS INTO REALITY", "DESIGN MEETS TECHNOLOGY"];
 
-const title = `${siteName} | Creative Technology & AI Automation Studio`;
-const description = "SparkLab is a creative technology and AI automation studio: n8n automation, RAG chatbots, Next.js websites, apps and custom software, worldwide.";
+const title = "SparkLab | Web Development & AI Automation Studio";
+const description = "SparkLab is a creative technology studio building websites, web applications, mobile apps, custom software, and AI-powered business automation.";
 
 export const metadata = pageMetadata("/", title, description, { absoluteTitle: true });
 

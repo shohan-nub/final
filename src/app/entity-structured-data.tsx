@@ -33,7 +33,7 @@ export const siteEntities = {
   "@context": "https://schema.org",
   "@graph": [
     {
-      "@type": "ProfessionalService",
+      "@type": "Organization",
       "@id": organizationId,
       name: siteName,
       alternateName: site.alternateName,
@@ -60,6 +60,16 @@ export const siteEntities = {
       url: canonicalUrl("/"),
       inLanguage: "en",
       publisher: { "@id": organizationId },
+    },
+    {
+      "@type": "WebPage",
+      "@id": `${siteOrigin}/#webpage`,
+      url: canonicalUrl("/"),
+      name: `${siteName} | Web Development & AI Automation Studio`,
+      description: "SparkLab is a creative technology studio building websites, web applications, mobile apps, custom software, and AI-powered business automation.",
+      isPartOf: { "@id": `${siteOrigin}/#website` },
+      about: { "@id": organizationId },
+      inLanguage: "en",
     },
   ],
 };
@@ -106,6 +116,22 @@ export function serviceEntity({ path, name, description, serviceType, slug }: { 
     provider: { "@id": organizationId },
     areaServed: location.areaServed,
     offers: serviceOffer(slug, url),
+  };
+}
+
+export function webPageEntity({ path, name, description, type = "WebPage" }: { path: IndexableRoute; name: string; description: string; type?: "WebPage" | "AboutPage" | "CollectionPage" }) {
+  const url = canonicalUrl(path);
+  return {
+    "@context": "https://schema.org",
+    "@type": type,
+    "@id": `${url}#page`,
+    url,
+    name,
+    description,
+    isPartOf: { "@id": `${siteOrigin}/#website` },
+    about: { "@id": organizationId },
+    publisher: { "@id": organizationId },
+    inLanguage: "en",
   };
 }
 

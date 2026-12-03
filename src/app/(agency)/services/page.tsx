@@ -1,6 +1,6 @@
 ﻿import Image from "next/image";
 import Link from "next/link";
-import { JsonLd, organizationId, serviceOffer } from "../../entity-structured-data";
+import { JsonLd, organizationId, serviceOffer, webPageEntity } from "../../entity-structured-data";
 import { delivery, formatUsd, location, pricing, priceText, serviceFacts, site } from "@/lib/site-config";
 import { inquiryLink, services } from "../../services-data";
 import { breadcrumbs, canonicalUrl, pageMetadata } from "../../site-metadata";
@@ -51,6 +51,7 @@ export default function ServicesPage() {
   return (
     <>
       <JsonLd data={serviceEntities} />
+      <JsonLd data={webPageEntity({ path: "/services", name: "SparkLab services", description })} />
       <JsonLd data={breadcrumbs([{ name: "Services", path: "/services" }])} />
       <PageIntro label="Services" heading="AI Workflow Automation and Digital Services" description={intro} />
 

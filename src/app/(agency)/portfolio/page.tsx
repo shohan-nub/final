@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { JsonLd, organizationId } from "../../entity-structured-data";
-import { breadcrumbs, canonicalUrl, pageMetadata } from "../../site-metadata";
+import { breadcrumbs, canonicalUrl, pageMetadata, siteOrigin } from "../../site-metadata";
 import { portfolio } from "@/lib/site-config";
 import PageIntro from "../PageIntro";
 import shared from "../AgencyPages.module.css";
@@ -17,6 +17,8 @@ const page = {
   url: portfolioUrl,
   name: "SparkLab portfolio",
   description,
+  isPartOf: { "@id": `${siteOrigin}/#website` },
+  about: { "@id": organizationId },
   publisher: { "@id": organizationId },
 };
 

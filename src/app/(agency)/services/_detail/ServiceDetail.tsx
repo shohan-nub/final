@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { JsonLd, faqEntity, serviceEntity } from "../../../entity-structured-data";
+import { JsonLd, faqEntity, serviceEntity, webPageEntity } from "../../../entity-structured-data";
 import { inquiryLink } from "../../../services-data";
 import { findServicePage, servicePages, deliveryProcess, type ServicePage } from "../../../service-pages";
 import { breadcrumbs, contentUpdated, pageMetadata } from "../../../site-metadata";
@@ -26,6 +26,7 @@ export default function ServiceDetail({ slug }: { slug: ServicePage["slug"] }) {
 
   return <>
     <JsonLd data={serviceEntity(page)} />
+    <JsonLd data={webPageEntity({ path: page.path, name: page.heading, description: page.answer })} />
     <JsonLd data={breadcrumbs([{ name: "Services", path: "/services" }, { name: page.name, path: page.path }])} />
     <JsonLd data={faqEntity(page.faq)} />
 
