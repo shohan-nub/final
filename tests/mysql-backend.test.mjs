@@ -230,3 +230,64 @@ test('login 503 logs only allowlisted classifications and preserves its public r
     assert.equal(logs.mock.calls.length, 2);
   } finally { globalThis.__db = previous; }
 });
+
+test('storage probe uses the session endpoint token and enforces all write guards before filesystem access', async () => {
+  const diagnostics = await import('../src/app/api/admin/storage/diagnostics/route.ts');
+  const session = await import('../src/app/api/admin/auth/session/route.ts');
+  const { existsSync, readdirSync, writeFileSync } = await import('node:fs');
+  const directory = mkdtempSync(join(tmpdir(), 'owner-probe-test-'));
+  const root = join(directory, 'storage');
+  const previousEnv = process.env;
+  const previousRows = globalThis.__dbRows;
+  const origin = 'https://admin.example.test';
+  const url = origin + '/api/admin/storage/diagnostics';
+  const raw = 'a'.repeat(64);
+  const cookie = admin.sessionCookie + '=' + raw;
+  const owner = { user:{ id:'test-owner', role:'owner' }, session:{ id:'test-session', csrfHash:admin.tokenHash(admin.tokenHash('csrf:' + raw)) } };
+  try {
+    process.env = { ...previousEnv, NODE_ENV:'development', MEDIA_LOCAL_STORAGE_DIR:root };
+    globalThis.__dbRows = [owner];
+    assert.equal((await diagnostics.GET(new Request(url, {headers:{cookie}}))).status, 200);
+    const auth = await session.GET(new Request(origin + '/api/admin/auth/session', {headers:{cookie}}));
+    const { csrfToken } = (await auth.json()).data;
+    const headers = {origin, cookie, 'content-type':'application/json', 'x-csrf-token':csrfToken};
+    const post = (overrides={}, payload={operation:'probe'}) => diagnostics.POST(new Request(url, {
+      method:'POST', headers:{...headers,...overrides}, body:JSON.stringify(payload),
+    }));
+    for (const [override, status, message] of [
+      [{cookie:''},401,'Authentication required.'],
+      [{origin:'https://elsewhere.example'},403,'Same-origin request required.'],
+      [{'x-csrf-token':''},403,'Invalid CSRF token.'],
+      [{'x-csrf-token':'b'.repeat(64)},403,'Invalid CSRF token.'],
+    ]) {
+      const response = await post(override);
+      assert.equal(response.status,status);
+      assert.equal((await response.json()).error.message,message);
+    }
+    globalThis.__dbRows = [{...owner,user:{...owner.user,role:'editor'}}];
+    assert.equal((await post()).status,403);
+    globalThis.__dbRows = [owner];
+    for (const payload of [{}, {operation:'delete'}, {operation:'probe',path:directory}, ['probe']]) {
+      assert.equal((await post({},payload)).status,400);
+    }
+    assert.equal(existsSync(root),false);
+    const response = await post();
+    assert.equal(response.status,200);
+    const result = (await response.json()).data;
+    assert.equal(result.writeReadDeleteVerified,true);
+    assert.equal(result.productionUploadsEnabled,false);
+    assert.ok(!readdirSync(join(root,'.verification')).some(name=>name.startsWith('check-')));
+    // Damage only the disposable test fixture to exercise a real verifier failure.
+    writeFileSync(join(root,'.verification','canary'),'invalid test canary');
+    const failure = await post();
+    assert.equal(failure.status,409);
+    const failed = await failure.json();
+    assert.equal(failed.data.productionUploadsEnabled,false);
+    assert.equal(failed.data.writeReadDeleteVerified,false);
+    assert.ok(!JSON.stringify(failed).includes(root));
+  } finally {
+    globalThis.__dbRows = previousRows;
+    process.env = previousEnv;
+    rmSync(directory,{recursive:true,force:true});
+  }
+});
