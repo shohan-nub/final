@@ -1,4 +1,4 @@
-import { readFile, writeFile } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import sharp from 'sharp';
 const configuration = new URL('../src/app/components/seo-geo-services.json', import.meta.url);
@@ -13,10 +13,8 @@ for (const service of services) {
   const hash = createHash('sha256').update(data).digest('hex');
   if (hashes.has(hash)) throw Error(`${image}: duplicate artwork`);
   hashes.add(hash);
-  // Public filenames stay stable; changed bytes invalidate optimized/browser copies.
-  service.imageVersion = hash.slice(0, 12);
+  // Verification must never rewrite the owner's frozen content/version queries.
+  if (service.imageVersion !== hash.slice(0, 12)) throw Error(`${image}: frozen imageVersion does not match the artwork`);
 }
 if (hashes.size !== 7) throw Error('Expected seven distinct SEO/GEO images');
-const updated = JSON.stringify(services, null, 2) + '\n';
-if (updated !== original) await writeFile(configuration, updated);
 console.log('SEO/GEO: all seven distinct square WebP photographs verified.');

@@ -52,13 +52,6 @@ export function ContourPlaceholder({ project }: { project: GalleryProject }) {
   return <div className={styles.contour}><Artwork project={project} /></div>;
 }
 
-export function ImageOnlyProject({ project }: { project: GalleryProject }) {
-  const image = <div className={styles.imageOnly}><Artwork project={project} /></div>;
-  return project.href
-    ? <a className={styles.imageOnlyLink} href={project.href} target="_blank" rel="noopener noreferrer" aria-label={`Open project image: ${project.alt}`}>{image}</a>
-    : image;
-}
-
 export function ProjectButton({ project, pressed = false, onClick, onPointerMove }: {
   project: GalleryProject;
   pressed?: boolean;
@@ -91,8 +84,14 @@ export function ProjectGrid({ projects, renderPreview }: {
   return (
     <div className={styles.grid}>
       {projects.map((project) => (
-        <article key={project.slug} data-project={project.slug} className={styles.card}>
+        <article key={project.slug} data-project={project.slug} className={styles.card} aria-labelledby={`work-${project.slug}`}>
           {renderPreview(project)}
+          <div className={styles.caption}>
+            <h3 id={`work-${project.slug}`}>{project.href
+              ? <a href={project.href} target="_blank" rel="noopener noreferrer">{project.title}</a>
+              : project.title}</h3>
+            <span>{project.category}</span>
+          </div>
         </article>
       ))}
     </div>

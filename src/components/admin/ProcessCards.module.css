@@ -1,8 +1,0 @@
-﻿.list { display: grid; gap: 16px; margin-top: 16px; }
-.actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.cardEditor { display: grid; gap: 12px; grid-template-columns: minmax(250px, .36fr) minmax(0, 1fr); align-items: start; }
-.preview { padding: 0 16px 16px; min-width: 0; }
-
-@media (max-width: 1290px) {
-  .cardEditor { grid-template-columns: minmax(0, 1fr); }
-}

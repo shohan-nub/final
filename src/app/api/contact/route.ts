@@ -2,6 +2,7 @@
 import { contactBudgets, contactTimelines, findService, inquiryBudgets } from "../../services-data";
 import { deliverInquiry } from "./delivery";
 import { allowContactInquiry, InquiryRequestError, readInquiryJson } from "./request-guards";
+import { saveInquiry, markInquiryDelivery } from "@/lib/backend/inquiries";
 
 const legacyContactBudgets = [
   { id: "under-500", label: "Under $500" },
@@ -65,12 +66,18 @@ export async function POST(request: Request) {
   }
   if (websiteUrl && !isWebsiteUrl(websiteUrl)) return error("Please enter a valid website URL.");
 
+  let inquiryId: string | undefined;
   try {
     if (!await allowContactInquiry(request, email)) {
       return NextResponse.json({ error: "Too many requests. Please try again shortly." }, {
         status: 429, headers: { "Retry-After": "60" },
       });
     }
+    try {
+      const stored = await saveInquiry({ kind: isProjectInquiry ? "project-inquiry" : "general", name, email, company: company || null, subject, serviceKey: isProjectInquiry && typeof body.service === "string" ? body.service : null, serviceLabel: service, budgetKey: selectedBudget?.id ?? null, budgetLabel: selectedBudget?.label ?? null, timeline: timeline || null, websiteUrl: websiteUrl || null, message });
+      if (stored.duplicate) return stored.delivered ? NextResponse.json({ success: true }) : error("This inquiry was already received, but email delivery is not confirmed. Please wait before resubmitting.", 409);
+      inquiryId = stored.id;
+    } catch { return error("Inquiry storage is temporarily unavailable. Please try again.", 503); }
     const delivery = await deliverInquiry({
       name,
       email,
@@ -82,9 +89,11 @@ export async function POST(request: Request) {
       websiteUrl,
       message,
     });
+    await markInquiryDelivery(inquiryId, delivery).catch(() => { console.error("Inquiry delivery status could not be saved."); });
     if (delivery === "unconfigured") return error("Project inquiry email is not configured.", 503);
     if (delivery === "sent") return NextResponse.json({ success: true });
   } catch (cause) {
+    if (inquiryId) await markInquiryDelivery(inquiryId, "failed").catch(() => { console.error("Inquiry delivery status could not be saved."); });
     if (cause instanceof InquiryRequestError) return error(cause.message, cause.status);
     // Provider errors can contain submitted details. Keep those out of logs and responses.
     const code = typeof cause === "object" && cause && "code" in cause ? cause.code : undefined;

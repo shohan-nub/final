@@ -1,0 +1,70 @@
+import assert from 'node:assert/strict';
+import {loadEnvFile} from 'node:process';
+import {randomUUID,randomBytes} from 'node:crypto';
+import {writeFile,mkdir} from 'node:fs/promises';
+import mysql from 'mysql2/promise';
+import sharp from 'sharp';
+import {chromium} from 'playwright';
+import {getDatabaseConfig} from '../src/db/config.ts';
+import {hashPassword} from '../src/db/passwords.ts';
+loadEnvFile('.env.local');
+const base=process.env.TEST_BASE_URL||'http://127.0.0.1:3250',out=process.env.TEST_AUDIT_DIR||'test-artifacts/filesystem-media';
+if(!['127.0.0.1','localhost'].includes(new URL(base).hostname))throw Error('Use a local test server.');
+const id=randomUUID(),email=`upload-test-${id}@example.invalid`,password=randomBytes(32).toString('hex'),results=[];
+await mkdir(out,{recursive:true});
+const png=await sharp({create:{width:48,height:32,channels:4,background:'#ff781e'}}).png().toBuffer();
+let connection,browser,release,stage='setup';
+const record=name=>{results.push({name,passed:true});console.log('PASS',name)};
+try{
+ connection=await mysql.createConnection(getDatabaseConfig());
+ await connection.execute('INSERT INTO admin_users (id,email,password_hash,role) VALUES (?,?,?,?)',[id,email,await hashPassword(password),'owner']);
+ const login=await fetch(base+'/api/admin/auth/login',{method:'POST',headers:{origin:base,'content-type':'application/json'},body:JSON.stringify({email,password})});assert.equal(login.status,200);
+ const profile=(await login.json()).data,cookie=login.headers.get('set-cookie').split(';')[0];
+ const status=await fetch(base+'/api/admin/media/uploads',{headers:{cookie}});assert.equal(status.status,200);const availability=(await status.json()).data;
+ assert.equal(availability.enabled,false);
+ const denied=await fetch(base+'/api/admin/media/uploads',{method:'POST',headers:{cookie,origin:base,'x-csrf-token':profile.csrfToken,'content-type':'image/png','x-file-name':'new.png'},body:png});assert.equal(denied.status,503);
+ record('Real authenticated upload endpoint stays disabled without filesystem configuration');
+ const list=await fetch(base+'/api/admin/media',{headers:{cookie}}),original=(await list.json()).data;
+ browser=await chromium.launch({headless:true,...(process.platform==='win32'?{channel:'msedge'}:{})});
+ const context=await browser.newContext();const equals=cookie.indexOf('=');await context.addCookies([{name:cookie.slice(0,equals),value:cookie.slice(equals+1),domain:new URL(base).hostname,path:'/',httpOnly:true,secure:true,sameSite:'Strict'}]);
+ const page=await context.newPage();await page.goto(base+'/admin/website-images',{waitUntil:'networkidle'});await page.getByRole('button',{name:'Media Library',exact:true}).click();
+ await page.getByRole('button',{name:'Upload from Computer',exact:true}).waitFor();assert.equal(await page.getByRole('button',{name:'Upload from Computer',exact:true}).isDisabled(),true);
+ await page.getByRole('button',{name:'Done',exact:true}).click();record('Media Library exposes the upload interface with a truthful disabled state');
+ const saved=[];let posts=0,mode='success';
+ await context.route('**/api/admin/media',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({success:true,data:[...saved,...original]})}));
+ await context.route('**/__upload-test__/*.png',route=>route.fulfill({status:200,contentType:'image/png',body:png}));
+ await context.route('**/api/admin/media/uploads',async route=>{
+  if(route.request().method()==='GET')return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({success:true,data:{enabled:true,message:'Test storage connected',imageBytes:15728640,videoBytes:104857600}})});
+  posts++;if(release)await new Promise(resolve=>{release.resolve=resolve});
+  if(mode==='error')return route.fulfill({status:502,contentType:'application/json',body:JSON.stringify({success:false,error:{message:'Storage temporarily unavailable.'}})});
+  const asset={id:randomUUID(),kind:'image',sourceKind:'uploaded',storageKey:'test-only',publicPath:`/__upload-test__/image-${posts}.png`,mimeType:'image/png',byteSize:png.length,sha256:'0'.repeat(64),width:48,height:32,durationMs:null,altText:'Uploaded preview',visibility:'public',status:'ready',version:1,usage:[],uploadedBy:id};saved.unshift(asset);
+  return route.fulfill({status:201,contentType:'application/json',body:JSON.stringify({success:true,data:asset})});
+ });
+ stage='native-file-picker';await page.getByRole('button',{name:'Media Library',exact:true}).click();const picker=page.getByRole('dialog',{name:'Media Library',exact:true});
+ const chooserEvent=page.waitForEvent('filechooser');await page.getByRole('button',{name:'Upload from Computer',exact:true}).click();const chooser=await chooserEvent;await chooser.setFiles({name:'desktop-photo.png',mimeType:'image/png',buffer:png});
+ assert.ok((await page.getByAltText('Selected upload preview').getAttribute('src')).startsWith('blob:'));assert.equal(posts,0);
+ release={};await page.getByRole('button',{name:'Upload file',exact:true}).click();await page.getByRole('progressbar').waitFor();
+ for(let n=0;!release.resolve&&n<2000;n++)await new Promise(resolve=>setTimeout(resolve,10));if(!release.resolve)throw Error('Upload request did not start');release.resolve();release=null;
+ await page.getByText('Uploaded successfully. Select the new media below to use it.',{exact:true}).waitFor();await picker.getByRole('radio',{name:'image-1.png',exact:true}).waitFor();
+ record('Native computer picker, local preview, progress indicator and immediate library insertion');
+ stage='drag-drop';
+ const transfer=await page.evaluateHandle(bytes=>{const transfer=new DataTransfer();transfer.items.add(new File([new Uint8Array(bytes)],'dropped-photo.png',{type:'image/png'}));return transfer},Array.from(png));
+ await page.locator('section[aria-label="Upload media"] [aria-disabled]').dispatchEvent('drop',{dataTransfer:transfer});await page.getByText('dropped-photo.png',{exact:true}).waitFor();
+ await page.getByRole('button',{name:'Upload file',exact:true}).click();await picker.getByRole('radio',{name:'image-2.png',exact:true}).waitFor();record('Drag-and-drop accepts a file and completes the upload flow');
+ stage='failure-validation';
+ const fileInput=page.getByLabel('Choose image or video from computer');const before=posts;
+ await fileInput.setInputFiles({name:'bad.svg',mimeType:'image/svg+xml',buffer:Buffer.from('<svg/>')});await page.getByRole('alert').filter({hasText:'Choose a JPEG'}).waitFor();assert.equal(posts,before);
+ mode='error';await fileInput.setInputFiles({name:'failure.png',mimeType:'image/png',buffer:png});await page.getByRole('button',{name:'Upload file',exact:true}).click();await page.getByRole('alert').filter({hasText:'Storage temporarily unavailable.'}).waitFor();assert.equal(saved.length,2);mode='success';
+ record('Invalid file feedback blocks transfer; storage errors never create a success/library record');
+ await page.getByRole('button',{name:'Done',exact:true}).click();
+ stage='project-selection';await page.goto(base+'/admin/projects',{waitUntil:'networkidle'});await page.getByRole('button',{name:'Add project',exact:true}).click();await page.getByRole('button',{name:'Choose cover image',exact:true}).click();
+ const selection=page.getByRole('dialog',{name:'Choose media',exact:true});await selection.getByLabel('Search media').fill('image-1.png');await selection.getByRole('radio',{name:'image-1.png',exact:true}).check({force:true});await selection.getByRole('button',{name:'Use selected media',exact:true}).click();assert.ok(await page.getByRole('dialog',{name:'Add project',exact:true}).locator('img[src*="__upload-test__"]').count());await page.getByRole('button',{name:'Close Add project',exact:true}).click();
+ stage='position-selection';await page.goto(base+'/admin/website-images',{waitUntil:'networkidle'});const portrait=page.locator('section[aria-labelledby="about-images"]');await portrait.getByRole('button',{name:'Choose replacement',exact:true}).click();const positionPicker=page.getByRole('dialog',{name:'Choose media',exact:true});await positionPicker.getByLabel('Search media').fill('image-2.png');await positionPicker.getByRole('radio',{name:'image-2.png',exact:true}).check({force:true});await positionPicker.getByRole('button',{name:'Use selected media',exact:true}).click();await portrait.getByRole('button',{name:'Save replacement',exact:true}).waitFor();await portrait.getByRole('button',{name:'Cancel replacement',exact:true}).click();
+ record('New media is selectable for project covers and approved website positions without publishing a test change');
+ await page.screenshot({path:out+'/upload-browser-'+id+'.png',fullPage:true});
+}catch(e){results.push({name:stage,passed:false,code:/^[A-Z0-9_]+$/.test(e.code??'')?e.code:'CHECK_FAILED',reason:e.message?.includes('Timeout')?'TIMEOUT':e.message?.includes('strict mode')?'LOCATOR_AMBIGUOUS':undefined,expected:typeof e.expected==='number'?e.expected:undefined,actual:typeof e.actual==='number'?e.actual:undefined});console.error('FAIL',JSON.stringify(results.at(-1)));process.exitCode=1}
+finally{
+ release?.resolve?.();await browser?.close();await connection?.end().catch(()=>{});
+ try{connection=await mysql.createConnection(getDatabaseConfig());await connection.execute('DELETE FROM audit_logs WHERE actor_id=?',[id]);await connection.execute('DELETE FROM admin_users WHERE id=? AND email=?',[id,email]);record('Temporary test identity/session removed; uploaded browser fixtures never touched filesystem or database media');}catch{results.push({name:'cleanup',passed:false});process.exitCode=1}finally{await connection?.end().catch(()=>{})}
+ await writeFile(out+'/upload-browser-results-'+id+'.json',JSON.stringify({checkedAt:new Date().toISOString(),results,storageMode:'Browser API fixtures; no real filesystem credentials are configured',realFilesystemUploadVerified:false},null,2),{flag:'wx'});
+}

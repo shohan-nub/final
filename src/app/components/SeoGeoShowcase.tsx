@@ -144,7 +144,7 @@ export default function SeoGeoShowcase() {
           role="group" aria-roledescription="slide" aria-label={`${index + 1} of ${count}: ${service.title}`} aria-hidden={index !== active}
           style={{ transform: `translateX(${initialSlot * 84}%) scale(${initialSlot === 0 ? 1 : .82})`, opacity: Math.abs(initialSlot) <= 1 ? 1 : 0, zIndex: initialSlot === 0 ? 3 : 1 }}>
           {!failedImages.includes(src) ? <Image
-            src={src} alt={service.alt} unoptimized={src !== original}
+            src={src} alt={src === overrides[carouselSlot(service.image)]?.url ? overrides[carouselSlot(service.image)]?.alt ?? service.alt : service.alt} unoptimized={src !== original}
             fill sizes="(max-width: 640px) 82vw, (max-width: 900px) 64vw, (max-width: 1200px) 52vw, 640px"
             draggable={false} loading={approaching || visible ? "eager" : "lazy"}
             fetchPriority={index === active ? "high" : "auto"}

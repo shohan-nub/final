@@ -76,3 +76,16 @@
   .section :global(.service-overview-card h3) { font-size: 34px; }
   .section :global(.service-overview-visual) { aspect-ratio: 1; min-height: 0; }
 }
+
+/* AI background only; the original card layout and other cards remain unchanged. */
+.section :global(.service-overview-dark) { position: relative; isolation: isolate; overflow: hidden; }
+.section :global(.service-overview-dark) > :not(.aiBackgroundVideo) { position: relative; z-index: 1; }
+.aiBackgroundVideo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .16; pointer-events: none; z-index: -1; }
+.section :global(.service-overview-dark)::before { content: ""; position: absolute; inset: 0; background: rgb(16 27 54 / .55); pointer-events: none; z-index: 0; }
+@media (prefers-reduced-motion: reduce) { .aiBackgroundVideo { display: none; } }
+
+.section :global(.service-overview-orange) { position: relative; isolation: isolate; overflow: hidden; }
+.section :global(.service-overview-orange) > :not(.developmentBackgroundVideo) { position: relative; z-index: 1; }
+.developmentBackgroundVideo { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .2; pointer-events: none; }
+.section :global(.service-overview-orange)::before { content: ""; position: absolute; z-index: 0; inset: 0; background: rgb(255 250 245 / .64); pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .developmentBackgroundVideo { display: none; } }

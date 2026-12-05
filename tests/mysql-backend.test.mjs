@@ -1,0 +1,185 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { registerHooks } from 'node:module';
+import { extname } from 'node:path';
+import test from 'node:test';
+import ts from 'typescript';
+import { EventEmitter } from 'node:events';
+import { MySqlDialect } from 'drizzle-orm/mysql-core';
+import { hiddenInput } from '../scripts/hidden-input.mjs';
+
+const nativeNext = new URL('../node_modules/next/server.js', import.meta.url).href;
+globalThis.__dbRows = [];
+const query = { from(){return this}, innerJoin(){return this}, where(){return this}, orderBy(){return this}, limit(){return this}, then(resolve){return Promise.resolve(globalThis.__dbRows).then(resolve)} };
+globalThis.__db = { select(){return Object.create(query)} };
+registerHooks({
+  resolve(specifier, context, next) {
+    if (specifier === 'server-only') return { url: 'data:text/javascript,', shortCircuit: true };
+    if (specifier === 'next/cache') return { url: 'data:text/javascript,export const cacheLife=()=>{};export const cacheTag=()=>{};export const revalidateTag=()=>{};export const revalidatePath=()=>{};', shortCircuit: true };
+    if (specifier === '@/db') return { url: 'data:text/javascript,export const getDatabase=()=>globalThis.__db;', shortCircuit: true };
+    if (specifier === 'next/server') return { url: nativeNext, shortCircuit: true };
+    if (specifier.startsWith('@/')) return next(new URL('../src/' + specifier.slice(2) + '.ts', import.meta.url).href, context);
+    if (specifier.startsWith('.') && !extname(specifier) && context.parentURL?.endsWith('.ts')) return next(specifier + '.ts', context);
+    return next(specifier, context);
+  },
+  load(url, context, next) {
+    if (url.endsWith('.json') && !url.includes('/node_modules/')) return { format: 'module', source: 'export default ' + readFileSync(new URL(url), 'utf8'), shortCircuit: true };
+    if (!url.endsWith('.ts')) return next(url, context);
+    return { format: 'module', source: ts.transpileModule(readFileSync(new URL(url), 'utf8'), { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } }).outputText, shortCircuit: true };
+  },
+});
+globalThis.fetch = async () => { throw Error('Unexpected network access'); };
+const { hashPassword, verifyPassword } = await import('../src/db/passwords.ts');
+const { getDatabaseConfig } = await import('../src/db/config.ts');
+const { adminUsers } = await import('../src/db/schema.ts');
+const admin = await import('../src/lib/backend/admin.ts');
+const management = await import('../src/lib/backend/management.ts');
+const { listPublicProjects } = await import('../src/lib/backend/catalog.ts');
+
+test('interactive provisioning never echoes password keystrokes and requires a terminal', async () => {
+  const input = new EventEmitter();Object.assign(input,{isTTY:true,isRaw:false,setRawMode(value){this.isRaw=value},pause(){},resume(){}});
+  let output='';const pending=hiddenInput('Password: ',input,{write(value){output+=value}});
+  input.emit('data',Buffer.from('test-secret-password\r'));
+  assert.equal(await pending,'test-secret-password');assert.equal(output,'Password: \n');assert.equal(input.isRaw,false);
+  assert.throws(()=>hiddenInput('Password: ',{isTTY:false},{write(){}}),e=>e.code==='INTERACTIVE_TERMINAL_REQUIRED');
+});
+
+test('passwords are independently salted, verified and reject malformed/incorrect values', async () => {
+  const [first, second] = await Promise.all([hashPassword('test-only-unique-password'), hashPassword('test-only-unique-password')]);
+  assert.notEqual(first, second);
+  assert.equal(await verifyPassword('test-only-unique-password', first), true);
+  assert.equal(await verifyPassword('wrong-password', first), false);
+  assert.equal(await verifyPassword('anything', 'scrypt$1$1$1$x$x'), false);
+});
+test('database configuration enforces TLS, hostname verification and no multiple statements', () => {
+  const names = ['DB_HOST','DB_PORT','DB_USER','DB_PASSWORD','DB_NAME'];
+  const previous = Object.fromEntries(names.map(k => [k, process.env[k]]));
+  try {
+    Object.assign(process.env, { DB_HOST:'example.invalid', DB_PORT:'3306', DB_USER:'test', DB_PASSWORD:'unit-only', DB_NAME:'test' });
+    const config = getDatabaseConfig();
+    assert.equal(config.ssl.rejectUnauthorized, true); assert.equal(config.ssl.verifyIdentity, true); assert.equal(config.multipleStatements, false);
+    process.env.DB_PORT = 'bad'; assert.throws(getDatabaseConfig, /DB_PORT/);
+  } finally { for (const [k,v] of Object.entries(previous)) if (v === undefined) delete process.env[k]; else process.env[k]=v; }
+});
+test('admin body limits, same-origin and content type checks reject unsafe requests', async () => {
+  admin.requireOrigin(new Request('http://localhost:3250/api/admin/auth/login',{headers:{host:'127.0.0.1:3250',origin:'http://127.0.0.1:3250'}}));
+  assert.throws(()=>admin.requireOrigin(new Request('http://localhost:3250/api/admin/auth/login',{headers:{host:'127.0.0.1:3250',origin:'https://untrusted.invalid','x-forwarded-host':'untrusted.invalid'}})),e=>e.status===403);
+  const request = (origin, body='{}', headers={}) => new Request('https://example.test/api/admin/projects', { method:'POST', headers:{'content-type':'application/json',origin,...headers},body });
+  await assert.rejects(admin.readAdminJson(request('https://other.test')), e=>e.status===403);
+  await assert.rejects(admin.readAdminJson(request('https://example.test','{}',{'content-type':'text/plain'})), e=>e.status===415);
+  await assert.rejects(admin.readAdminJson(request('https://example.test','x'.repeat(33000))), e=>e.status===413);
+  await assert.rejects(admin.readAdminJson(request('https://example.test','{')), e=>e.status===400);
+});
+test('sessions require active unexpired database identity, same origin and hashed CSRF', async () => {
+  await assert.rejects(admin.requireAdmin(new Request('https://example.test/api/admin/projects')), e=>e.status===401);
+  const cookie='portfolio_admin_session='+'a'.repeat(64);
+  const request = csrf => new Request('https://example.test/api/admin/projects', { headers:{cookie, origin:'https://example.test', ...(csrf?{'x-csrf-token':csrf}:{})} });
+  globalThis.__dbRows=[];
+  await assert.rejects(admin.requireAdmin(request()), e=>e.status===401);
+  const csrf='b'.repeat(64);
+  globalThis.__dbRows=[{user:{id:'user',email:'test@example.invalid',role:'editor'},session:{id:'session',csrfHash:admin.tokenHash(csrf)}}];
+  await assert.rejects(admin.requireAdmin(request(),true), e=>e.status===403);
+  assert.equal((await admin.requireAdmin(request(csrf),true)).id,'user');
+  assert.throws(()=>management.ownerOnly('editor'),e=>e.status===403);
+  management.ownerOnly('owner');
+});
+test('project URLs remain optional, category/theme inputs and unsafe URLs are rejected', () => {
+  const project={publicKey:'work-new',slug:'work-new',title:'Example',coverAlt:'Example image'};
+  const parsed=management.parse(management.projectInput,project);
+  assert.equal(parsed.liveUrl,null);assert.equal(parsed.githubUrl,null);assert.equal(parsed.isPublished,false);
+  for (const extra of [{categoryId:'invented'},{theme:'modern'},{liveUrl:'javascript:alert(1)'},{liveUrl:'https://user:pass@example.test'}]) assert.throws(()=>management.parse(management.projectInput,{...project,...extra}),e=>e.status===400);
+  assert.deepEqual(management.parseProjectUpdate({version:1,isPublished:true}),{version:1,patch:{isPublished:true}});
+  assert.deepEqual(management.parseProjectUpdate({version:2,liveUrl:null}),{version:2,patch:{liveUrl:null}});
+});
+test('public DTOs exclude internal media metadata and untrusted URLs', async () => {
+  const project={id:'private-db-id',publicKey:'work-test',slug:'work-test',title:'Example',description:null,displayLabel:'Label',coverAlt:'An image',liveUrl:null,githubUrl:null,sortOrder:0,publishedAt:'2026-12-04 00:00:00.000'};
+  globalThis.__dbRows=[{project,media:{publicPath:'/creative-portfolio-gallery/work-01.webp',storageKey:'private-storage-key',sha256:'private-hash'}},{project,media:{publicPath:'https://untrusted.test/private.png'}}];
+  const rows=await listPublicProjects();assert.equal(rows.length,1);assert.equal(rows[0].category,null);assert.equal(rows[0].liveUrl,null);
+  assert.ok(!JSON.stringify(rows).includes('private-'));assert.ok(!JSON.stringify(rows).includes('sha256'));
+});
+test('failed login lockouts preserve the active lock and serialize concurrent failures', async () => {
+  const originalDatabase=globalThis.__db;
+  const user={id:'lockout-test-user',email:'owner@example.invalid',passwordHash:await hashPassword('test-only-correct-password'),role:'owner',isActive:true,failedLoginCount:0,lockedUntil:null,lastLoginAt:null,updatedAt:null};
+  let rowLockTail=Promise.resolve(), insertedRows=0;
+  const dbTime=value=>new Date(value).toISOString().slice(0,23).replace('T',' ');
+  const applyUserUpdate=values=>{
+    let lockedUntil=values.lockedUntil;
+    if(lockedUntil&&typeof lockedUntil==='object'){
+      const statement=new MySqlDialect().sqlToQuery(lockedUntil).sql;
+      assert.match(statement,/DATE_ADD\(UTC_TIMESTAMP\(3\), INTERVAL 15 MINUTE\)/i);
+      lockedUntil=dbTime(Date.now()+15*60*1000);
+    }
+    Object.assign(user,values,{lockedUntil});
+  };
+  const selectBuilder=()=>({
+    from(){return this},
+    where(){return this},
+    limit(){return Promise.resolve([{...user}])},
+    for(){return Promise.resolve([{failedLoginCount:user.failedLoginCount,lockedUntil:user.lockedUntil}])},
+  });
+  globalThis.__db={
+    select(){return selectBuilder()},
+    transaction:async callback=>{
+      let releaseRowLock;
+      const tx={
+        select(){return{
+          from(){return this},
+          where(){return this},
+          for:async()=>{
+            const previous=rowLockTail;
+            rowLockTail=new Promise(resolve=>{releaseRowLock=resolve});
+            await previous;
+            return [{failedLoginCount:user.failedLoginCount,lockedUntil:user.lockedUntil}];
+          },
+        }},
+        update(table){assert.equal(table,adminUsers);return{set(values){return{where:async()=>applyUserUpdate(values)}}}},
+        insert(){return{values:async()=>{insertedRows++}}},
+      };
+      try{return await callback(tx)}finally{releaseRowLock?.()}
+    },
+  };
+  let attemptNumber=0;
+  const attempt=password=>admin.login(`lockout-attempt-${attemptNumber++}@example.invalid`,password);
+  const denied=()=>assert.rejects(attempt('incorrect-test-password'),error=>error.status===401&&error.message==='Invalid login.');
+  const assertActiveLock=lockedUntil=>{
+    const remaining=Date.parse(`${lockedUntil.replace(' ','T')}Z`)-Date.now();
+    assert.ok(remaining>14*60*1000&&remaining<=15*60*1000);
+  };
+  try{
+    for(let i=0;i<4;i++)await denied();
+    assert.equal(user.failedLoginCount,4);
+    assert.equal(user.lockedUntil,null);
+    await denied();
+    assert.equal(user.failedLoginCount,5);
+    const originalLock=user.lockedUntil;
+    assertActiveLock(originalLock);
+    await denied();
+    await denied();
+    assert.equal(user.failedLoginCount,5);
+    assert.equal(user.lockedUntil,originalLock);
+
+    user.failedLoginCount=4;
+    user.lockedUntil=null;
+    const concurrent=await Promise.all([attempt('incorrect-test-password').catch(error=>error),attempt('incorrect-test-password').catch(error=>error)]);
+    for(const result of concurrent)assert.equal(result.message,'Invalid login.');
+    assert.equal(user.failedLoginCount,5);
+    assertActiveLock(user.lockedUntil);
+
+    user.failedLoginCount=4;
+    user.lockedUntil=dbTime(Date.now()-1000);
+    await denied();
+    assert.equal(user.failedLoginCount,5);
+    assertActiveLock(user.lockedUntil);
+
+    user.failedLoginCount=5;
+    user.lockedUntil=dbTime(Date.now()-1000);
+    const result=await attempt('test-only-correct-password');
+    assert.equal(result.user.id,user.id);
+    assert.equal(user.failedLoginCount,0);
+    assert.equal(user.lockedUntil,null);
+    assert.ok(user.lastLoginAt);
+    assert.equal(insertedRows,2);
+  }finally{
+    globalThis.__db=originalDatabase;
+  }
+});

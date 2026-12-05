@@ -1,31 +1,60 @@
 ﻿import "server-only";
 
-import { unstable_cache } from "next/cache.js";
-import { createPublicDataClient } from "@/lib/supabase/server";
-import { PublishedVisualRepository } from "./repositories/published-visuals";
-import { createPortfolioServices } from "./services/index";
+import { cacheLife, cacheTag } from "next/cache.js";
+import { repositorySettings, repositoryVisuals } from "./local-content";
 
 import { publicThemeTag, publicProcessColorsTag, publicEmailTag, publicVisualsTag } from "./cache-tags";
 export { publicThemeTag, publicProcessColorsTag, publicEmailTag, publicVisualsTag } from "./cache-tags";
 
-// Only public, stable values are cached. Signed URLs and authenticated clients never enter these caches.
-const readAppearance = () => createPortfolioServices().settings.getPublicAppearance();
-export const getPublicTheme = unstable_cache(async () => {
+// Preserve the existing public reader interface using repository-owned values.
+const readAppearance = async () => repositorySettings;
+
+export async function getPublishedSettings() {
+  "use cache";
+  cacheLife({ stale: Infinity, revalidate: Infinity, expire: Infinity });
+  cacheTag(publicThemeTag, publicProcessColorsTag, publicEmailTag);
+
   const appearance = await readAppearance();
   const { primaryColor, secondaryColor, backgroundColor, textColor, accentColor, mutedTextColor, surfaceColor } = appearance;
-  return { design: "design" in appearance ? appearance.design : "og" as const, primaryColor, secondaryColor, backgroundColor, textColor, accentColor, mutedTextColor, surfaceColor };
-}, ["published-theme-v1"], { tags: [publicThemeTag], revalidate: false });
-export const getPublicProcessColors = unstable_cache(async () => {
-  const appearance = await readAppearance();
-  return "processColors" in appearance ? appearance.processColors : {};
-}, ["published-process-colors-v1"], { tags: [publicProcessColorsTag], revalidate: false });
-export const getPublicEmail = unstable_cache(async () => (await readAppearance()).publicEmail,
-  ["published-email-v1"], { tags: [publicEmailTag], revalidate: false });
-export const getPublicVisualManifest = unstable_cache(
-  () => new PublishedVisualRepository(createPublicDataClient()).list(),
-  ["published-visual-manifest-v2"] /* v2: keyed by public slot ids */, { tags: [publicVisualsTag], revalidate: false },
-);
-export async function getPublishedSettings() {
-  const [theme, processColors, publicEmail] = await Promise.all([getPublicTheme(), getPublicProcessColors(), getPublicEmail()]);
-  return { ...theme, processColors, publicEmail };
+  return {
+    design: "design" in appearance ? appearance.design : "og" as const,
+    primaryColor,
+    secondaryColor,
+    backgroundColor,
+    textColor,
+    accentColor,
+    mutedTextColor,
+    surfaceColor,
+    processColors: "processColors" in appearance ? appearance.processColors : {},
+    publicEmail: appearance.publicEmail,
+  };
+}
+
+export async function getPublicTheme() {
+  const settings = await getPublishedSettings();
+  return {
+    design: settings.design,
+    primaryColor: settings.primaryColor,
+    secondaryColor: settings.secondaryColor,
+    backgroundColor: settings.backgroundColor,
+    textColor: settings.textColor,
+    accentColor: settings.accentColor,
+    mutedTextColor: settings.mutedTextColor,
+    surfaceColor: settings.surfaceColor,
+  };
+}
+
+export async function getPublicProcessColors() {
+  return (await getPublishedSettings()).processColors;
+}
+
+export async function getPublicEmail() {
+  return (await getPublishedSettings()).publicEmail;
+}
+
+export async function getPublicVisualManifest() {
+  "use cache";
+  cacheLife({ stale: Infinity, revalidate: Infinity, expire: Infinity });
+  cacheTag(publicVisualsTag);
+  return repositoryVisuals;
 }

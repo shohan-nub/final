@@ -5,6 +5,7 @@ export type Project = {
   slug: string;
   title: string;
   description: string | null;
+  displayLabel?: string | null;
   technologies: string[];
   category: ProjectCategory | null;
   cover: { altText: string | null; url: string | null } | null;

@@ -1,0 +1,28 @@
+import { readFileSync } from "node:fs";
+import type { ConnectionOptions } from "mysql2";
+
+// Node-only configuration. Never export a credential object to a public response.
+export function getDatabaseConfig(): ConnectionOptions {
+  const required = ["DB_HOST", "DB_PORT", "DB_USER", "DB_PASSWORD", "DB_NAME"] as const;
+  const missing = required.filter(name => !process.env[name]);
+  if (missing.length) throw new Error("Missing database configuration names: " + missing.join(", "));
+  const port = Number(process.env.DB_PORT);
+  if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error("Invalid DB_PORT configuration.");
+  const ca = process.env.DB_SSL_CA_FILE ? readFileSync(process.env.DB_SSL_CA_FILE, "utf8") : undefined;
+  return {
+    host: process.env.DB_HOST!.trim(),
+    port,
+    user: process.env.DB_USER!.trim(),
+    password: process.env.DB_PASSWORD!,
+    database: process.env.DB_NAME!.trim(),
+    connectTimeout: 15000,
+    charset: "utf8mb4",
+    timezone: "Z",
+    supportBigNumbers: true,
+    bigNumberStrings: true,
+    dateStrings: true,
+    multipleStatements: false,
+    enableKeepAlive: true,
+    ssl: { rejectUnauthorized: true, verifyIdentity: true, minVersion: "TLSv1.2", ...(ca ? { ca } : {}) },
+  };
+}

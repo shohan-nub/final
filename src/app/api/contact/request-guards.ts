@@ -1,6 +1,6 @@
 import "server-only";
 
-import { createHmac } from "node:crypto";
+import { createHmac, randomBytes } from "node:crypto";
 import { isIP } from "node:net";
 
 export const maxInquiryBytes = 32_768;
@@ -66,27 +66,11 @@ export function consumeLocalContactLimit(emailKey: string, identity: string | nu
   return true;
 }
 
+// Counters and their salt are process-local. Restarts reset limits, and multiple
+// instances do not share counters. No database credential is needed for delivery.
+const contactLimitSecret = process.env.CONTACT_RATE_LIMIT_SECRET?.trim() || randomBytes(32).toString("hex");
+
 export async function allowContactInquiry(request: Request, email: string) {
-  const production = process.env.NODE_ENV === "production";
-  const secret = process.env.SUPABASE_SECRET_KEY?.trim();
-  const url = process.env.SUPABASE_URL?.trim();
-  if (production && (!secret || !url || !URL.canParse(url) || new URL(url).protocol !== "https:"))
-    throw new InquiryRequestError(503, "Project inquiries are temporarily unavailable.");
-  const keys = contactRateKeys(email, trustedContactAddress(request.headers), secret || "local-development-only");
-  if (!production) return consumeLocalContactLimit(keys.email, keys.identity);
-  try {
-    // This server-only RPC owns technical counters, never portfolio management data.
-    // The migration grants execution only to the server role and uses SECURITY INVOKER.
-    const response = await fetch(new URL("/rest/v1/rpc/consume_contact_rate_limit", url), {
-      method: "POST", cache: "no-store", signal: AbortSignal.timeout(5000),
-      headers: { apikey: secret!, "Content-Type": "application/json" },
-      body: JSON.stringify({ p_email: keys.email, p_identity: keys.identity }),
-    });
-    if (!response.ok) throw new Error("Contact limiter unavailable");
-    const allowed: unknown = await response.json();
-    if (typeof allowed !== "boolean") throw new Error("Invalid limiter response");
-    return allowed;
-  } catch {
-    throw new InquiryRequestError(503, "Project inquiries are temporarily unavailable.");
-  }
+  const keys = contactRateKeys(email, trustedContactAddress(request.headers), contactLimitSecret);
+  return consumeLocalContactLimit(keys.email, keys.identity);
 }

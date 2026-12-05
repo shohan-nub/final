@@ -1,16 +1,19 @@
 import type { Metadata } from "next";
 import { Playfair_Display, Space_Grotesk } from "next/font/google";
+import { connection } from "next/server";
+import { Suspense, type CSSProperties, type ReactNode } from "react";
 import OpeningLoader from "./components/OpeningLoader";
 import PublicSiteSettings from "./components/PublicSiteSettings";
 import { isVercelPreview, siteName, siteOrigin } from "./site-metadata";
 import { getPublishedSettings } from "@/lib/portfolio/public-cache";
 import { colorKeys, defaultThemeColors, isDarkBackground, parseThemeColors, themeVariables } from "@/lib/portfolio/theme";
-import type { CSSProperties } from "react";
 import { organizationDescription } from "@/lib/site-config";
 import WebMcpRegistration from "./webmcp";
 import "./globals.css";
 
 const defaultDescription = organizationDescription;
+const defaultStyle = { ...Object.fromEntries(colorKeys.map(key => [themeVariables[key], defaultThemeColors[key]])),
+  "--theme-on-secondary": isDarkBackground(defaultThemeColors.secondaryColor) ? "#fff" : "#000" } as CSSProperties;
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
@@ -52,21 +55,28 @@ export const metadata: Metadata = {
   manifest: "/site.webmanifest",
 };
 
-export default async function RootLayout({ children }: LayoutProps<"/">) {
+async function PublishedTheme({ children }: { children: ReactNode }) {
+  await connection();
   const settings = await getPublishedSettings();
   const colors = parseThemeColors(settings);
   if (!colors) throw new Error("Published theme settings are invalid.");
-  const style = { ...Object.fromEntries(colorKeys.map(key => [themeVariables[key], colors[key]])),
-    "--theme-on-secondary": isDarkBackground(colors.secondaryColor) ? "#fff" : "#000" } as CSSProperties;
+  return <PublicSiteSettings initialSettings={settings}>{children}</PublicSiteSettings>;
+}
+
+function DefaultTheme({ children }: { children: ReactNode }) {
+  return <PublicSiteSettings initialSettings={null}>{children}</PublicSiteSettings>;
+}
+
+export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" data-og-theme={settings?.design !== "modern" ? "" : undefined}
-      data-custom-site-theme={colorKeys.some(key => colors[key] !== defaultThemeColors[key]) ? "" : undefined}
-      data-dark-site-theme={isDarkBackground(colors.backgroundColor) ? "" : undefined} style={style}
+    <html lang="en" data-og-theme="" data-dark-site-theme={isDarkBackground(defaultThemeColors.backgroundColor) ? "" : undefined} style={defaultStyle}
       className={`${spaceGrotesk.variable} ${playfairDisplay.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
         <OpeningLoader />
         <WebMcpRegistration />
-        <PublicSiteSettings initialSettings={settings}>{children}</PublicSiteSettings>
+        <Suspense fallback={<DefaultTheme>{children}</DefaultTheme>}>
+          <PublishedTheme>{children}</PublishedTheme>
+        </Suspense>
       </body>
     </html>
   );

@@ -1,6 +1,5 @@
-import { publicRead } from "@/lib/portfolio/http";
-import { createPortfolioServices } from "@/lib/portfolio/services";
+import { unavailableCatalog } from "@/lib/portfolio/http";
 
 export function GET() {
-  return publicRead(() => createPortfolioServices().categories.list());
+  return unavailableCatalog();
 }

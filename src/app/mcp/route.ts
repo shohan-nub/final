@@ -1,7 +1,8 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import { z } from "zod/v4";
-import { getBusinessProfile, getContactInformation, getDevelopmentProcess, mcpServerDescription, mcpServerName, mcpServerVersion, publicPortfolioData, publicServiceData } from "@/lib/public-agent-data";
+import { getBusinessProfile, getContactInformation, getDevelopmentProcess, mcpServerDescription, mcpServerName, mcpServerVersion, agentPortfolio, publicServiceData } from "@/lib/public-agent-data";
+import { getPublicContent } from "@/lib/backend/catalog";
 
 const emptyInput = z.object({}).strict();
 const readOnlyAnnotations = { readOnlyHint: true, destructiveHint: false, openWorldHint: false } as const;
@@ -65,7 +66,7 @@ function makeServer() {
     annotations: readOnlyAnnotations,
   }, async (_input, extra) => {
     extra.signal?.throwIfAborted();
-    return { content: [{ type: "text", text: JSON.stringify(publicPortfolioData) }] };
+    return { content: [{ type: "text", text: JSON.stringify(agentPortfolio((await getPublicContent()).projects)) }] };
   });
 
   server.registerTool("get_contact_info", {

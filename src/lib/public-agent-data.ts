@@ -1,4 +1,4 @@
-import { projects } from "@/app/components/project-gallery-data";
+import type { Project } from "@/lib/portfolio/types";
 import { services } from "@/app/services-data";
 import { deliveryProcess } from "@/app/service-pages";
 import { canonicalUrl, indexableRoutes } from "@/app/site-metadata";
@@ -19,13 +19,9 @@ export function getDevelopmentProcess() {
   return deliveryProcess.map(step => ({ title: step.title, description: step.copy }));
 }
 
-export const publicPortfolioData = projects.map(project => ({
-  slug: project.key,
-  title: project.title,
-  category: project.category,
-  description: project.alt,
-  image: new URL(project.src, canonicalUrl("/")).href,
-}));
+export function agentPortfolio(projects: Project[]) {
+  return projects.map(project => ({ slug: project.slug, title: project.title, category: project.displayLabel ?? "", description: project.description ?? project.cover?.altText ?? "", image: new URL(project.cover!.url!, canonicalUrl("/")).href, ...(project.liveUrl ? { liveUrl: project.liveUrl } : {}), ...(project.githubUrl ? { githubUrl: project.githubUrl } : {}) }));
+}
 
 export function getBusinessProfile() {
   return {

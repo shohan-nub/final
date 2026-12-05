@@ -1,7 +1,8 @@
 "use client";
 
 import { useWebMCP } from "use-webmcp-tool";
-import { getBusinessProfile, getContactInformation, getDevelopmentProcess, publicPortfolioData, publicServiceData } from "@/lib/public-agent-data";
+import { getBusinessProfile, getContactInformation, getDevelopmentProcess, agentPortfolio, publicServiceData } from "@/lib/public-agent-data";
+import type { ApiResponse, Project } from "@/lib/portfolio/types";
 
 type EmptyInput = Record<string, never>;
 
@@ -35,7 +36,13 @@ export default function WebMcpRegistration() {
   // and aborts registration on cleanup. Unsupported browsers are no-ops.
   usePublicTool("get_business_info", "Returns verified public information about SparkLab.", getBusinessProfile);
   usePublicTool("get_services", "Lists SparkLab's public services and starting prices.", () => publicServiceData);
-  usePublicTool("get_portfolio_projects", "Lists SparkLab's public portfolio gallery entries.", () => publicPortfolioData);
+  usePublicTool("get_portfolio_projects", "Lists SparkLab's public portfolio gallery entries.", async () => {
+    try {
+      const response = await fetch("/api/projects", { cache: "no-store" });
+      const payload: ApiResponse<Project[]> = await response.json();
+      return response.ok && payload.success ? agentPortfolio(payload.data) : [];
+    } catch { return []; }
+  });
   usePublicTool("get_contact_info", "Returns verified public ways to contact SparkLab.", getContactInformation);
   usePublicTool("get_development_process", "Returns SparkLab's public development process.", getDevelopmentProcess);
 

@@ -47,7 +47,14 @@ check("Office address string", officeAddress, { visible: allText, "llms-full": l
 // Forbidden strings anywhere in served output.
 const served = { pages: Object.values(html).join(" "), llms: llms + llmsFull, robots: await get("/robots.txt"), sitemap: await get("/sitemap.xml"),
   // Public JSON APIs the browser can call (the raw HTML above already includes the RSC payload).
-  api: (await Promise.all(["/api/site-visuals", "/api/projects", "/api/categories", "/api/settings"].map(get))).join(" ") };
+  api: (await Promise.all(["/api/site-visuals", "/api/projects", "/api/categories", "/api/settings"].map(async path => {
+    const response = await fetch(base + path);
+    const body = await response.text();
+    const unavailable = path === "/api/categories";
+    if (response.status !== (unavailable ? 503 : 200)) throw new Error(`${path}: unexpected compatibility status ${response.status}`);
+    if (unavailable && JSON.parse(body).error?.code !== "DATA_UNAVAILABLE") throw new Error(`${path}: missing explicit unavailable contract`);
+    return body;
+  }))).join(" ") };
 const forbidden = ["vercel.app", "localhost", "127.0.0.1", "Dhaka-based", "based in Dhaka", "Fazle", "Shohan", "lorem", "$30,000", "$32,000", "$2,000–$", "$2,500–$", "$4,000–$", "$5,000–$", "under $2,000", "Typical project range", "aggregateRating", "\"Review\""];
 for (const term of forbidden) {
   const hits = Object.entries(served).filter(([, body]) => body.toLowerCase().includes(term.toLowerCase())).map(([name]) => name);

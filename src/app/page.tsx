@@ -1,4 +1,5 @@
-import { cacheLife } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
+import { getPublicContent } from "@/lib/backend/catalog";
 import Link from "next/link";
 import { pageMetadata, siteName } from "./site-metadata";
 import { JsonLd, faqEntity, siteEntities } from "./entity-structured-data";
@@ -15,12 +16,13 @@ import { FlipWords } from "./components/motion-brew/flip-words";
 import { BackspaceText } from "./components/motion-brew/backspace-text";
 import HeroVoicePrompt from "./components/HeroVoicePrompt";
 import { HeroBookingButton, HomeSiteNav } from "./components/HomeHeroControls";
-import { ConsultationPhrases, OverviewVideo, ProjectShowreel } from "./components/HomeMedia";
+import { ConsultationPhrases, OverviewVideo, ProjectShowreel, AiBackgroundVideo, ServiceDevelopmentBackgroundVideo } from "./components/HomeMedia";
 import MapMotion from "./components/MapMotion";
 import MapParticles from "./components/MapParticles";
 import AnimatedText from "./components/AnimatedText";
 import HomepageMotion from "./components/HomepageMotion";
 import VisualAssetsProvider from "./components/VisualAssets";
+import consultationStyles from "./components/ConsultationVisual.module.css";
 import serviceStyles from "./components/ServiceOverview.module.css";
 
 const mapRoutes = [
@@ -97,14 +99,16 @@ export default async function Home() {
   "use cache";
   // Static homepage content changes with a deployment; public database metadata
   // uses its own on-demand tags. Signed media URLs stay outside this cache.
-  cacheLife({ stale: Infinity, revalidate: Infinity, expire: Infinity });
+  cacheLife({ stale: 300, revalidate: 30, expire: 300 });
+  cacheTag("mysql-public-content");
+  const content = await getPublicContent();
 
   return (
     <>
     <script dangerouslySetInnerHTML={{ __html: homeBootstrap }} />
     <JsonLd data={siteEntities} />
     <JsonLd data={faqEntity(homeQuestions)} />
-    <HomepageMotion><VisualAssetsProvider><main data-public-site>
+    <HomepageMotion><VisualAssetsProvider initialProjects={content.projects} initialVisuals={content.visuals}><main data-public-site>
       <section className="hero" id="discover" aria-label={`${siteName} digital studio`}>
         <HomeSiteNav />
         <div className="hero-content">
@@ -125,10 +129,12 @@ export default async function Home() {
         </header>
         <div className="service-overview-grid" data-home-reveal-group>
           <article className="service-overview-card service-overview-dark" data-home-reveal>
+            <AiBackgroundVideo />
             <span className="service-overview-number">01</span>
             <div><h3>AI &amp; Intelligent Automation</h3><p>We build AI agents and automated workflows, assistants, and integrations that route inquiries and sync records across tools.</p></div>
           </article>
           <article className="service-overview-card service-overview-orange" data-home-reveal>
+            <ServiceDevelopmentBackgroundVideo />
             <span className="service-overview-number">02</span>
             <div><h3>Web, Software &amp; Mobile Development</h3><p>We design and develop websites, custom web applications for business operations, iOS and Android apps, and software tailored to your business.</p></div>
           </article>
@@ -142,7 +148,7 @@ export default async function Home() {
         <div className="text-marquee-track" aria-hidden="true">{[0, 1].map((copy) => <div className="text-marquee-sequence" key={copy}>{heroMarqueePhrases.map((phrase) => <span className="marquee-phrase" key={phrase}>{phrase}<i>✳</i></span>)}</div>)}</div>
       </div>
       <section className="consultation-section section-pad" data-home-reveal aria-labelledby="consultation-heading">
-        <div className="consultation-panel">
+        <div className={`consultation-panel ${consultationStyles.panel}`}>
         <div className="consultation-copy">
           <AnimatedText as="h2" id="consultation-heading" label="What Would You Like to Build or Automate?">What Would You Like to Build or Automate?</AnimatedText>
           <p>Bring a product idea or a task your team repeats. <Link href="/contact#project-inquiry" prefetch={false} style={{ textDecoration: "underline" }}>Send a project brief</Link> or book a free consultation to discuss what to build first.</p>

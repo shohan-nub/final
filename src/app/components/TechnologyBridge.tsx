@@ -11,7 +11,7 @@ export type TechnologyBrand = {
 export function TechnologyBridge({
   technologies,
   accent = "#FF781E",
-  logoDirectory = "https://cdn.jsdelivr.net/gh/gilbarbara/logos@master/logos",
+  logoDirectory = "/service-technology-logos",
   particles = 18,
 }: {
   technologies: readonly TechnologyBrand[];

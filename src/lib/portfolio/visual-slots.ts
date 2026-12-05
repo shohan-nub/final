@@ -15,6 +15,7 @@ export const carouselSlot = (image: string) => "visibility-" + image.replace(/\.
 export const bookingPortraitSlot = "booking-portrait";
 export const bookingPortraitPath = "/Confident Studio Portrait with Orange Emblem .png";
 export const showreelSlot = "creative-showreel";
+export const aiBackgroundSlot = "services-ai-background";
 export const overviewVideoSlot = "services-overview-loop";
 
 export const visualSlots: readonly VisualSlot[] = [
@@ -23,6 +24,7 @@ export const visualSlots: readonly VisualSlot[] = [
     kind: "image" as const, defaultUrl: project.src, projectSlug: project.key, alt: project.alt,
   })),
   { id: showreelSlot, label: "Creative showreel", section: "video", kind: "video", defaultUrl: "/card5.mp4" },
+  { id: aiBackgroundSlot, label: "AI card background", section: "video", kind: "video", defaultUrl: "" },
   { id: overviewVideoSlot, label: "Service overview loop", section: "video", kind: "video", defaultUrl: "/creative-loop.mp4" },
   { id: bookingPortraitSlot, label: "Booking portrait", section: "booking", kind: "image", defaultUrl: bookingPortraitPath,
     alt: "Studio portrait of a person wearing a black blazer and a shirt with the orange SparkLab emblem" },

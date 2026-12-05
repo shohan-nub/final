@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "mysql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "5",
+      "when": 1796380360095,
+      "tag": "0000_portfolio_backend",
+      "breakpoints": true
+    }
+  ]
+}

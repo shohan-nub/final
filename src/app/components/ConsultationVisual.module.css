@@ -1,0 +1,76 @@
+.panel:global(.consultation-panel) {
+  --scene-scale: 1.72;
+  --scene-layout-scale: 1.5;
+  --scene-size: calc(180px * var(--scene-layout-scale));
+  width: calc(100% + 8vw);
+  margin-inline: -4vw;
+  grid-template-areas: "copy phrases visual";
+  grid-template-columns: minmax(0, 1fr) minmax(max-content, 1fr) var(--scene-size);
+  gap: 16px;
+  min-height: 660px;
+  padding: clamp(36px, 4vw, 64px) clamp(24px, 2vw, 48px);
+}
+
+.panel > :global(.consultation-copy) { grid-area: copy; }
+.phrases { grid-area: phrases; }
+.phrases :global(.consultation-phrase) { justify-content: center; }
+
+@media (min-width: 1281px) {
+  .phrases { transform: translateX(-16px); }
+}
+
+.stage {
+  grid-area: visual;
+  width: var(--scene-size);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  justify-self: center;
+  color: #101b36;
+  pointer-events: none;
+}
+
+/* Scale the component's native canvas as a unit, including its fixed-size details. */
+.frame {
+  width: 180px;
+  height: 180px;
+  display: grid;
+  align-content: center;
+  transform: scale(var(--scene-scale));
+}
+
+@media (min-width: 1500px) {
+  .panel:global(.consultation-panel) {
+    --scene-scale: 1.9;
+    --scene-layout-scale: 1.75;
+  }
+}
+
+@media (max-width: 1280px) {
+  .panel:global(.consultation-panel) {
+    --scene-scale: 1.62;
+    grid-template-areas: "copy phrases" "copy visual";
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 12px 20px;
+    min-height: 0;
+    padding: clamp(36px, 4vw, 64px);
+  }
+}
+
+@media (max-width: 900px) {
+  .panel:global(.consultation-panel) { width: auto; margin-inline: 0; padding: 36px; }
+}
+
+@media (max-width: 700px) {
+  .panel:global(.consultation-panel) {
+    --scene-scale: 1.48;
+    --scene-layout-scale: 1.45;
+    grid-template-areas: "copy" "phrases" "visual";
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+}
+
+@media (max-width: 640px) {
+  .panel:global(.consultation-panel) { padding: 28px; }
+}

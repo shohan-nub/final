@@ -1,10 +1,54 @@
 "use client";
 
 import { type TransitionEvent, useEffect, useRef, useState } from "react";
+import serviceStyles from "./ServiceOverview.module.css";
+import ConsultationVisual from "./ConsultationVisual";
+import consultationStyles from "./ConsultationVisual.module.css";
 import soundStyles from "./ShowreelSound.module.css";
 import { useViewportVideo, type VideoState } from "./useViewportVideo";
-import { showreelSlot } from "@/lib/portfolio/visual-slots";
+import { showreelSlot, overviewVideoSlot, aiBackgroundSlot } from "@/lib/portfolio/visual-slots";
 import { useVisualAssets, useVisualAssetsReady } from "./VisualAssets";
+
+const serviceDevelopmentBackgroundUrl = "/media/uploads/102fb2bc-2b0a-47eb-a4b8-bc10a9739f4b/83d6c58e-0b91-4c59-953b-f0aa4eb710d3.mp4";
+
+export function AiBackgroundVideo() {
+  const video = useRef<HTMLVideoElement>(null);
+  const source = useVisualAssets()[aiBackgroundSlot]?.url;
+  useEffect(() => {
+    const media = video.current;
+    if (!media || !source) return;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let visible = true;
+    const sync = () => {
+      if (motion.matches || !visible || document.hidden) { media.pause(); if (motion.matches) { media.removeAttribute("src"); media.load(); } return; }
+      if (media.getAttribute("src") !== source) { media.src = source; media.load(); }
+      void media.play().catch(() => {});
+    };
+    const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); }, { threshold: .1 });
+    observer.observe(media); sync(); motion.addEventListener("change", sync); document.addEventListener("visibilitychange", sync);
+    return () => { observer.disconnect(); motion.removeEventListener("change", sync); document.removeEventListener("visibilitychange", sync); media.pause(); };
+  }, [source]);
+  return source ? <video ref={video} className={serviceStyles.aiBackgroundVideo} muted loop playsInline preload="none" aria-hidden="true" /> : null;
+}
+
+export function ServiceDevelopmentBackgroundVideo() {
+  const video = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const media = video.current;
+    if (!media) return;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let visible = true;
+    const sync = () => {
+      if (motion.matches || !visible || document.hidden) { media.pause(); if (motion.matches) { media.removeAttribute("src"); media.load(); } return; }
+      if (media.getAttribute("src") !== serviceDevelopmentBackgroundUrl) { media.src = serviceDevelopmentBackgroundUrl; media.load(); }
+      void media.play().catch(() => {});
+    };
+    const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); }, { threshold: .1 });
+    observer.observe(media); sync(); motion.addEventListener("change", sync); document.addEventListener("visibilitychange", sync);
+    return () => { observer.disconnect(); motion.removeEventListener("change", sync); document.removeEventListener("visibilitychange", sync); media.pause(); };
+  }, []);
+  return <video ref={video} className={serviceStyles.developmentBackgroundVideo} muted loop playsInline preload="none" aria-hidden="true" />;
+}
 
 function VideoStatus({ state, retry, autoplayBlocked, play }: { state: VideoState; retry: () => void; autoplayBlocked?: boolean; play?: () => void }) {
   if (state === "ready" && !autoplayBlocked) return null;
@@ -113,7 +157,8 @@ export function ProjectShowreel() {
 
 export function OverviewVideo() {
   const video = useRef<HTMLVideoElement>(null);
-  const { state, retry, togglePlayback, autoplayBlocked } = useViewportVideo(video, "/creative-loop.mp4", true, "/creative-loop.mp4");
+  const source = useVisualAssets()[overviewVideoSlot]?.url ?? "/creative-loop.mp4";
+  const { state, retry, togglePlayback, autoplayBlocked } = useViewportVideo(video, source, true, "/creative-loop.mp4");
 
   return <><video ref={video} muted loop playsInline preload="metadata" aria-hidden="true" />
     <VideoStatus state={state} retry={retry} autoplayBlocked={autoplayBlocked} play={() => { void togglePlayback.current().catch(() => {}); }} /></>;
@@ -125,16 +170,18 @@ export function ConsultationPhrases() {
   const viewport = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(consultationPhrases.length);
   const [animate, setAnimate] = useState(true);
+  const [presentation, setPresentation] = useState({ visible: false, still: true });
 
   useEffect(() => {
     const node = viewport.current;
     if (!node) return;
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
     let timer: ReturnType<typeof setInterval> | undefined;
-    let visible = false;
+    let visible = true;
     const syncMotion = () => {
+      setPresentation({ visible: visible && !document.hidden, still: media.matches });
       if (timer) clearInterval(timer);
-      if (visible && !document.hidden && !media.matches) timer = setInterval(() => setActive((value) => value + 1), 2700);
+      if (visible && !document.hidden && !media.matches) timer = setInterval(() => setActive((value) => value + 1), 3000);
     };
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
@@ -158,10 +205,10 @@ export function ConsultationPhrases() {
     requestAnimationFrame(() => requestAnimationFrame(() => setAnimate(true)));
   };
 
-  return <div ref={viewport} className="consultation-phrases">
+  return <><ConsultationVisual active={active} {...presentation} /><div ref={viewport} className={`consultation-phrases ${consultationStyles.phrases}`}>
     <span className="sr-only">{consultationPhrases.join(", ")}</span>
     <div className="consultation-phrases-track" aria-hidden="true" onTransitionEnd={handleTransitionEnd} style={{ transform: `translateY(${(2 - active) / (consultationPhrases.length * 3) * 100}%)`, transition: animate ? undefined : "none" }}>
       {[0, 1, 2].flatMap((copy) => consultationPhrases.map((phrase, index) => <div key={`${copy}-${phrase}`} className={`consultation-phrase${copy * consultationPhrases.length + index === active ? " is-active" : ""}`}>{phrase}</div>))}
     </div>
-  </div>;
+  </div></>;
 }

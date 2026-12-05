@@ -43,3 +43,6 @@ yarn-error.log*
 next-env.d.ts
 
 /test-artifacts/
+
+# Development uploads and persistence probes (never deployment assets)
+/.local-media/
