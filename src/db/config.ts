@@ -5,9 +5,9 @@ import type { ConnectionOptions } from "mysql2";
 export function getDatabaseConfig(): ConnectionOptions {
   const required = ["DB_HOST", "DB_PORT", "DB_USER", "DB_PASSWORD", "DB_NAME"] as const;
   const missing = required.filter(name => !process.env[name]);
-  if (missing.length) throw new Error("Missing database configuration names: " + missing.join(", "));
+  if (missing.length) throw Object.assign(new Error("Missing database configuration names: " + missing.join(", ")), { code: "DB_CONFIG_MISSING" });
   const port = Number(process.env.DB_PORT);
-  if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error("Invalid DB_PORT configuration.");
+  if (!Number.isInteger(port) || port < 1 || port > 65535) throw Object.assign(new Error("Invalid DB_PORT configuration."), { code: "DB_PORT_INVALID" });
   const ca = process.env.DB_SSL_CA_FILE ? readFileSync(process.env.DB_SSL_CA_FILE, "utf8") : undefined;
   return {
     host: process.env.DB_HOST!.trim(),

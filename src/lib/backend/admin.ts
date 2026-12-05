@@ -6,6 +6,8 @@ import { getDatabase } from "@/db";
 import { adminSessions, adminUsers, auditLogs } from "@/db/schema";
 import { hashPassword, verifyPassword } from "@/db/passwords";
 
+import type { LoginStage } from "./login-diagnostics";
+
 export const sessionCookie = "portfolio_admin_session";
 export const nowSql = () => new Date().toISOString().slice(0, 23).replace("T", " ");
 export const tokenHash = (token: string) => createHash("sha256").update(token).digest("hex");
@@ -71,7 +73,8 @@ async function recordFailedLogin(userId: string) {
 const attempts = new Map<string, { until: number; count: number }>();
 let globalWindow = { until: 0, count: 0 };
 let dummy: Promise<string> | undefined;
-export async function login(email: string, password: string) {
+export async function login(email: string, password: string, mark?: (stage: LoginStage) => void) {
+  mark?.("login.rate_limit");
   const now = Date.now();
   for (const [key, item] of attempts) if (item.until < now) attempts.delete(key);
   if (globalWindow.until < now) globalWindow = { until: now + 60000, count: 0 };
@@ -79,18 +82,29 @@ export async function login(email: string, password: string) {
   const key = tokenHash(email); const bucket = attempts.get(key) ?? { until: now + 900000, count: 0 };
   attempts.set(key, bucket);
   if (++bucket.count > 5) throw new AdminError(429, "Please try again later.");
-  const [user] = await getDatabase().select().from(adminUsers).where(eq(adminUsers.email, email)).limit(1);
+  mark?.("login.database_init");
+  const db = getDatabase();
+  mark?.("login.user_lookup");
+  const [user] = await db.select().from(adminUsers).where(eq(adminUsers.email, email)).limit(1);
+  mark?.("login.password_verify");
   const encoded = user?.passwordHash ?? await (dummy ??= hashPassword(randomBytes(32).toString("hex")));
   const valid = await verifyPassword(password, encoded);
   if (!user || !user.isActive || (user.lockedUntil && user.lockedUntil > nowSql()) || !valid) {
+    mark?.("login.failed_attempt");
     if (user && !valid) await recordFailedLogin(user.id);
     throw new AdminError(401, "Invalid login.");
   }
+  mark?.("login.token_create");
   const token = randomBytes(32).toString("hex"), csrf = csrfFor(token);
+  mark?.("login.transaction_begin");
   await getDatabase().transaction(async tx => {
+    mark?.("login.account_update");
     await tx.update(adminUsers).set({ failedLoginCount: 0, lockedUntil: null, lastLoginAt: nowSql(), updatedAt: nowSql() }).where(eq(adminUsers.id, user.id));
+    mark?.("login.session_insert");
     await tx.insert(adminSessions).values({ id: randomUUID(), userId: user.id, tokenHash: tokenHash(token), csrfHash: tokenHash(csrf), expiresAt: new Date(now + 8 * 3600000).toISOString().slice(0, 23).replace("T", " ") });
+    mark?.("login.audit_insert");
     await tx.insert(auditLogs).values({ id: randomUUID(), actorId: user.id, action: "auth.login", entityType: "admin_session" });
+    mark?.("login.transaction_finish");
   });
   return { token, csrf, user: { id: user.id, email: user.email, role: user.role } };
 }

@@ -183,3 +183,30 @@ test('failed login lockouts preserve the active lock and serialize concurrent fa
     globalThis.__db=originalDatabase;
   }
 });
+
+test('login 503 logs only allowlisted classifications and preserves its public response', async t => {
+  const { POST } = await import('../src/app/api/admin/auth/login/route.ts');
+  const previous = globalThis.__db;
+  const logs = t.mock.method(console, 'error', () => {});
+  const request = () => new Request('https://example.test/api/admin/auth/login', {
+    method: 'POST',
+    headers: { origin: 'https://example.test', 'content-type': 'application/json' },
+    body: JSON.stringify({ email: 'diagnostic@example.invalid', password: 'sensitive-test-value' }),
+  });
+  const driver = Object.assign(new Error('sensitive driver message'), { code: 'ECONNREFUSED' });
+  globalThis.__db = { select() { throw new Error('sensitive query and parameters', { cause: driver }); } };
+  try {
+    const response = await POST(request());
+    assert.equal(response.status, 503);
+    assert.deepEqual(await response.json(), { success:false, error:{ code:'BACKEND_UNAVAILABLE', message:'The backend is temporarily unavailable.' } });
+    assert.deepEqual(logs.mock.calls[0].arguments, [{stage:'login.user_lookup',errorName:'Error',code:'ECONNREFUSED'}]);
+    driver.name = 'sensitive error name';
+    driver.code = 'sensitive driver code';
+    driver.cause = driver;
+    await POST(request());
+    assert.deepEqual(logs.mock.calls[1].arguments, [{stage:'login.user_lookup',errorName:'Error',code:'UNCLASSIFIED'}]);
+    const rejected = await POST(new Request('https://example.test/api/admin/auth/login', {method:'POST'}));
+    assert.equal(rejected.status, 403);
+    assert.equal(logs.mock.calls.length, 2);
+  } finally { globalThis.__db = previous; }
+});
