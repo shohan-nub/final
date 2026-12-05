@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { rootCertificates } from 'node:tls';
 import { registerHooks } from 'node:module';
-import { extname } from 'node:path';
+import { extname, join } from 'node:path';
 import test from 'node:test';
 import ts from 'typescript';
 import { EventEmitter } from 'node:events';
@@ -51,15 +53,33 @@ test('passwords are independently salted, verified and reject malformed/incorrec
   assert.equal(await verifyPassword('wrong-password', first), false);
   assert.equal(await verifyPassword('anything', 'scrypt$1$1$1$x$x'), false);
 });
-test('database configuration enforces TLS, hostname verification and no multiple statements', () => {
-  const names = ['DB_HOST','DB_PORT','DB_USER','DB_PASSWORD','DB_NAME'];
-  const previous = Object.fromEntries(names.map(k => [k, process.env[k]]));
+test('only literal IPv4 loopback skips the mysql2 SSL request and CA loading', () => {
+  const previous = process.env;
+  const dir = mkdtempSync(join(tmpdir(), 'mysql-ca-'));
   try {
-    Object.assign(process.env, { DB_HOST:'example.invalid', DB_PORT:'3306', DB_USER:'test', DB_PASSWORD:'unit-only', DB_NAME:'test' });
+    process.env = { ...previous, DB_HOST: '127.0.0.1', DB_PORT: '3306', DB_USER: 'test',
+      DB_PASSWORD: 'test', DB_NAME: 'test', DB_SSL_CA_FILE: join(dir, 'ca.pem') };
+    assert.equal(Object.hasOwn(getDatabaseConfig(), 'ssl'), false);
+
+    const strict = { rejectUnauthorized: true, verifyIdentity: true, minVersion: 'TLSv1.2' };
+    delete process.env.DB_SSL_CA_FILE;
+    for (const host of ['srv1749.hstgr.io', 'localhost', '::1', '127.0.0.2', '127.0.0.1.example', ' 127.0.0.1 ']) {
+      process.env.DB_HOST = host;
+      assert.deepEqual(getDatabaseConfig().ssl, strict);
+    }
+    process.env.DB_HOST = 'srv1749.hstgr.io';
+    process.env.DB_SSL_CA_FILE = join(dir, 'ca.pem');
+    assert.throws(getDatabaseConfig, { code: 'ENOENT' });
+    writeFileSync(process.env.DB_SSL_CA_FILE, rootCertificates[0]);
     const config = getDatabaseConfig();
-    assert.equal(config.ssl.rejectUnauthorized, true); assert.equal(config.ssl.verifyIdentity, true); assert.equal(config.multipleStatements, false);
-    process.env.DB_PORT = 'bad'; assert.throws(getDatabaseConfig, /DB_PORT/);
-  } finally { for (const [k,v] of Object.entries(previous)) if (v === undefined) delete process.env[k]; else process.env[k]=v; }
+    assert.deepEqual(config.ssl, { ...strict, ca: rootCertificates[0] });
+    assert.equal(config.multipleStatements, false);
+    process.env.DB_PORT = 'bad';
+    assert.throws(getDatabaseConfig, /DB_PORT/);
+  } finally {
+    process.env = previous;
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 test('admin body limits, same-origin and content type checks reject unsafe requests', async () => {
   admin.requireOrigin(new Request('http://localhost:3250/api/admin/auth/login',{headers:{host:'127.0.0.1:3250',origin:'http://127.0.0.1:3250'}}));
